@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-11-24 (checklists finished) · **Owner:** David Petry
+**Saved:** 2026-12-04 (all caught up) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md and docs/ux-ui-audit-2026-11-20.md, then continue."*
 
@@ -76,6 +76,26 @@ changed).
   producers and engineers as a drummer since **1999**. Most current work is audio engineering
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - Website deploys cost Netlify credits (15 of 300 a month per merge): batch changes into one PR.
+
+## Start here next time (2026-12-04)
+
+Everything is merged, published and live; nothing is waiting on Claude. Pick one:
+1. **Website: "Live Sound Engineer · 2026–present"** in the Experience section (Claude's pick).
+   Ask David two things first: where he runs sound (venue, company or freelance) and one or two
+   things he handles (console, band size, monitors, front of house). Batch any other site
+   tweaks into the same merge (each Netlify deploy costs 15 credits).
+2. **Second UX audit of Drum Studio**, using the real-iPhone results below.
+3. **Practice exercises** for the website's Exercises page, linking into Drum Studio (ask who
+   they're for).
+
+Optional for David: confirm on the iPhone that holding + now repeats; turn on two-factor
+sign-in. Parked: tuner "fundamental mode", Phase 3 play-along.
+
+Tooling note: the built-in GitHub tools were retired on 2026-12-04. Use `gh api` (REST) for
+GitHub: e.g. `gh api -X POST repos/OWNER/REPO/pulls -f title=… -f head=… -f base=main -F draft=true`,
+`gh api -X PUT repos/OWNER/REPO/pulls/N/merge -f merge_method=squash`, and
+`gh api repos/OWNER/REPO/pulls/N/ccr/ready_for_review` to un-draft. Publishing runs are at
+`repos/OWNER/REPO/actions/runs?per_page=1`.
 
 ## Checklists: finished (2026-11-24)
 
