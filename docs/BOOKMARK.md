@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-04 (all caught up) · **Owner:** David Petry
+**Saved:** 2026-12-06 (website projects added) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md and docs/ux-ui-audit-2026-11-20.md, then continue."*
 
@@ -87,6 +87,14 @@ Everything is merged, published and live; nothing is waiting on Claude. Pick one
 2. **Second UX audit of Drum Studio**, using the real-iPhone results below.
 3. **Practice exercises** for the website's Exercises page, linking into Drum Studio (ask who
    they're for).
+
+**Website update 2026-12-06 (david-petry-site PR #31):** the homepage Projects section now has
+nine cards: the five governance projects plus Drum Studio, Lydian Chromatic Explorer, Two
+Forecasts One Sky and IceCube Neutrino Data (wording from each README; IceCube card notes it isn't
+affiliated with the IceCube Collaboration). One grid so rows fill evenly. Not added, by David's
+choice: attestation-api, live-sound-eq-mixwizard-wz3, the private ai-literacy-module-private.
+Other repos are public, so reading them needs no access: clone through the session's git proxy
+(`add_repo` reports "read available").
 
 Optional for David: confirm on the iPhone that holding + now repeats; turn on two-factor
 sign-in. Parked: tuner "fundamental mode", Phase 3 play-along.
