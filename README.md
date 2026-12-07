@@ -43,6 +43,15 @@ credit David Petry; commercial use needs permission. Details in
   lands in its range
 - The step-by-step tuning method and the full source list
 
+**Lab** (`lab.html`)
+- A metronome you can hear, see and feel: sound, light and vibration fire from
+  one audio clock, every control works by keyboard and screen reader, and a
+  safe flash limit keeps full-screen flashes under 3 a second
+- Polyrhythm lab: chain 2:3, 3:4, 4:3 and 3:2 blocks over steady quarter
+  notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
+  The first number plays on the amber top line, the second on the green line
+- The design notes behind it: senses, focus order, contrast, safety
+
 ## How it's built
 
 Static HTML and CSS with no build step on the server. The behaviour is written
@@ -51,9 +60,10 @@ committed, so GitHub Pages just publishes the folder.
 
 | Path | Purpose |
 |---|---|
-| `index.html`, `tuning.html` | The two pages |
+| `index.html`, `tuning.html`, `lab.html` | The three pages |
 | `css/studio.css` | The one stylesheet: design tokens (shared with david-petry.netlify.app), then components |
 | `js/theme.js` | Applies light/dark before first paint (hand-written, tiny) |
+| `css/lab.css`, `js/lab.js` | The Lab page's own styles and script, hand-written for now while the design is tried out |
 | `js/metronome.js`, `js/tuning.js` | **Compiled from Dart; don't edit by hand** |
 | `dart/lib/` | Pure Dart: rhythm, presets, pitch maths, tuning data (no browser code, all checked) |
 | `dart/web/` | The browser side of each page, plus shared DOM bindings |

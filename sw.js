@@ -3,16 +3,19 @@
    from the cache straight away, and refreshed from the network in the
    background, so an update shows up on the next visit.
    Bump VERSION when files are added or removed (see README). */
-const VERSION = 'ds-v3';
+const VERSION = 'ds-v4';
 const FILES = [
   './',
   './index.html',
   './tuning.html',
+  './lab.html',
   './manifest.webmanifest',
   './css/studio.css',
+  './css/lab.css',
   './js/theme.js',
   './js/metronome.js',
   './js/tuning.js',
+  './js/lab.js',
   './fonts/fonts.css',
   './fonts/outfit-300-700-latin.woff2',
   './fonts/dm-mono-400-latin.woff2',
