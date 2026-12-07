@@ -1006,6 +1006,13 @@ body.has-transport { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px
 }
 @media (max-width: 420px) {
   .brand-text { display: none; }
+  /* Three links plus the theme and install buttons: tighten so they fit */
+  .navlinks { gap: 2px; }
+  .navlinks a { padding: 0 8px; min-width: 44px; justify-content: center; letter-spacing: 0.02em; }
+}
+@media (max-width: 360px) {
+  .navlinks a { padding: 0 6px; }
+  .theme-toggle { margin-left: 0; }
 }
 
 /* ============================================================
