@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-06 (website projects added) · **Owner:** David Petry
+**Saved:** 2026-12-07 (Lab polished; next: note output controls) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md and docs/ux-ui-audit-2026-11-20.md, then continue."*
 
@@ -77,7 +77,28 @@ changed).
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - Website deploys cost Netlify credits (15 of 300 a month per merge): batch changes into one PR.
 
-## Start here next time (2026-12-04)
+## Start here next time (2026-12-07)
+
+**David's next request:** add the ability to mute and change each note's output: rest, accent,
+normal (non-accent), ghost notes, etc.
+
+Already there, so begin by agreeing what's new: per-BEAT levels exist on the Metronome
+(`Level` enum in `dart/lib/rhythm.dart`: accent / normal / ghost / mute, tap a beat to cycle) and
+on the Lab (`LV` in `js/lab.js`: a / n / g / m). Likely meanings to offer David:
+1. the same levels on each **subdivision** note, not just each beat;
+2. a **rest** distinct from mute (silent and shown as a rest in the grid);
+3. a quick **mute** for the whole click or a voice;
+4. choosing the **sound** each level makes.
+Ask which, then list the change concisely and confirm before building. Decide whether it goes in
+the Metronome (Dart, with checks), the Lab (hand-written JS prototype), or both.
+
+**Lab page (added by a Claude Duet session, #28 #29; polished here in #30):** a metronome you can
+hear, see and feel, plus polyrhythm templates. Now has the same top bar as Metronome and Tuning,
+theme carries over, beat readout keeps "BEAT 2 OF 4" together. Offline cache `ds-v5`. Its code is
+hand-written JS (`js/lab.js`), unlike the Dart pages; if it replaces the main metronome, move its
+logic into Dart with checks.
+
+## Earlier start-here list (2026-12-04)
 
 Everything is merged, published and live; nothing is waiting on Claude. Pick one:
 1. **Website: "Live Sound Engineer · 2026–present"** in the Experience section (Claude's pick).
