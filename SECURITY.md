@@ -24,6 +24,20 @@ open, or used to send sound anywhere.
 - GitHub Pages can't send some protective HTTP headers (for example
   `frame-ancestors`), so framing is blocked in code instead (see above).
 
+## The Lab page
+
+`lab.html` (a metronome you can hear, see and feel, plus the polyrhythm lab)
+uses no microphone and saves nothing. It carries the same security policy as
+the other pages (`script-src 'self'`, `connect-src 'none'`). Its limits are
+built in and can't be changed from a link or a file:
+
+| Protection | What it means |
+|---|---|
+| **Safe flash** | Above 3 beats a second only beat 1 fills the screen, keeping under the WCAG 2.3.1 limit for people with photosensitive epilepsy. There is no setting to turn this off. |
+| **Hard output limits** | Tempo stays between 20 and 300; buzzes are short and fixed; vibration is off until turned on; sound starts only on Start. Notes closer than 40 ms stop playback instead of blurring. |
+| **No injected text** | The page writes only fixed text and numbers. A typed polyrhythm chain is checked against four allowed blocks (2:3, 3:4, 4:3, 3:2), at most 8, and is never written back as markup. |
+| **Reads nothing from outside** | No settings come from the address, storage or network. |
+
 ## On hiding the code
 
 The published JavaScript is compiled and minified, but no website can truly

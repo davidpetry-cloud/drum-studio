@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Security policy: everything comes from this site; no inline scripts or styles;
+     and the page may not send data anywhere (connect-src 'none'), so nothing,
+     including microphone audio, can leave the device. Set here because GitHub
+     Pages can't send it as a header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lab: Hear, See and Feel · Drum Studio</title>
+<meta name="description" content="A metronome you can hear, see and feel, with a polyrhythm lab. Works by keyboard and screen reader, with a safe flash limit.">
+<meta name="author" content="David Petry">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080a0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/outfit-300-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="js/theme.js"></script>
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+<header class="band top">
+ <div class="wrap">
+  <p class="small"><a class="back" href="index.html">← Drum Studio</a> · Lab, by David Petry · a new metronome design being tried out next to the main one</p>
+  <h1>A metronome you can hear, see and feel</h1>
+  <p class="lede">Sound, light and vibration each carry the beat on their own and stay in time together, and every control works by keyboard and screen reader. Press Start, then try it with your eyes closed, or with the sound off.</p>
+  <div class="tools">
+   <button class="b" id="ann" aria-pressed="false">Show Tab order</button>
+   <button class="b" id="rm" aria-pressed="false">Preview reduced motion</button>
+   <a href="index.html">Metronome</a>
+   <a href="tuning.html">Tuning</a>
+   <a href="https://github.com/davidpetry-cloud/drum-studio">Source code</a>
+  </div>
+ </div>
+</header>
+
+<main class="band pt0" id="main">
+ <div class="wrap main">
+  <section id="app" class="device" aria-labelledby="app-h">
+   <div class="inner">
+    <div class="head"><h2 id="app-h">Metronome</h2><p class="small">Prototype settings reset when you leave.</p></div>
+
+    <div>
+     <label for="bpm" class="lab">Tempo, in BPM</label>
+     <div class="tempo-row">
+      <input id="bpm" class="mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric" aria-describedby="tword">
+      <div><div class="mono small">BPM</div><div id="tword">Andante · 76–107</div></div>
+     </div>
+     <div class="ctl">
+      <button class="b mono" id="prev" aria-label="Previous classic mark: 92 BPM">‹ 92</button>
+      <button class="b mono" id="dn" aria-label="Slower by 1 BPM">−</button>
+      <input id="rng" type="range" min="20" max="300" value="96" aria-label="Tempo slider, 20 to 300 BPM">
+      <button class="b mono" id="up" aria-label="Faster by 1 BPM">+</button>
+      <button class="b mono" id="nxt" aria-label="Next classic mark: 100 BPM">100 ›</button>
+     </div>
+    </div>
+
+    <div class="row3">
+     <label>Beats per bar<select id="beats"></select></label>
+     <label>Subdivision<select id="sub"><option value="1">None</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">16ths</option></select></label>
+     <label>Count-in<select id="cin"><option value="0">Off</option><option value="1" selected>1 bar</option></select></label>
+    </div>
+
+    <div class="stage">
+     <div class="lightbox"><svg id="ring" viewBox="0 0 168 168" aria-hidden="true" focusable="false"></svg><div id="light" class="light" aria-hidden="true"></div></div>
+     <div class="stage-info">
+      <p id="pos" class="mono">Not playing</p>
+      <span id="lvtag" class="tag" hidden>Accent</span>
+      <div id="ticks" class="ticks" aria-hidden="true"></div>
+      <button class="link pl0" id="where">Where am I?</button>
+     </div>
+    </div>
+
+    <fieldset>
+     <legend class="lab">Feel each beat</legend>
+     <div class="chips">
+      <button class="chip" id="f-sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Sound</button>
+      <button class="chip" id="f-light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Light</button>
+      <button class="chip" id="f-vib" aria-pressed="false" aria-describedby="vibnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 9v6M20 9v6M1.5 10.5v3M22.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Vibrate</button>
+     </div>
+     <p id="vibnote" class="small" hidden></p>
+     <label class="check"><input type="checkbox" id="big" aria-describedby="flashnote"><span>Flash the whole screen<br><span id="flashnote" class="small">Safe flash: never more than 3 flashes a second.</span></span></label>
+    </fieldset>
+
+    <div>
+     <div class="beats-head"><h3 class="lab" id="gh">Beats</h3><button class="link" id="reset">Reset accents</button></div>
+     <div id="grid" class="grid" role="group" aria-labelledby="gh" aria-describedby="ghint"></div>
+     <p id="ghint" class="small mt8">Arrows move between beats. A, N, G or M sets the level; Enter cycles it.</p>
+    </div>
+
+    <section class="trainer" aria-labelledby="th">
+     <div class="tr-head"><h3 id="th">Speed trainer</h3><span class="tag teal">Auto</span><label><input type="checkbox" id="tr-on"> On</label></div>
+     <div class="row3">
+      <label class="lab">Add BPM<input class="num" id="tr-step" type="number" value="4" min="1" max="20" inputmode="numeric"></label>
+      <label class="lab">Every bars<input class="num" id="tr-every" type="number" value="4" min="1" max="32" inputmode="numeric"></label>
+      <label class="lab">Stop at<input class="num" id="tr-stop" type="number" value="140" min="21" max="300" inputmode="numeric"></label>
+     </div>
+     <p id="tr-status">Off. It changes your tempo for you, so it says what it will do first.</p>
+     <div class="bar" aria-hidden="true"><span id="tr-bar"></span></div>
+     <div class="two">
+      <button class="b" id="hold" aria-pressed="false">Hold tempo</button>
+      <button class="b" id="undo" disabled>Undo last step</button>
+     </div>
+     <p class="small">Steps only between bars, and never past your Stop at tempo.</p>
+    </section>
+   </div>
+   <div class="transport">
+    <button class="b mono" id="qdn" aria-label="Slower by 1 BPM">−</button>
+    <span id="qbpm" class="mono" aria-hidden="true">96</span>
+    <button class="b mono" id="qup" aria-label="Faster by 1 BPM">+</button>
+    <button class="b" id="tap">Tap</button>
+    <button class="primary" id="start" aria-pressed="false">Start</button>
+   </div>
+  </section>
+
+  <aside class="inspect" aria-labelledby="now-h">
+   <div class="now">
+    <h3 id="now-h">Right now, each sense</h3>
+    <p class="small">What each channel is doing on this beat. They all fire from one audio clock.</p>
+    <dl>
+     <dt>Hear</dt><dd id="i-hear">Silence</dd>
+     <dt>See</dt><dd id="i-see">Light at rest</dd>
+     <dt>Feel</dt><dd id="i-feel">Vibrate off</dd>
+     <dt>Spoken</dt><dd id="i-sr" class="sr">Nothing yet. Speech comes on change, never every beat.</dd>
+    </dl>
+   </div>
+   <div class="now">
+    <h3>Keys</h3>
+    <dl class="keys">
+     <dt><kbd>Space</kbd></dt><dd>Start or stop (when not on a button)</dd>
+     <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo up or down by 1</dd>
+     <dt><kbd>T</kbd></dt><dd>Tap tempo</dd>
+     <dt><kbd>W</kbd></dt><dd>Where am I? Says bar, beat and tempo</dd>
+     <dt><kbd>A</kbd> <kbd>N</kbd> <kbd>G</kbd> <kbd>M</kbd></dt><dd>On a beat: Accent, Normal, Ghost, Mute</dd>
+    </dl>
+   </div>
+  </aside>
+ </div>
+</main>
+
+<section class="band pt0" aria-labelledby="poly-h">
+ <div class="wrap main">
+  <section id="poly" class="device" aria-labelledby="poly-h">
+   <div class="inner">
+    <div class="head"><h2 id="poly-h">Polyrhythm lab</h2><p class="small">Uses the tempo and the Sound, Light and Vibrate choices above. One sound plays at a time, so nothing flams.</p></div>
+    <fieldset class="seg"><legend class="lab">Pattern type</legend>
+     <label><input type="radio" name="pmode" value="linear" checked> Linear chain</label>
+     <label><input type="radio" name="pmode" value="layer"> Layered</label>
+    </fieldset>
+    <div id="p-linear">
+     <label for="p-groups" class="lab">Chain of blocks, joined with +</label>
+     <input id="p-groups" class="txt mono" type="text" value="3:4 + 3:4 + 2:3" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="80" aria-describedby="p-help p-err">
+     <p id="p-help" class="small">The smaller number in each block is the steady quarter notes that hold the tempo, so 3:4 and 4:3 are both 3 quarters against 4 dotted eighths, read from opposite sides. Up to 8 blocks, each starting on its own 1.</p>
+     <p id="p-err" class="err" hidden></p>
+     <div class="chips blocks" role="group" aria-label="Add a block to the chain">
+      <button class="chip mono" data-add="2:3" aria-label="Add 2 against 3">+ 2:3</button>
+      <button class="chip mono" data-add="3:4" aria-label="Add 3 against 4">+ 3:4</button>
+      <button class="chip mono" data-add="4:3" aria-label="Add 4 against 3">+ 4:3</button>
+      <button class="chip mono" data-add="3:2" aria-label="Add 3 against 2">+ 3:2</button>
+     </div>
+     <div class="two">
+      <button class="b" id="p-undo">Remove last block</button>
+      <button class="b" id="p-clear">Clear chain</button>
+     </div>
+     <div class="chips presets" role="group" aria-label="Templates, in mirrored pairs">
+      <button class="chip" data-p="3:4 + 2:3" aria-label="5 against 7: 3:4 + 2:3">5 vs 7</button>
+      <button class="chip" data-p="4:3 + 3:2" aria-label="7 against 5: 4:3 + 3:2">7 vs 5</button>
+      <button class="chip" data-p="3:4 + 3:4 + 2:3" aria-label="8 against 11: 3:4 + 3:4 + 2:3">8 vs 11</button>
+      <button class="chip" data-p="4:3 + 4:3 + 3:2" aria-label="11 against 8: 4:3 + 4:3 + 3:2">11 vs 8</button>
+      <button class="chip" data-p="2:3 + 2:3 + 3:4 + 2:3" aria-label="9 against 13: 2:3 + 2:3 + 3:4 + 2:3">9 vs 13</button>
+      <button class="chip" data-p="3:2 + 3:2 + 4:3 + 3:2" aria-label="13 against 9: 3:2 + 3:2 + 4:3 + 3:2">13 vs 9</button>
+     </div>
+     <label class="check"><input type="checkbox" id="p-pulse" checked><span>Play the quarter notes<br><span class="small">Plays each steady quarter. Off leaves just the counter-rhythm and each block’s 1.</span></span></label>
+    </div>
+    <div id="p-layer" hidden>
+     <div class="prow">
+      <label>Notes on top<input class="num" id="p-a" type="number" min="2" max="9" value="3" inputmode="numeric"></label>
+      <label>Against beats<input class="num" id="p-b" type="number" min="2" max="9" value="2" inputmode="numeric"></label>
+     </div>
+     <p class="small">Top voice is E, the beat is a low A. Where they land together you hear one high A instead of two notes.</p>
+    </div>
+    <p id="p-sum" class="sum mono"></p>
+    <svg id="p-viz" viewBox="0 0 360 100" aria-hidden="true" focusable="false"></svg>
+    <ol id="p-desc" class="small desc"></ol>
+    <p id="p-pos" class="mono small">Not playing</p>
+   </div>
+   <div class="transport"><button class="primary" id="p-play" aria-pressed="false">Play pattern</button></div>
+  </section>
+  <aside class="inspect" aria-labelledby="ph-h">
+   <div class="now">
+    <h3 id="ph-h">How to read it</h3>
+    <dl>
+     <dt>Hear</dt><dd>A high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line.</dd>
+     <dt>See</dt><dd>Amber dots on top are the first number, green dots below are the second. Each block’s 1 is a filled dot on a tall amber line.</dd>
+     <dt>Feel</dt><dd>With Vibrate on, one short buzz at each block start only, so it stays readable.</dd>
+     <dt>Spoken</dt><dd>The pattern is read out once when it starts, never note by note.</dd>
+    </dl>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<section class="band notes" aria-labelledby="spec-h">
+ <div class="wrap">
+  <div class="note">
+   <h2 id="spec-h">The design spec, in code</h2>
+   <p>Why Drum Studio: timing is where the senses have to agree. A click, a light and a buzz that drift apart are worse than one alone, and drummers who are Deaf, hard of hearing, blind or low vision each lean on a different channel. Drum Studio's own Nov 20 audit already reports no axe-core WCAG 2.2 AA failures, so this goes past compliance into multisensory design.</p>
+   <nav class="jump" aria-label="Spec sections"><a href="#senses">Senses</a><a href="#focus">Focus and speech</a><a href="#flash">Flash and motion</a><a href="#contrast">Contrast</a><a href="#people">People in charge</a><a href="#trust">Safe by design</a><a href="#method">Figma methods in code</a></nav>
+  </div>
+
+  <div class="note" id="senses">
+   <h3>Each moment, every sense</h3>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Moment</th><th>Hear</th><th>See</th><th>Feel (Android)</th><th>Spoken</th></tr></thead>
+    <tbody>
+     <tr><td>Accent</td><td>Loudest, highest note (A, 880 Hz)</td><td>Full amber light, ring dot fills, cell lights</td><td>50 ms buzz</td><td>Nothing</td></tr>
+     <tr><td>Normal</td><td>Softer note a fifth below (E, 659 Hz)</td><td>Smaller solid light</td><td>25 ms buzz</td><td>Nothing</td></tr>
+     <tr><td>Ghost</td><td>Same note, very quiet</td><td>Small outlined light</td><td>10 ms tick</td><td>Nothing</td></tr>
+     <tr><td>Rest</td><td>Silence</td><td>Dashed outline, ring dot still steps</td><td>Nothing</td><td>Nothing</td></tr>
+     <tr><td>Subdivision</td><td>Soft low note (A, 440 Hz)</td><td>Tick dots under the position</td><td>Nothing: too fast to feel apart</td><td>Nothing</td></tr>
+     <tr><td>Count-in</td><td>Middle note on each count (C♯, 554 Hz)</td><td>Teal light, “Count-in 2 of 4”</td><td>Double pulse</td><td>“Counting in 1 bar” once, at Start</td></tr>
+     <tr><td>Trainer step</td><td>No extra sound</td><td>Tempo number and progress bar step</td><td>One long 80 ms buzz on beat 1</td><td>“Tempo up to 100”</td></tr>
+     <tr><td>Start and stop</td><td>First click</td><td>Button turns to Stop</td><td>Nothing extra</td><td>“Playing at 96 BPM” / “Stopped”</td></tr>
+    </tbody>
+   </table></div>
+   <div class="cards">
+    <div class="card"><h3>Polyrhythms without flams</h3><p>In the lab, quarter notes stay steady while each block lays a counter-rhythm over them: 3:4 is 4 dotted eighths over 3 quarters, 2:3 is quarter-note triplets over 2. Where the voices meet on a block’s 1 you hear one note, never a flam.</p></div>
+    <div class="card"><h3>Easy on the ears</h3><p>Every sound is a soft wood-block tone on a musical note, all under 1 kHz, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt.</p></div>
+    <div class="card"><h3>One clock</h3><p>Clicks are booked ahead on the audio clock. The light and the buzz fire when that same click comes due, so the three can't wander apart.</p></div>
+    <div class="card"><h3>Line up the buzz by feel</h3><p>Some phones vibrate a little late. A next step: a small Haptic offset next to Vibrate, set with eyes closed.</p></div>
+    <div class="card"><h3>iPhone</h3><p>Safari can't vibrate, which is a platform limit. Vibrate stays visible but dimmed with that reason, so nobody hunts for it, and Light stays on.</p></div>
+   </div>
+  </div>
+
+  <div class="note" id="focus">
+   <h3>Tab order and what a screen reader says</h3>
+   <p>Built from the live page, so it can't drift from the code. Badge numbers match “Show Tab order” above. The beat grid is one Tab stop: arrows move inside it.</p>
+   <ol id="taborder"></ol>
+   <div class="cards">
+    <div class="card"><h3>One polite live region</h3><p>It speaks on change only: Start, Stop, a trainer step, a level change, or when you ask with W. A word on every beat would talk over the click.</p></div>
+    <div class="card"><h3>Focus you can see</h3><p>A 2px amber outline with a 3px gap, 8.0:1 on the dark surface and 6.2:1 on the light one.</p></div>
+    <div class="card"><h3>Never hidden (WCAG 2.4.11)</h3><p>The sticky bottom bar reserves its height with scroll padding, so a focused control is never tucked behind it.</p></div>
+   </div>
+  </div>
+
+  <div class="note" id="flash">
+   <h3>Safe flash and reduced motion</h3>
+   <p>Today, “Flash the whole beat light” lights the full screen on every beat. Above 180 BPM that is more than 3 flashes a second, the WCAG 2.3.1 limit. Here, past 3 a second only beat 1 fills the screen and the beat light carries the rest. Try 220 BPM with the flash on.</p>
+   <div class="cards">
+    <div class="card"><h3>Reduce motion on</h3><p>No glow, no scale pop on accents, no fades. The light swaps state at once and the ring dot steps rather than slides. Use the preview button above to compare.</p></div>
+    <div class="card"><h3>High contrast mode</h3><p>The light, ring and marks switch to system colours; shape still tells accent from ghost.</p></div>
+   </div>
+  </div>
+
+  <div class="note" id="contrast">
+   <h3>Contrast, both themes</h3>
+   <p>Worked out with the WCAG formula from Drum Studio's colour tokens.</p>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>Pair</th><th>Dark</th><th>Light</th><th>Needs</th></tr></thead>
+    <tbody>
+     <tr><td>Body text on surface</td><td class="num">12.9:1</td><td class="num">12.2:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Labels on surface</td><td class="num">5.9:1</td><td class="num">7.4:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Amber text and focus ring</td><td class="num">8.0:1</td><td class="num">6.2:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Start label on amber</td><td class="num">8.8:1</td><td class="num">6.5:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Auto tag, teal</td><td class="num">7.2:1</td><td class="num">6.3:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Screen reader text, violet</td><td class="num">10.2:1</td><td class="num">5.8:1</td><td class="num">4.5:1</td></tr>
+     <tr><td>Beat cell border</td><td class="num">6.3:1</td><td class="num">6.4:1</td><td class="num">3:1</td></tr>
+    </tbody>
+   </table></div>
+   <p>Every control is at least 44 by 44 px (WCAG 2.5.8 asks 24), and the tempo slider has typed and button alternatives, so nobody has to drag (2.5.7).</p>
+  </div>
+
+  <div class="note" id="people">
+   <h3>People in charge</h3>
+   <p>No AI runs inside Drum Studio, so the human-centred questions here are about automation and honesty.</p>
+   <div class="cards">
+    <div class="card"><h3>Automation you can overrule</h3><p>The speed trainer changes your tempo for you. It is labelled Auto, says its next step before it happens, moves only between bars, never passes your Stop at, and Hold tempo and Undo put you back in charge.</p></div>
+    <div class="card"><h3>Honest credit</h3><p>Keep the “Built with the help of AI tools” credit and the named sources on the tuning data, so people know what a person checked.</p></div>
+    <div class="card"><h3>If AI joins later</h3><p>Say a groove suggester: label it as AI, preview before it applies, undo in one tap, and never change tempo or accents without a press.</p></div>
+   </div>
+  </div>
+
+  <div class="note" id="trust">
+   <h3>Safe by design, for the player and against misuse</h3>
+   <p class="small">Most people who open this mean well. These limits are for the few who don't, such as someone who would share a strobe setting to hurt a person with epilepsy, or a page that tries to spy or nag.</p>
+   <div class="cards">
+    <div class="card"><h3>The flash limit can't be switched off</h3><p>Above 3 beats a second only beat 1 flashes, whatever the settings. Nothing in a link or file can change that, because the page reads no settings from its address.</p></div>
+    <div class="card"><h3>Hard limits on every output</h3><p>Tempo stays between 20 and 300, buzzes stay short and fixed, and sound starts only when you press Start. Vibration is off until you turn it on, since a buzz can startle, drain a battery or overwhelm someone who is sensitive to touch.</p></div>
+    <div class="card"><h3>Nothing leaves your device</h3><p>No account, no tracking, no microphone and no scripts from other sites, and this page saves nothing. Every file, fonts included, comes from this site, and the security policy blocks sending data anywhere.</p></div>
+    <div class="card"><h3>No pressure tricks</h3><p>No streaks, guilt prompts or hidden upsells. The trainer announces each change, and Hold and Undo always win, so the tool never pushes past what you chose.</p></div>
+    <div class="card"><h3>No injected text</h3><p>Everything the page writes to the screen comes from its own fixed lists or plain numbers, never from typed text or a link, so there's nothing to inject.</p></div>
+    <div class="card"><h3>Credit stays with the maker</h3><p>The code and design are David Petry's, shared for noncommercial use with credit under the licence below. The page carries the same strict security policy as the rest of Drum Studio.</p></div>
+   </div>
+  </div>
+
+  <div class="note" id="method">
+   <h3>Figma methods, carried into code</h3>
+   <div class="cards">
+    <div class="card"><h3>Variables become tokens</h3><p>Colour and type are CSS custom properties with light and dark values, the same names as David Petry's site design system.</p></div>
+    <div class="card"><h3>Auto layout becomes flex and grid</h3><p>Every group uses gap and padding rather than fixed positions, so it reflows from a phone to a desktop.</p></div>
+    <div class="card"><h3>Components and redlines</h3><p>The beat cell is one component in four levels. “Show Tab order” is the redline layer, drawn from the real page.</p></div>
+    <div class="card"><h3>Fonts</h3><p>Outfit and DM Mono, the same families Figma offers, self-hosted like the rest of Drum Studio so no request leaves the site.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+<footer class="band"><div class="wrap"><p class="small">Drum Studio by <a href="https://david-petry.netlify.app/">David Petry</a>. Built with the help of AI tools (Claude); every claim above is from the Drum Studio code and audit or the WCAG 2.2 text.</p><p class="small">© 2026 David Petry. Free to share and build on for noncommercial use, with credit: <a href="https://github.com/davidpetry-cloud/drum-studio/blob/main/LICENSE">licence</a>.</p></div></footer>
+
+<div id="wash" aria-hidden="true"></div>
+<div id="say" class="vh" role="status" aria-live="polite"></div>
+
+<script src="js/lab.js" defer></script>
+</body>
+</html>
