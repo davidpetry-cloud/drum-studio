@@ -24,16 +24,24 @@
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to main content</a>
+<nav class="topnav" aria-label="Drum Studio">
+  <a href="index.html" class="brand" aria-label="Drum Studio home"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">Drum Studio</span></a>
+  <ul class="navlinks">
+    <li><a href="index.html">Metronome</a></li>
+    <li><a href="tuning.html">Tuning</a></li>
+    <li><a href="lab.html" aria-current="page">Lab</a></li>
+    <li><button type="button" class="theme-toggle install-btn" id="installApp" aria-label="Install Drum Studio as an app" title="Install Drum Studio as an app" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></li>
+    <li><button type="button" class="theme-toggle" id="themeToggle" aria-label="Switch to light theme"><span aria-hidden="true">☀</span></button></li>
+  </ul>
+</nav>
 <header class="band top">
  <div class="wrap">
-  <p class="small"><a class="back" href="index.html">← Drum Studio</a> · Lab, by David Petry · a new metronome design being tried out next to the main one</p>
+  <p class="small">Lab, by David Petry · a new metronome design being tried out next to the main one</p>
   <h1>A metronome you can hear, see and feel</h1>
   <p class="lede">Sound, light and vibration each carry the beat on their own and stay in time together, and every control works by keyboard and screen reader. Press Start, then try it with your eyes closed, or with the sound off.</p>
   <div class="tools">
    <button class="b" id="ann" aria-pressed="false">Show Tab order</button>
    <button class="b" id="rm" aria-pressed="false">Preview reduced motion</button>
-   <a href="index.html">Metronome</a>
-   <a href="tuning.html">Tuning</a>
    <a href="https://github.com/davidpetry-cloud/drum-studio">Source code</a>
   </div>
  </div>

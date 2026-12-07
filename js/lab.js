@@ -5,6 +5,19 @@
 /* Small screens: each table cell carries its column heading as data-l. */
 const labelCells=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};
 labelCells();new MutationObserver(labelCells).observe(document.body,{childList:true,subtree:true});
+/* Top bar: theme toggle and install button, matching dart/web/dom.dart
+   (wireThemeToggle, wireInstall) so all three pages behave the same. */
+{
+const tb=document.getElementById('themeToggle'),root=document.documentElement;
+const paint=()=>{const light=root.getAttribute('data-theme')==='light',l=light?'Switch to dark theme':'Switch to light theme';tb.setAttribute('aria-label',l);tb.setAttribute('title',l);tb.firstElementChild.textContent=light?'☾':'☀'};
+if(tb){tb.addEventListener('click',()=>{const next=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',next);try{localStorage.setItem('ds-theme',next)}catch(e){}paint()});paint()}
+const ib=document.getElementById('installApp');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(ib&&!standalone){let offer=null;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;ib.hidden=false});
+ ib.addEventListener('click',async()=>{const o=offer;if(!o)return;offer=null;try{o.prompt();await o.userChoice}catch(e){}ib.hidden=true});
+ addEventListener('appinstalled',()=>{ib.hidden=true})}
+}
 {
 const $=id=>document.getElementById(id);
 const MARKS=[];for(let b=20;b<40;b+=2)MARKS.push(b);MARKS.push(40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208);for(let b=216;b<=300;b+=8)MARKS.push(b);
@@ -107,7 +120,7 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  for(const el of $('grid').children)el.classList.toggle('lit',+el.dataset.i===lit);
  drawRing(c.beat);
  const name=c.count?'Count-in':LV[c.v];
- $('pos').textContent=c.count?`COUNT-IN · ${c.beat+1} OF ${st.beats}`:`BAR ${c.bar+1} · BEAT ${c.beat+1} OF ${st.beats}`;
+ $('pos').textContent=c.count?`COUNT-IN · ${c.beat+1}\u00a0OF\u00a0${st.beats}`:`BAR\u00a0${c.bar+1} · BEAT\u00a0${c.beat+1}\u00a0OF\u00a0${st.beats}`;
  const tag=$('lvtag');tag.hidden=false;tag.textContent=name;
  L.className='light '+(st.light?c.v:'off');
  $('i-hear').textContent=!st.sound?'Sound off':c.v==='m'?'Silence (rest)':{a:'Accent click, loudest',n:'Normal click',g:'Ghost click, quiet',c:'Count-in click'}[c.v];
@@ -126,7 +139,7 @@ function stop(){running=false;clearInterval(timer);cancelAnimationFrame(frame);q
  $('light').className='light';$('pos').textContent='Not playing';$('lvtag').hidden=true;$('start').textContent='Start';$('start').setAttribute('aria-pressed','false');
  $('i-hear').textContent='Silence';$('i-see').textContent='Light at rest';$('i-feel').textContent='Nothing';say('Stopped at '+st.bpm+' BPM.')}
 $('start').addEventListener('click',()=>running?stop():start());
-function where(){say(running?$('pos').textContent.replace('COUNT-IN','Counting in').replace('BAR','Bar').replace('· BEAT','beat').replace(' OF ',' of ').replace(' · ',', ')+', '+st.bpm+' BPM.':`Not playing. ${st.bpm} BPM, ${st.beats} beats.`)}
+function where(){say(running?$('pos').textContent.replace('COUNT-IN','Counting in').replace('BAR','Bar').replace('· BEAT','beat').replace(/\u00a0/g,' ').replace(' OF ',' of ').replace(' · ',', ')+', '+st.bpm+' BPM.':`Not playing. ${st.bpm} BPM, ${st.beats} beats.`)}
 $('where').addEventListener('click',where);
 
 /* keys */

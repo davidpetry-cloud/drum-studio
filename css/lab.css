@@ -22,7 +22,27 @@
  --sans:'Outfit',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px;scroll-padding-bottom:96px}
+html{scroll-padding-top:88px;scroll-padding-bottom:96px}
+/* Top bar: the same as Metronome and Tuning (css/studio.css "NAVIGATION"),
+   written with this page's token names. */
+:root{--nav-h:64px;--nav-bg:light-dark(oklch(0.91 0.025 80 / 0.8),rgba(12,15,22,.66));
+ --hi:light-dark(oklch(0.955 0.018 84 / 0.7),rgba(255,255,255,.05));--edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.07))}
+.topnav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:calc(var(--nav-h) + env(safe-area-inset-top,0px));
+ padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+ background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--edge)}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.brand-mark{width:26px;height:26px;border:4px double var(--amber);border-radius:50%;box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--tint)}
+.navlinks{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
+.navlinks a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--muted);font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-decoration:none;text-transform:uppercase;transition:color .2s,background .2s}
+.navlinks a:hover,.navlinks a[aria-current="page"]{color:var(--ink);background:var(--hi);box-shadow:inset 0 0 0 1px var(--line)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:4px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text);font-size:18px;line-height:1;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.theme-toggle:hover{color:var(--amber);border-color:var(--amber);background:var(--tint)}
+.theme-toggle[hidden]{display:none}
+.install-btn svg{display:block}
+@media (max-width:560px){.brand{font-size:16px}.navlinks a{padding:0 10px}}
+@media (max-width:420px){.brand-text{display:none}.navlinks{gap:2px}.navlinks a{padding:0 8px;min-width:44px;justify-content:center;letter-spacing:.02em}}
+@media (max-width:360px){.navlinks a{padding:0 6px}.theme-toggle{margin-left:0}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:clip}
 h1,h2,h3{color:var(--ink);font-weight:600;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05}
@@ -198,4 +218,3 @@ footer{border-top:1px solid var(--line1)}
 .bar span{width:var(--w,0)}
 .badge{left:var(--x,0);top:var(--y,0)}
 #taborder .badge{left:auto;top:auto}
-.back{display:inline-flex;align-items:center;min-height:44px}
