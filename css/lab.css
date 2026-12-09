@@ -181,10 +181,10 @@ th{font:500 13px var(--mono);color:var(--muted)}
 td:first-child{color:var(--ink);font-weight:500}
 td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 .ok{color:var(--teal);font-weight:500}
-#taborder{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px}
-#taborder li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+#taborder{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px 24px}
+#taborder li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
 #taborder .badge{position:static;box-shadow:none}
-#taborder q{display:block;font:13px var(--mono);color:var(--violet)}
+#taborder q{display:block;font:13px var(--mono);color:var(--violet);overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
 .card{background:var(--surface);border:1px solid var(--line1);border-radius:var(--r);padding:18px;display:grid;gap:6px;align-content:start}
 .card p{margin:0}
