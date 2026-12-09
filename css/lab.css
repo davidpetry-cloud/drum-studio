@@ -207,6 +207,8 @@ footer{border-top:1px solid var(--line1)}
 .ptempo .ctl{margin-top:0;align-items:end}
 .ptempo .num{width:5.5em}
 .ptempo p{grid-column:1/-1;margin:0}
+.kitpick{margin-top:12px}
+.kitpick select{width:100%}
 @media (max-width:560px){.ptempo{grid-template-columns:1fr}}
 .txt{min-height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 10px;font-size:16px}
 .txt[aria-invalid=true]{border:2px dashed var(--amber)}

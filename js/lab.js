@@ -32,6 +32,41 @@ const clamp=b=>Math.max(20,Math.min(300,Math.round(b)||20));
 function say(m){const s=$('say');s.textContent='';requestAnimationFrame(()=>{s.textContent=m});$('i-sr').textContent='“'+m+'”'}
 
 /* tempo */
+/* Sound kits. Roles: a accent, n normal, g ghost, s subdivision, c count-in,
+   p low pulse, q soft tick. Every kit is synthesised here (no sample files)
+   and every hit goes through two low-pass stages, 24 dB an octave above
+   1.2 kHz, so bright instruments stay out of the 2 to 5 kHz band. */
+const KITS={soft:'Soft tones',wood:'Woodblock',conga:'Congas',congash:'Congas + shaker',tabla:'Tabla',claves:'Claves (soft)',cowbell:'Cowbell (soft)'};
+let kit='soft',noiseBuf=null;
+function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,Math.round(ctx.sampleRate*.5),ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function out(){const a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();for(const x of[a,b]){x.type='lowpass';x.frequency.value=1200;x.Q.value=.5}a.connect(b).connect(ctx.destination);return a}
+function tone(d,t,{f,f0=f*1.2,drop=.012,type='sine',vol,decay,bend=0}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f,t+drop);
+ if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t+drop+decay*.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+decay);o.connect(g).connect(d);o.start(t);o.stop(t+decay+.02)}
+function hiss(d,t,{f,q=1,vol,decay,attack=.002}){const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=noise();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+decay);n.connect(bp).connect(g).connect(d);n.start(t);n.stop(t+decay+.02)}
+const congaHit=lowHeel=>(d,t,r)=>({
+ a:()=>{hiss(d,t,{f:900,vol:.32,decay:.05});tone(d,t,{f:330,vol:.3,decay:.08})},
+ n:()=>tone(d,t,{f:330,f0:380,drop:.02,vol:.42,decay:.28}),
+ g:()=>{tone(d,t,{f:330,vol:.1,decay:.05});hiss(d,t,{f:500,vol:.05,decay:.02})},
+ s:()=>lowHeel(d,t,.15),c:()=>tone(d,t,{f:247,f0:290,drop:.02,vol:.34,decay:.3}),
+ p:()=>tone(d,t,{f:220,f0:260,drop:.02,vol:.4,decay:.3}),q:()=>lowHeel(d,t,.09)})[r]();
+const heel=(d,t,v)=>tone(d,t,{f:220,vol:v,decay:.06});
+const shake=(d,t,v)=>hiss(d,t,{f:1000,q:.8,vol:v*2.6,decay:.07,attack:.012});
+/* Tabla, after Wikipedia's Tabla article: the small dayan gives the treble and
+   tonal sounds; the bayan, a fifth to an octave lower, gives the bass and its
+   pitch is changed with heel pressure; Dha is Na with Ge together. */
+const tNa=(d,t,v)=>{tone(d,t,{f:440,f0:460,vol:v,decay:.35});tone(d,t,{f:880,f0:900,vol:v*.3,decay:.16});hiss(d,t,{f:900,q:3,vol:v*.2,decay:.015})};
+const tGe=(d,t,v)=>tone(d,t,{f:220,f0:240,drop:.01,vol:v,decay:.45,bend:1.12});
+const tKa=(d,t,v)=>{hiss(d,t,{f:400,vol:v,decay:.04});tone(d,t,{f:200,vol:v*.5,decay:.03})};
+const pitched=(P,make)=>(d,t,r)=>make(d,t,P[r][0],P[r][1]);
+const KIT={
+ wood:pitched({a:[880,.42],n:[740,.3],g:[740,.1],s:[587,.15],c:[659,.25],p:[494,.24],q:[587,.09]},(d,t,f,v)=>{tone(d,t,{f,f0:f*1.05,type:'triangle',vol:v,decay:.07});hiss(d,t,{f,q:6,vol:v*.5,decay:.02})}),
+ conga:congaHit(heel),
+ congash:congaHit(shake),
+ tabla:(d,t,r)=>({a:()=>{tNa(d,t,.22);tGe(d,t,.22)},n:()=>tNa(d,t,.34),g:()=>tKa(d,t,.12),s:()=>tKa(d,t,.16),c:()=>tGe(d,t,.36),p:()=>tGe(d,t,.4),q:()=>tKa(d,t,.09)})[r](),
+ claves:pitched({a:[988,.34],n:[988,.24],g:[988,.08],s:[880,.12],c:[932,.2],p:[784,.2],q:[880,.07]},(d,t,f,v)=>tone(d,t,{f,f0:f*1.02,vol:v,decay:.09})),
+ cowbell:pitched({a:[540,.26],n:[540,.18],g:[540,.07],s:[540,.09],c:[480,.16],p:[405,.18],q:[540,.05]},(d,t,f,v)=>{const dec=v<.1?.05:.25;tone(d,t,{f,f0:f,type:'triangle',vol:v,decay:dec});tone(d,t,{f:f*1.48,f0:f*1.48,type:'triangle',vol:v*.7,decay:dec})})};
 function setBpm(b,announce){st.bpm=clamp(b);showTempo();if(announce)sayLater(st.bpm+' BPM')}
 let sayT=0;function sayLater(m){clearTimeout(sayT);sayT=setTimeout(()=>say(m),600)}
 function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;if(document.activeElement!==$('p-bpm'))$('p-bpm').value=b;
@@ -53,6 +88,9 @@ for(let i=2;i<=9;i++)$('beats').insertAdjacentHTML('beforeend',`<option value="$
 $('beats').addEventListener('change',e=>{const n=+e.target.value;st.levels=Array.from({length:n},(_,i)=>st.levels[i]??(i?'n':'a'));st.beats=n;st.focusBeat=Math.min(st.focusBeat,n-1);if(beat>=n)beat=0;drawGrid();drawRing(-1);flashNote()});
 $('sub').addEventListener('change',e=>{st.sub=+e.target.value;subi=0;drawTicks(-1)});
 $('cin').addEventListener('change',e=>{st.cin=+e.target.value});
+$('kit').addEventListener('change',async e=>{kit=KITS[e.target.value]?e.target.value:'soft';say('Sound kit: '+KITS[kit]+'.');
+ if(running||pRun||fRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}
+ const t=ctx.currentTime+.05;['a','n','g','n'].forEach((v,i)=>click(v,t+i*.3))});
 
 /* ring + ticks */
 function drawRing(on){const n=st.beats,R=77,c=84;let h=`<circle cx="84" cy="84" r="77" fill="none" stroke="var(--line)" stroke-width="2"/>`;
@@ -103,7 +141,7 @@ function trainerBar(){const t=st.tr;if(!t.on||t.hold||st.bpm>=t.stop||bar===0||b
 /* audio */
 /* soft wood-block tones: pure sines on musical notes, all below 1 kHz, low-passed so nothing reaches the harsh 2 to 5 kHz band */
 const VOICE={a:[880,.9],n:[659,.6],g:[659,.2],s:[440,.3],c:[554,.5],p:[440,.45],q:[440,.18]};
-function click(v,t){const[f,vol]=VOICE[v];const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+function click(v,t){if(kit!=='soft'){KIT[kit](out(),t,v);return}const[f,vol]=VOICE[v];const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
  o.type='sine';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.012);
  lp.type='lowpass';lp.frequency.value=1200;lp.Q.value=.5;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.5,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
@@ -123,7 +161,7 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  $('pos').textContent=c.count?`COUNT-IN · ${c.beat+1}\u00a0OF\u00a0${st.beats}`:`BAR\u00a0${c.bar+1} · BEAT\u00a0${c.beat+1}\u00a0OF\u00a0${st.beats}`;
  const tag=$('lvtag');tag.hidden=false;tag.textContent=name;
  L.className='light '+(st.light?c.v:'off');
- $('i-hear').textContent=!st.sound?'Sound off':c.v==='m'?'Silence (rest)':{a:'Accent click, loudest',n:'Normal click',g:'Ghost click, quiet',c:'Count-in click'}[c.v];
+ $('i-hear').textContent=!st.sound?'Sound off':c.v==='m'?'Silence (rest)':(kit==='soft'?'':KITS[kit]+': ')+{a:'Accent, loudest',n:'Normal',g:'Ghost, quiet',c:'Count-in'}[c.v];
  const allowed=st.bpm/60<=3||c.beat===0;
  $('i-see').textContent=!st.light?'Light off':({a:'Full light, dot fills',n:'Smaller solid light',g:'Outlined light',m:'Dashed outline, dot steps',c:'Teal count-in light'}[c.v])+(st.big&&c.v!=='m'?(allowed?' + screen flash':' (screen flash skipped: over 3 a second)'):'');
  if(st.light&&st.big&&c.v!=='m'&&allowed){const w=$('wash');w.classList.add('on');setTimeout(()=>w.classList.remove('on'),90)}

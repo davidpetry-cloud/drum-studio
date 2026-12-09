@@ -91,6 +91,8 @@
       <button class="chip" id="f-light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Light</button>
       <button class="chip" id="f-vib" aria-pressed="false" aria-describedby="vibnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 9v6M20 9v6M1.5 10.5v3M22.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Vibrate</button>
      </div>
+     <label class="plab kitpick">Sound kit<select id="kit" aria-describedby="kitnote"><option value="soft">Soft tones</option><option value="wood">Woodblock</option><option value="conga">Congas</option><option value="congash">Congas + shaker</option><option value="tabla">Tabla</option><option value="claves">Claves (soft)</option><option value="cowbell">Cowbell (soft)</option></select></label>
+     <p id="kitnote" class="small">Used by the Metronome, Polyrhythm lab and Phrase builder. Picking one plays a short preview.</p>
      <p id="vibnote" class="small" hidden></p>
      <label class="check"><input type="checkbox" id="big" aria-describedby="flashnote"><span>Flash the whole screen<br><span id="flashnote" class="small">Safe flash: never more than 3 flashes a second.</span></span></label>
     </fieldset>
@@ -213,7 +215,7 @@
    <div class="now">
     <h3 id="ph-h">How to read it</h3>
     <dl>
-     <dt>Hear</dt><dd>A high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line.</dd>
+     <dt>Hear</dt><dd>With Soft tones: a high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line. Other sound kits keep the same roles with their own high, middle and low sounds.</dd>
      <dt>See</dt><dd>Amber dots on top are the first number, green dots below are the second. Each block’s 1 is a filled dot on a tall amber line.</dd>
      <dt>Feel</dt><dd>With Vibrate on, one short buzz at each block start only, so it stays readable.</dd>
      <dt>Spoken</dt><dd>The pattern is read out once when it starts, never note by note.</dd>
@@ -304,7 +306,7 @@
    </table></div>
    <div class="cards">
     <div class="card"><h3>Polyrhythms without flams</h3><p>In the lab, quarter notes stay steady while each block lays a counter-rhythm over them: 3:4 is 4 dotted eighths over 3 quarters, 2:3 is quarter-note triplets over 2. Where the voices meet on a block’s 1 you hear one note, never a flam.</p></div>
-    <div class="card"><h3>Easy on the ears</h3><p>Every sound is a soft wood-block tone on a musical note, all under 1 kHz, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt.</p></div>
+    <div class="card"><h3>Easy on the ears</h3><p>Every sound is made in the browser, pitched at or below about 1 kHz, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt. Bright kits like claves and cowbell are tuned down and played softer, so they’re gentler than the real thing.</p></div>
     <div class="card"><h3>One clock</h3><p>Clicks are booked ahead on the audio clock. The light and the buzz fire when that same click comes due, so the three can't wander apart.</p></div>
     <div class="card"><h3>Line up the buzz by feel</h3><p>Some phones vibrate a little late. A next step: a small Haptic offset next to Vibrate, set with eyes closed.</p></div>
     <div class="card"><h3>iPhone</h3><p>Safari can't vibrate, which is a platform limit. Vibrate stays visible but dimmed with that reason, so nobody hunts for it, and Light stays on.</p></div>
