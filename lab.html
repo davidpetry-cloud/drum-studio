@@ -223,6 +223,62 @@
  </div>
 </section>
 
+<section class="band pt0" aria-labelledby="f-h">
+ <div class="wrap main">
+  <section id="phrase" class="device" aria-labelledby="f-h">
+   <div class="inner">
+    <div class="head"><h2 id="f-h">Phrase builder</h2><p class="small">Compose a 1 to 4 bar phrase, one cell per subdivision. Tempo, Sound, Light and Vibrate are shared with the Metronome above.</p></div>
+    <div class="row3">
+     <label>Bars<select id="f-bars"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+     <label>Beats per bar<select id="f-beats"></select></label>
+     <label>Cells per beat<select id="f-sub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4" selected>16ths</option></select></label>
+    </div>
+    <fieldset>
+     <legend class="lab">Play these parts of every beat</legend>
+     <div id="f-pos" class="chips fpos" role="group" aria-describedby="f-poshelp"></div>
+     <p id="f-poshelp" class="small mt8">Switch one off to mute it in every beat, without losing what you wrote there.</p>
+    </fieldset>
+    <div>
+     <div class="beats-head"><h3 class="lab" id="f-gh">Phrase</h3><button class="link" id="f-clear">Clear phrase</button></div>
+     <div id="f-grid" class="fgrid" role="group" aria-labelledby="f-gh" aria-describedby="f-ghint"></div>
+     <p id="f-ghint" class="small mt8">Tap a cell to cycle Accent, Normal, Ghost, Mute. Arrows move, up and down jump a bar; A, N, G or M sets the level.</p>
+    </div>
+    <fieldset>
+     <legend class="lab">Start from a template</legend>
+     <div class="chips presets" id="f-tpl" role="group" aria-describedby="f-tplhelp"></div>
+     <p id="f-tplhelp" class="small mt8">A template replaces the bars, beats, cells and phrase. Sources are listed beside the builder.</p>
+    </fieldset>
+    <div>
+     <label for="f-code" class="lab">Phrase code</label>
+     <input id="f-code" class="txt mono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="200" aria-describedby="f-codehelp f-err">
+     <p id="f-codehelp" class="small">A is accent, x normal, g ghost, - mute. Spaces split beats and | splits bars. Copy it to keep a phrase, paste one back and press Load. Nothing is saved on this device.</p>
+     <p id="f-err" class="err" hidden></p>
+     <div class="two">
+      <button class="b" id="f-copy">Copy code</button>
+      <button class="b" id="f-load">Load code</button>
+     </div>
+    </div>
+    <p id="f-pos-now" class="mono small">Not playing</p>
+   </div>
+   <div class="transport"><button class="primary" id="f-play" aria-pressed="false">Play phrase</button></div>
+  </section>
+  <aside class="inspect" aria-labelledby="fh-h">
+   <div class="now">
+    <h3 id="fh-h">How it plays</h3>
+    <dl>
+     <dt>Hear</dt><dd>Accent, Normal and Ghost are the Metronome’s own clicks, from loud to quiet. Mute is a rest.</dd>
+     <dt>See</dt><dd>The cell that is sounding lights up. The screen flash stays off here, so fast 16ths never strobe.</dd>
+     <dt>Feel</dt><dd>With Vibrate on, a short buzz on accents only, at most 4 a second.</dd>
+     <dt>Spoken</dt><dd>The phrase is described once when it starts, never cell by cell.</dd>
+    </dl>
+   </div>
+   <div class="now">
+    <h3>Template sources</h3>
+    <ul class="small srcs" id="f-src"></ul>
+   </div>
+  </aside>
+ </div>
+</section>
 <section class="band notes" aria-labelledby="spec-h">
  <div class="wrap">
   <div class="note">

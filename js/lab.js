@@ -130,7 +130,7 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  let pat=null;if(c.count)pat=[20,40,20];else pat={a:50,n:25,g:10,m:null}[c.v];if(pendingStep&&c.beat===0&&!c.count){pat=80;pendingStep=false}
  if(st.vib&&canVib&&pat){navigator.vibrate(pat);$('i-feel').textContent=Array.isArray(pat)?'Double pulse':pat+' ms buzz'}else $('i-feel').textContent=!canVib?'No vibration in this browser':!st.vib?'Vibrate off':'Nothing (rest)';
  if(c.beat===0&&!c.count)trainerText()}
-async function start(){if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
+async function start(){if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
  if(!ctx)return;running=true;queue=[];beat=0;subi=0;bar=0;counting=st.cin?st.beats:0;next=ctx.currentTime+.08;
  timer=setInterval(schedule,25);schedule();frame=requestAnimationFrame(draw);
  for(const b of[$('start')]){b.textContent='Stop';b.setAttribute('aria-pressed','true')}
@@ -229,7 +229,7 @@ function pDraw(){if(!pRun)return;let last=null;
  pFrame=requestAnimationFrame(pDraw)}
 async function pStart(){if(!pBuild())return say('Fix the chain first.');
  if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo, use fewer notes or a lighter subdivision.');
- if(running)stop();try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ if(running)stop();if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  pRun=true;pI=0;pQ=[];pNext=null;pT=ctx.currentTime+.08;pTimer=setInterval(pSched,25);pSched();pFrame=requestAnimationFrame(pDraw);
  const b=$('p-play');b.textContent='Stop pattern';b.setAttribute('aria-pressed','true');
  say(`Playing ${pInfo.text}, at ${st.bpm} BPM${st.psub>1?', with '+SUBN[st.psub]:''}, looping.`)}
@@ -250,6 +250,89 @@ for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('cl
 $('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(([n,m])=>n+':'+m).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
 $('p-clear').addEventListener('click',()=>pSet('3:4',()=>'Chain cleared to one 3:4 block.'));
 pBuild();
+
+/* phrase builder: cells are levels from a fixed list, the code is parsed strictly, nothing is saved */
+let fRun=false,fI=0,fT=0,fTimer=0,fFrame=0,fQ=[],fLit=-1,fBuzz=0;
+const f={bars:0,beats:0,sub:0,cells:[],off:new Set(),focus:0};
+const SYL={1:[''],2:['','&'],3:['','trip','let'],4:['','e','&','a']};
+const SYLN={'':'beat','&':'and',e:'e',a:'a',trip:'trip',let:'let'};
+const CH={a:'A',n:'x',g:'g',m:'-'},FROM={A:'a',x:'n',X:'n',g:'g',G:'g','-':'m'};
+const TPL=[
+ {name:'Quarters, accent on 1',code:'A x x x'},
+ {name:'Offbeat eighths',code:'-x -x -x -x'},
+ {name:'8th + two 16ths',code:'x-xx x-xx x-xx x-xx'},
+ {name:'Two 16ths + 8th',code:'xxx- xxx- xxx- xxx-'},
+ {name:'Tresillo',code:'x--x --x-',src:0},
+ {name:'Son clave 3-2',code:'x--x --x- --x- x---',src:0},
+ {name:'Son clave 2-3',code:'--x- x--- x--x --x-',src:0},
+ {name:'Rumba clave 3-2',code:'x--x ---x --x- x---',src:0}];
+const SRC=[{t:'Clave (rhythm), Wikipedia: son clave on 1, 1a, 2&, 3&, 4; rumba clave on 1, 1a, 2a, 3&, 4; tresillo is the first three strokes of son clave; 2-3 swaps the halves. It cites Peñalosa, The Clave Matrix (2009), and notes some debate over writing rumba clave in 4/4.',h:'https://en.wikipedia.org/wiki/Clave_(rhythm)'}];
+const fTotal=()=>f.bars*f.beats*f.sub;
+const fLvl=i=>f.off.has(i%f.sub)?'m':f.cells[i];
+function fDefault(bar,bt,k){return k?'g':bt?'n':'a'}
+function fResize(bars,beats,sub){const old=f,cells=[];
+ for(let b=0;b<bars;b++)for(let t=0;t<beats;t++)for(let k=0;k<sub;k++){const keep=b<old.bars&&t<old.beats&&k<old.sub;cells.push(keep?old.cells[(b*old.beats+t)*old.sub+k]:fDefault(b,t,k))}
+ if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
+ $('f-bars').value=bars;$('f-beats').value=beats;$('f-sub').value=sub;fDraw()}
+function fName(i){const k=i%f.sub,t=Math.floor(i/f.sub)%f.beats,b=Math.floor(i/f.sub/f.beats),sy=SYL[f.sub][k];return`Bar ${b+1}, beat ${t+1}${sy?', '+sy:''}`}
+function fDraw(){let h='';
+ for(let b=0;b<f.bars;b++){h+=`<div class="fbar"><span class="fbl">Bar ${b+1}</span>`;
+  for(let t=0;t<f.beats;t++){h+='<div class="fbeat">';
+   for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=f.cells[i],off=f.off.has(k);
+    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fName(i)}: ${LV[l]}${off?', part switched off':''}">${SYL[f.sub][k]||t+1}</button>`}
+   h+='</div>'}
+  h+='</div>'}
+ $('f-grid').innerHTML=h;
+ $('f-pos').innerHTML=SYL[f.sub].map((sy,k)=>`<button class="chip mono" data-k="${k}" aria-pressed="${!f.off.has(k)}" aria-label="The ${SYLN[sy]} of every beat">${sy||'Beat'}</button>`).join('');
+ if(document.activeElement!==$('f-code'))$('f-code').value=fCode()}
+function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++)g+=CH[fLvl((b*f.beats+t)*f.sub+k)];bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
+function fParse(str){const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
+ if(!bars.length||!bars[0].length)return{err:'Type a phrase, like A x x x.'};
+ if(bars.length>4)return{err:'Use up to 4 bars.'};
+ const beats=bars[0].length,sub=bars[0][0].length;
+ if(beats<2||beats>9)return{err:'Use 2 to 9 beats in a bar.'};
+ if(sub<1||sub>4)return{err:'Use 1 to 4 cells per beat.'};
+ const cells=[];for(let b=0;b<bars.length;b++){if(bars[b].length!==beats)return{err:`Bar ${b+1} needs ${beats} beats, like bar 1.`};
+  for(let t=0;t<beats;t++){const g=bars[b][t];if(g.length!==sub)return{err:`Bar ${b+1}, beat ${t+1} needs ${sub} cells, like the first beat.`};
+   for(const c of g){if(!(c in FROM))return{err:`Only A, x, g and - can be used. Bar ${b+1}, beat ${t+1} has something else.`};cells.push(FROM[c])}}}
+ return{bars:bars.length,beats,sub,cells}}
+function fLoad(str,msg){const r=fParse(str),inp=$('f-code');$('f-err').hidden=!r.err;$('f-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
+ if(r.err){say(r.err);return}
+ f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
+const fs$=i=>$('f-grid').querySelector(`[data-i="${i}"]`);
+function fSet(i,l){f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
+$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c)return;const i=+c.dataset.i;fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
+$('f-grid').addEventListener('keydown',e=>{const c=e.target.closest('.step');if(!c||e.ctrlKey||e.metaKey||e.altKey)return;const i=+c.dataset.i,n=fTotal(),row=f.beats*f.sub;let j=null;
+ if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i-1+n)%n;else if(e.key==='ArrowDown')j=(i+row)%n;else if(e.key==='ArrowUp')j=(i-row+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
+ if(j!==null){e.preventDefault();e.stopPropagation();f.focus=j;fDraw();fs$(j).focus();return}
+ const k=e.key.toLowerCase();if(ORDER.includes(k)){e.preventDefault();e.stopPropagation();fSet(i,k)}});
+$('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k,on=f.off.has(k);on?f.off.delete(k):f.off.add(k);fDraw();
+ $('f-pos').querySelector(`[data-k="${k}"]`).focus();say(`The ${SYLN[SYL[f.sub][k]]} of every beat ${on?'plays':'is muted'}.`)});
+for(let i=2;i<=9;i++)$('f-beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
+for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value));
+$('f-clear').addEventListener('click',()=>{f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes.')});
+$('f-tpl').innerHTML=TPL.map((t,i)=>`<button class="chip" data-t="${i}">${t.name}</button>`).join('');
+$('f-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=TPL[+c.dataset.t];fLoad(t.code,t.name+' loaded.')});
+for(const s of SRC){const li=document.createElement('li'),a=document.createElement('a');a.href=s.h;a.textContent=s.t;li.append(a);$('f-src').append(li)}
+$('f-load').addEventListener('click',()=>fLoad($('f-code').value));
+$('f-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fLoad($('f-code').value)}});
+$('f-copy').addEventListener('click',async()=>{const v=fCode();$('f-code').value=v;try{await navigator.clipboard.writeText(v);say('Phrase code copied.')}catch(e){$('f-code').focus();$('f-code').select();say('Copy blocked here. The code is selected, so copy it yourself.')}});
+function fSched(){const step=60/st.bpm/f.sub;while(fT<ctx.currentTime+.12){const i=fI,l=fLvl(i);if(st.sound&&l!=='m')click(l,fT);fQ.push({t:fT,i,l});fT+=step;fI=(fI+1)%fTotal()}}
+function fShow(i){const old=fs$(fLit);if(old)old.classList.remove('lit');fLit=st.light?i:-1;const c=fs$(fLit);if(c)c.classList.add('lit')}
+function fDrawLoop(){if(!fRun)return;let last=null;while(fQ.length&&fQ[0].t<=ctx.currentTime)last=fQ.shift();
+ if(last){if(last.i<fTotal())fShow(last.i);
+  if(last.l==='a'&&st.vib&&canVib&&ctx.currentTime-fBuzz>=.25){navigator.vibrate(30);fBuzz=ctx.currentTime}
+  const k=last.i%f.sub,t=Math.floor(last.i/f.sub)%f.beats,b=Math.floor(last.i/f.sub/f.beats),sy=SYL[f.sub][k];
+  $('f-pos-now').textContent=`BAR ${b+1} · BEAT ${t+1}${sy?' · '+sy:''}`}
+ fFrame=requestAnimationFrame(fDrawLoop)}
+async function fStart(){if(running)stop();if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ fRun=true;fI=0;fQ=[];fT=ctx.currentTime+.08;fTimer=setInterval(fSched,25);fSched();fFrame=requestAnimationFrame(fDrawLoop);
+ const b=$('f-play');b.textContent='Stop phrase';b.setAttribute('aria-pressed','true');
+ say(`Playing the phrase: ${f.bars} bar${f.bars>1?'s':''} of ${f.beats}, ${f.sub} cell${f.sub>1?'s':''} a beat, at ${st.bpm} BPM, looping.`)}
+function fStop(quiet){fRun=false;clearInterval(fTimer);cancelAnimationFrame(fFrame);fQ=[];fShow(-1);fLit=-1;
+ $('f-pos-now').textContent='Not playing';const b=$('f-play');b.textContent='Play phrase';b.setAttribute('aria-pressed','false');if(!quiet)say('Phrase stopped.')}
+$('f-play').addEventListener('click',()=>fRun?fStop():fStart());
+fResize(2,4,4);
 
 /* annotations: Tab order drawn from the real page */
 let annOn=false;
