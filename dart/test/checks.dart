@@ -289,11 +289,12 @@ void presets() {
 
   check('swing summary', Preset(name: 's', bpm: 140, meter: Meter(4, 4), levels: Meter(4, 4).defaultLevels(), sub: Subdivision.eighths, swing: 67).summary, '140 BPM · 4/4 · Eighth notes · swing 67%');
   final spots = sweetSpots();
-  check('sweet spots listed', spots.length, 17);
-  check('sweet spot summary', spots.firstWhere((s) => s.name == 'Techno').summary, '135 BPM · usual 120–150');
+  check('sweet spots listed', spots.length, 27);
+  check('sweet spot summary', spots.firstWhere((s) => s.name == 'Techno').summary, '132 BPM · usual 120–150 · Ableton: 120–140');
+  check('sweet spot meter', spots.firstWhere((s) => s.name == 'Samba (ballroom)').preset.meter.label, '2/4');
   check('sweet spot preset', spots.firstWhere((s) => s.name == 'Trap').preset.bpm, 70);
   check('sweet spots in range', spots.every((s) => s.bpm >= minBpm && s.bpm <= maxBpm), true);
-  check('sweet spots cite https', spots.every((s) => s.source.url.startsWith('https://en.wikipedia.org/')), true);
+  check('sweet spots cite https', spots.every((s) => [s.source, ?s.also].every((x) => x.url.startsWith('https://'))), true);
 }
 
 void pitch() {

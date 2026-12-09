@@ -632,14 +632,16 @@ class Metronome {
           'Tempo article says its Italian marks are very rough and vary '
           'widely between composers and works, and some sources disagree '
           'on other styles too, so treat each one as a starting point. '
-          'Rock, pop, funk, R&B, bossa nova, samba and reggae are left out '
-          'until a source states their range.',
+          '“Examples” means the source gives the tempos of example grooves '
+          'rather than a range. Rock, pop, ballads, contemporary R&B, bossa '
+          'nova, reggae, ska, cumbia, songo, cha-cha-chá and reggaeton are '
+          'left out until a source states a tempo for them.',
     ));
     final seen = <String>{};
     final links = make('ul', cls: 'spot-sources');
-    for (final s in spots) {
-      if (!seen.add(s.source.url + s.source.title)) continue;
-      final a = make('a', text: s.source.title)..setAttribute('href', s.source.url);
+    for (final src in [for (final s in spots) ...[s.source, ?s.also]]) {
+      if (!seen.add(src.url)) continue;
+      final a = make('a', text: src.title)..setAttribute('href', src.url);
       links.appendChild(make('li')..appendChild(a));
     }
     sources.appendChild(links);
