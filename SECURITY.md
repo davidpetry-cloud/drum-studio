@@ -38,6 +38,16 @@ built in and can't be changed from a link or a file:
 | **No injected text** | The page writes only fixed text and numbers. A typed polyrhythm chain is checked against four allowed blocks (2:3, 3:4, 4:3, 3:2), at most 8, and is never written back as markup. |
 | **Reads nothing from outside** | No settings come from the address, storage or network. |
 
+## The installed app
+
+Installing Drum Studio to a home screen doesn't change how it's protected.
+It runs the same pages with the same security policy, keeps no account and
+sends nothing anywhere, so there are no security settings to set. Fixes
+reach installed copies through the offline cache: each release bumps the
+cache version, and the app swaps to the new files the next time it opens.
+To remove everything it stored on a device, uninstall it or clear the
+site's data in the browser.
+
 ## On hiding the code
 
 The published JavaScript is compiled and minified, but no website can truly
