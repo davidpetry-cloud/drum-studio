@@ -24,7 +24,7 @@ const MARKS=[];for(let b=20;b<40;b+=2)MARKS.push(b);MARKS.push(40,42,44,46,48,50
 const WORDS=[[20,39,'Grave'],[40,59,'Largo'],[60,65,'Larghetto'],[66,75,'Adagio'],[76,107,'Andante'],[108,119,'Moderato'],[120,167,'Allegro'],[168,175,'Vivace'],[176,199,'Presto'],[200,300,'Prestissimo']];
 const LV={a:'Accent',n:'Normal',g:'Ghost',m:'Mute'},ORDER=['a','n','g','m'];
 const canVib=typeof navigator.vibrate==='function';
-const st={bpm:96,beats:4,sub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
+const st={bpm:96,beats:4,sub:1,psub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
  tr:{on:false,step:4,every:4,stop:140,hold:false,hist:[]},focusBeat:0};
 let ctx=null,running=false,timer=0,frame=0,next=0,beat=0,subi=0,bar=0,counting=0,queue=[],pendingStep=false,taps=[],lit=-1;
 
@@ -34,19 +34,19 @@ function say(m){const s=$('say');s.textContent='';requestAnimationFrame(()=>{s.t
 /* tempo */
 function setBpm(b,announce){st.bpm=clamp(b);showTempo();if(announce)sayLater(st.bpm+' BPM')}
 let sayT=0;function sayLater(m){clearTimeout(sayT);sayT=setTimeout(()=>say(m),600)}
-function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;
+function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;if(document.activeElement!==$('p-bpm'))$('p-bpm').value=b;
  const w=WORDS.find(x=>b>=x[0]&&b<=x[1]);$('tword').textContent=w[2]+' · '+w[0]+'–'+w[1];
  const p=[...MARKS].reverse().find(m=>m<b)??20,n=MARKS.find(m=>m>b)??300;
  $('prev').textContent='‹ '+p;$('prev').setAttribute('aria-label','Previous classic mark: '+p+' BPM');$('prev').dataset.v=p;
  $('nxt').textContent=n+' ›';$('nxt').setAttribute('aria-label','Next classic mark: '+n+' BPM');$('nxt').dataset.v=n;
  flashNote();trainerText()}
-$('bpm').addEventListener('change',e=>setBpm(+e.target.value));
+for(const id of['bpm','p-bpm'])$(id).addEventListener('change',e=>setBpm(+e.target.value));
 $('rng').addEventListener('input',e=>setBpm(+e.target.value));
-for(const[id,d]of[['dn',-1],['up',1],['qdn',-1],['qup',1]])$(id).addEventListener('click',()=>setBpm(st.bpm+d,true));
+for(const[id,d]of[['dn',-1],['up',1],['qdn',-1],['qup',1],['p-dn',-1],['p-up',1]])$(id).addEventListener('click',()=>setBpm(st.bpm+d,true));
 $('prev').addEventListener('click',e=>setBpm(+e.currentTarget.dataset.v,true));
 $('nxt').addEventListener('click',e=>setBpm(+e.currentTarget.dataset.v,true));
 function tap(){const t=performance.now();taps=taps.filter(x=>t-x<2000);taps.push(t);if(taps.length>1){const iv=(taps.at(-1)-taps[0])/(taps.length-1);setBpm(60000/iv);sayLater('Tapped '+st.bpm+' BPM')}}
-$('tap').addEventListener('click',tap);
+for(const id of['tap','p-tap'])$(id).addEventListener('click',tap);
 
 /* rhythm */
 for(let i=2;i<=9;i++)$('beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
@@ -204,12 +204,20 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
   [['Top',30],['Beat',66]].forEach(([l,y])=>{viz.append(svgEl('line',{class:'ln',x1:X0,x2:X0+W,y1:y,y2:y}));const t=svgEl('text',{class:'vt',x:X0,y:y-12});t.textContent=l;viz.append(t)});
   ev.forEach((e,id)=>{e.id=id;if(e.lane!=='beat')viz.append(svgEl('circle',{class:'pd'+(e.start?' st':''),cx:x(e.u),cy:30,r:e.start?7:5,'data-e':id}));
    if(e.lane!=='top')viz.append(svgEl('circle',{class:'pd lb'+(e.start?' st':''),cx:x(e.u),cy:66,r:e.start?7:5,'data-e':id}))})}
+ pSubs(ev,cyc,viz,W,X0);
  if(pRun)pNext={ev,cyc,info};else{pEv=ev;pCyc=cyc;pInfo=info}
  return true}
+/* subdivision: soft ticks between the quarters, left out where a pattern note already sounds */
+const SUBN={2:'eighths',3:'triplets',4:'16ths'};
+function pSubs(ev,cyc,viz,W,X0){const s=st.psub;if(s<2)return;const y=pMode()==='linear'?68:66;let n=0;
+ for(let q=0;q<cyc;q++)for(let k=1;k<s;k++){const b=q+k/s;if(ev.some(e=>Math.abs(e.b-b)<1e-6))continue;ev.push({b,v:'q',pulse:true,lane:'sub'});n++;
+  const x=X0+W*b/cyc;viz.append(svgEl('line',{class:'sb',x1:x,x2:x,y1:y-6,y2:y+6}))}
+ ev.sort((a,c)=>a.b-c.b);
+ const li=document.createElement('li');li.textContent=`Subdivision: each quarter split into ${SUBN[s]}, ${n} soft ticks a cycle. Ticks that would land on a pattern note are left out.`;$('p-desc').append(li)}
 function pMinGap(ev,cyc){let m=Infinity;for(let k=0;k<ev.length;k++){const nb=k+1<ev.length?ev[k+1].b:cyc+ev[0].b;m=Math.min(m,nb-ev[k].b)}return m*60/st.bpm}
 function pSched(){while(pT<ctx.currentTime+.12){const e=pEv[pI];if(st.sound)click(e.v,pT);pQ.push({t:pT,e});
   const nb=pI+1<pEv.length?pEv[pI+1].b:pCyc+pEv[0].b,gap=(nb-e.b)*60/st.bpm;
-  if(gap<.04){pStop(true);say('Too many notes for this tempo, so the pattern stopped. Slow the tempo or use fewer notes.');return}
+  if(gap<.04){pStop(true);say('Too many notes for this tempo, so the pattern stopped. Slow the tempo, use fewer notes or a lighter subdivision.');return}
   pT+=gap;pI++;if(pI>=pEv.length){pI=0;if(pNext){pEv=pNext.ev;pCyc=pNext.cyc;pInfo=pNext.info;pNext=null}}}}
 function pLight(id){if(pOn!==null)for(const c of $('p-viz').querySelectorAll(`[data-e="${pOn}"]`))c.classList.remove('on');pOn=null;
  if(id===null||!st.light)return;for(const c of $('p-viz').querySelectorAll(`[data-e="${id}"]`))c.classList.add('on');pOn=id}
@@ -220,11 +228,11 @@ function pDraw(){if(!pRun)return;let last=null;
  if(last){pLight(last.id);$('p-pos').textContent=last.g!==undefined?(last.i>=0?`BLOCK ${last.g+1} · BEAT ${last.i+1} OF ${last.n}`:`BLOCK ${last.g+1} · COUNTER ${last.j+1} OF ${last.m}`):({both:'BOTH TOGETHER',top:'TOP VOICE',beat:'BEAT'})[last.lane]}
  pFrame=requestAnimationFrame(pDraw)}
 async function pStart(){if(!pBuild())return say('Fix the chain first.');
- if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo or use fewer notes.');
+ if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo, use fewer notes or a lighter subdivision.');
  if(running)stop();try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  pRun=true;pI=0;pQ=[];pNext=null;pT=ctx.currentTime+.08;pTimer=setInterval(pSched,25);pSched();pFrame=requestAnimationFrame(pDraw);
  const b=$('p-play');b.textContent='Stop pattern';b.setAttribute('aria-pressed','true');
- say(`Playing ${pInfo.text}, at ${st.bpm} BPM, looping.`)}
+ say(`Playing ${pInfo.text}, at ${st.bpm} BPM${st.psub>1?', with '+SUBN[st.psub]:''}, looping.`)}
 function pStop(quiet){pRun=false;clearInterval(pTimer);cancelAnimationFrame(pFrame);pQ=[];pLight(null);
  if(pNext){pEv=pNext.ev;pCyc=pNext.cyc;pInfo=pNext.info;pNext=null}
  $('p-pos').textContent='Not playing';const b=$('p-play');b.textContent='Play pattern';b.setAttribute('aria-pressed','false');if(!quiet)say('Pattern stopped.')}
@@ -232,6 +240,7 @@ $('p-play').addEventListener('click',()=>pRun?pStop():pStart());
 for(const r of document.querySelectorAll('input[name=pmode]'))r.addEventListener('change',()=>{const lin=pMode()==='linear';$('p-linear').hidden=!lin;$('p-layer').hidden=lin;pBuild();say(lin?'Linear chain':'Layered')});
 $('p-groups').addEventListener('input',()=>pBuild());
 for(const id of['p-pulse','p-a','p-b'])$(id).addEventListener('change',()=>pBuild());
+$('p-sub').addEventListener('change',e=>{st.psub=+e.target.value;pBuild();say(st.psub>1?'Subdividing the quarters into '+SUBN[st.psub]+'.':'No subdivision.')});
 for(const b of document.querySelectorAll('.presets .chip'))b.addEventListener('click',()=>{$('p-groups').value=b.dataset.p;pBuild();say('Pattern set to '+pCur().text+'.')});
 
 const pCur=()=>pNext?pNext.info:pInfo;

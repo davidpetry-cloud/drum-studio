@@ -189,6 +189,11 @@ footer{border-top:1px solid var(--line1)}
 .seg input{accent-color:var(--amber);width:18px;height:18px;margin:0}
 .prow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prow label,.plab{display:grid;gap:4px;font:500 12px var(--mono);color:var(--muted)}
+.ptempo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:end}
+.ptempo .ctl{margin-top:0;align-items:end}
+.ptempo .num{width:5.5em}
+.ptempo p{grid-column:1/-1;margin:0}
+@media (max-width:560px){.ptempo{grid-template-columns:1fr}}
 .txt{min-height:44px;width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 10px;font-size:16px}
 .txt[aria-invalid=true]{border:2px dashed var(--amber)}
 .err{margin:0;font-size:14px;color:var(--ink)}
@@ -203,6 +208,7 @@ footer{border-top:1px solid var(--line1)}
 #p-viz .tk{stroke:var(--muted);stroke-width:1}
 #p-viz .tk.one{stroke:var(--amber);stroke-width:2}
 #p-viz .ln{stroke:var(--line);stroke-width:1}
+#p-viz .sb{stroke:var(--muted);stroke-width:1.5}
 #p-viz .pd{fill:var(--bg);stroke:var(--amber);stroke-width:2}
 #p-viz .pd.lb{stroke:var(--teal)}
 #p-viz .pd.st{fill:var(--amber);stroke:var(--amber)}
