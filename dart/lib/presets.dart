@@ -130,36 +130,96 @@ List<Preset> upsert(List<Preset> presets, Preset preset) => [
     if (p.name.toLowerCase() != preset.name.toLowerCase()) p,
 ];
 
-/// A few starting points, so the list is never empty on first visit.
-/// Tempos are typical practice tempos, not rules.
-List<Preset> starterPresets() {
-  Preset make(
-    String name,
-    int bpm,
-    String meter, {
-    Subdivision sub = Subdivision.none,
-    int swing = 50,
-    bool dotted = false,
-  }) {
-    final m = Meter.tryParse(meter)!;
-    return Preset(
-      name: name,
-      bpm: bpm,
-      meter: m,
-      levels: m.defaultLevels(),
-      sub: sub,
-      swing: swing,
-      dottedBeat: dotted,
-    );
+/// Where a sweet spot's range comes from.
+class TempoSource {
+  const TempoSource(this.title, this.url);
+  final String title;
+  final String url;
+}
+
+const wikiTempo = TempoSource('Tempo, Wikipedia', 'https://en.wikipedia.org/wiki/Tempo');
+
+/// Groups for the sweet-spot list, in page order.
+enum SpotFamily {
+  popSoul('Soul and hip-hop'),
+  latin('Latin and world'),
+  electronic('Electronic'),
+  scoring('Scoring: Italian tempo marks');
+
+  const SpotFamily(this.label);
+  final String label;
+}
+
+/// A style's usual tempo range, as its source states it, and a starting
+/// tempo inside it. The tempo is the middle of the range unless the source
+/// names a typical value; it is a starting point, not a rule.
+class SweetSpot {
+  const SweetSpot(
+    this.family,
+    this.name,
+    this.range,
+    this.bpm,
+    this.source, {
+    this.sub = Subdivision.none,
+    this.note = '',
+  });
+
+  final SpotFamily family;
+  final String name;
+
+  /// As the source puts it, e.g. "120–150" or "about 90".
+  final String range;
+  final int bpm;
+  final TempoSource source;
+  final Subdivision sub;
+  final String note;
+
+  Preset get preset {
+    final m = Meter(4, 4);
+    return Preset(name: name, bpm: bpm, meter: m, levels: m.defaultLevels(), sub: sub);
   }
 
-  return [
-    make('Rock eighths', 100, '4/4', sub: Subdivision.eighths),
-    make('Funk sixteenths', 92, '4/4', sub: Subdivision.sixteenths),
-    make('Swing', 140, '4/4', sub: Subdivision.eighths, swing: 67),
-    make('Shuffle 12/8', 72, '12/8', dotted: true),
-    make('Jazz waltz', 150, '3/4'),
-    make('Songo', 112, '4/4', sub: Subdivision.sixteenths),
-    make('Odd: 7/8', 180, '7/8:2+2+3'),
+  /// "135 BPM · usual 120–150 · four on the floor"
+  String get summary => [
+    '$bpm BPM',
+    'usual $range',
+    if (note.isNotEmpty) note,
+  ].join(' · ');
+}
+
+/// Every range below is quoted from its source, checked 9 December 2026.
+/// A style with no sourced range isn't listed.
+List<SweetSpot> sweetSpots() {
+  const northern = TempoSource('Northern soul, Wikipedia', 'https://en.wikipedia.org/wiki/Northern_soul');
+  const trap = TempoSource('Trap music, Wikipedia', 'https://en.wikipedia.org/wiki/Trap_music');
+  const salsa = TempoSource('Salsa music, Wikipedia', 'https://en.wikipedia.org/wiki/Salsa_music');
+  const afrobeats = TempoSource('Afrobeats, Wikipedia', 'https://en.wikipedia.org/wiki/Afrobeats');
+  const house = TempoSource('House music, Wikipedia', 'https://en.wikipedia.org/wiki/House_music');
+  const techno = TempoSource('Techno, Wikipedia', 'https://en.wikipedia.org/wiki/Techno');
+  const trance = TempoSource('Trance music, Wikipedia', 'https://en.wikipedia.org/wiki/Trance_music');
+  const dnb = TempoSource('Drum and bass, Wikipedia', 'https://en.wikipedia.org/wiki/Drum_and_bass');
+  const dubstep = TempoSource('Dubstep, Wikipedia', 'https://en.wikipedia.org/wiki/Dubstep');
+  const downtempo = TempoSource('Downtempo, Wikipedia', 'https://en.wikipedia.org/wiki/Downtempo');
+  const f = SpotFamily.popSoul, l = SpotFamily.latin, e = SpotFamily.electronic, sc = SpotFamily.scoring;
+  return const [
+    SweetSpot(f, 'Soul', '75–90', 82, wikiTempo),
+    SweetSpot(f, 'Northern soul', '100 and up', 104, northern),
+    SweetSpot(f, 'Trap', '50–88 half-time', 70, trap,
+        sub: Subdivision.sixteenths, note: '140 counted in full'),
+    SweetSpot(l, 'Salsa', '160–220', 190, salsa),
+    SweetSpot(l, 'Afrobeats', 'average 114 in 2025', 114, afrobeats,
+        note: 'was 119 in 2015'),
+    SweetSpot(e, 'House', '115–130', 122, house, note: 'four on the floor'),
+    SweetSpot(e, 'Techno', '120–150', 135, techno),
+    SweetSpot(e, 'Trance', '120–150', 135, trance, note: 'recent styles 120–135'),
+    SweetSpot(e, 'Dubstep', '132–142', 140, dubstep, note: 'most at 140, half-time feel'),
+    SweetSpot(e, 'Drum and bass', '160–180', 174, dnb, note: 'mostly 170–180 since 1996'),
+    SweetSpot(e, 'Downtempo', 'about 90', 90, downtempo),
+    SweetSpot(sc, 'Largo', '40–66', 53, wikiTempo),
+    SweetSpot(sc, 'Adagio', '44–76', 60, wikiTempo),
+    SweetSpot(sc, 'Andante', '56–108', 82, wikiTempo),
+    SweetSpot(sc, 'Moderato', '108–120', 114, wikiTempo),
+    SweetSpot(sc, 'Allegro', '120–156', 138, wikiTempo),
+    SweetSpot(sc, 'Presto', '168–200', 184, wikiTempo),
   ];
 }

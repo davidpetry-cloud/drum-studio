@@ -59,7 +59,7 @@ void rhythm() {
   check('7/8 not compound', Meter(7, 8).isCompound, false);
   check('parse plain', Meter.tryParse('3/4')?.label, '3/4');
   check('compound label', Meter(12, 8).label, '12/8');
-  check('compound summary', starterPresets()[3].summary, '72 BPM (dotted quarter) · 12/8');
+  check('compound summary', Preset(name: 's', bpm: 72, meter: Meter(12, 8), levels: Meter(12, 8).defaultLevels(), dottedBeat: true).summary, '72 BPM (dotted quarter) · 12/8');
   check('parse grouped', Meter.tryParse('7/8:3+2+2')?.label, '7/8 (3+2+2)');
   check('parse bad sum', Meter.tryParse('7/8:3+3'), null);
   check('parse bad unit', Meter.tryParse('4/5'), null);
@@ -287,8 +287,13 @@ void presets() {
   final cleaned = upsert([Preset.of('Groove', Groove())], Preset.of('groove', Groove(bpm: 50)));
   check('upsert ignores case', (cleaned.length, cleaned.first.bpm), (1, 50));
 
-  check('starter presets parse', starterPresets().length, 7);
-  check('summary', starterPresets()[2].summary, '140 BPM · 4/4 · Eighth notes · swing 67%');
+  check('swing summary', Preset(name: 's', bpm: 140, meter: Meter(4, 4), levels: Meter(4, 4).defaultLevels(), sub: Subdivision.eighths, swing: 67).summary, '140 BPM · 4/4 · Eighth notes · swing 67%');
+  final spots = sweetSpots();
+  check('sweet spots listed', spots.length, 17);
+  check('sweet spot summary', spots.firstWhere((s) => s.name == 'Techno').summary, '135 BPM · usual 120–150');
+  check('sweet spot preset', spots.firstWhere((s) => s.name == 'Trap').preset.bpm, 70);
+  check('sweet spots in range', spots.every((s) => s.bpm >= minBpm && s.bpm <= maxBpm), true);
+  check('sweet spots cite https', spots.every((s) => s.source.url.startsWith('https://en.wikipedia.org/')), true);
 }
 
 void pitch() {

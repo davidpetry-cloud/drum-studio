@@ -722,6 +722,13 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; }
   font-size: var(--fs-xl);
 }
 .preset-del:hover { border-color: var(--warn); color: var(--warn); }
+.spots { display: grid; gap: 8px; }
+.spot-group { border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0 12px; }
+.spot-group > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--white); font-weight: 600; }
+.spot-group[open] { padding-bottom: 12px; }
+.spot-group .hint { margin: 0 0 8px; }
+.spot-sources { display: grid; gap: 6px; padding-left: 18px; }
+.spot-sources a { color: var(--amber); }
 /* Shown for a few seconds after deleting a saved tempo */
 .undo {
   display: flex;

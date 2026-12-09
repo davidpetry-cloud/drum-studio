@@ -545,9 +545,7 @@ class Metronome {
       }).toJS,
     );
     on(undoButton, 'click', _undoDelete);
-    for (final p in starterPresets()) {
-      starterList.appendChild(_presetRow(p, starter: true));
-    }
+    _showSweetSpots();
     _showPresets();
   }
 
@@ -610,12 +608,50 @@ class Metronome {
     undoBar.hidden = true;
   }
 
-  Element _presetRow(Preset p, {bool starter = false}) {
+  /// Sweet spots, grouped by family in folding sections, then their sources.
+  /// Built only from the fixed list in presets.dart.
+  void _showSweetSpots() {
+    final spots = sweetSpots();
+    for (final family in SpotFamily.values) {
+      final group = make('details', cls: 'spot-group');
+      if (family == SpotFamily.values.first) group.setAttribute('open', '');
+      group.appendChild(make('summary', text: family.label));
+      final list = make('ul', cls: 'presets');
+      for (final s in spots.where((s) => s.family == family)) {
+        list.appendChild(_presetRow(s.preset, starter: true, summary: s.summary));
+      }
+      group.appendChild(list);
+      starterList.appendChild(group);
+    }
+    final sources = make('details', cls: 'spot-group');
+    sources.appendChild(make('summary', text: 'Sources and how to read them'));
+    sources.appendChild(make(
+      'p',
+      cls: 'hint',
+      text: 'Ranges are quoted from these pages as of 9 December 2026. The '
+          'Tempo article says its Italian marks are very rough and vary '
+          'widely between composers and works, and some sources disagree '
+          'on other styles too, so treat each one as a starting point. '
+          'Rock, pop, funk, R&B, bossa nova, samba and reggae are left out '
+          'until a source states their range.',
+    ));
+    final seen = <String>{};
+    final links = make('ul', cls: 'spot-sources');
+    for (final s in spots) {
+      if (!seen.add(s.source.url + s.source.title)) continue;
+      final a = make('a', text: s.source.title)..setAttribute('href', s.source.url);
+      links.appendChild(make('li')..appendChild(a));
+    }
+    sources.appendChild(links);
+    starterList.appendChild(sources);
+  }
+
+  Element _presetRow(Preset p, {bool starter = false, String? summary}) {
     final row = make('li', cls: 'preset');
     final load = make('button', cls: 'preset-load')
       ..setAttribute('type', 'button')
       ..appendChild(make('span', cls: 'preset-name', text: p.name))
-      ..appendChild(make('span', cls: 'preset-sum', text: p.summary));
+      ..appendChild(make('span', cls: 'preset-sum', text: summary ?? p.summary));
     on(load, 'click', () {
       p.applyTo(groove);
       seq.retempo();
