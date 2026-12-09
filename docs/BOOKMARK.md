@@ -1,8 +1,8 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-07 (Lab polished; next: note output controls) · **Owner:** David Petry
+**Saved:** 2026-12-09 (Lab: phrase builder, percussion kits, sweet spots, zoom fix; all merged) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
-*"Read docs/BOOKMARK.md and docs/ux-ui-audit-2026-11-20.md, then continue."*
+*"Read docs/BOOKMARK.md, then continue."*
 
 ---
 
@@ -18,7 +18,7 @@
 
 - **Metronome:** 20–300 BPM, classic metronome-mark steps, tap tempo, any time signature with odd-meter groupings, dotted-quarter
   counting, subdivisions to 32nds with swing, per-beat accent/normal/ghost/mute, saved tempos plus
-  starting points, speed and gap trainers, count-in (off/1/2 bars), subdivision ticks in the beat
+  tempo sweet spots (27 sourced styles), speed and gap trainers, count-in (off/1/2 bars), subdivision ticks in the beat
   grid, Italian tempo word with its English meaning and BPM range, three click sounds (woodblock, beep, stick), beat light,
   vibration (Android), screen wake lock, keyboard shortcuts.
 - **Drum Tuning:** guide by drum, size, depth, shell, heads and head relationship, with cited
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v2`.
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v8` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -77,9 +77,44 @@ changed).
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - Website deploys cost Netlify credits (15 of 300 a month per merge): batch changes into one PR.
 
-## Start here next time (2026-12-07)
+## Start here next time (2026-12-09)
 
-**David's next request:** add the ability to mute and change each note's output: rest, accent,
+Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
+
+**Done 2026-12-09 (PRs #32–#36):**
+- **#32:** model-choice note in `CLAUDE.md` (suggest Haiku / Sonnet / Opus and effort per task).
+- **#33 Lab:** tempo row (−, BPM, +, Tap) and "Subdivide the quarters" menu next to the polyrhythm
+  chain; ticks skip where a pattern note sounds, so nothing flams.
+- **#34 Lab:** **Phrase builder** (1–4 bars, 2–9 beats, quarters to 16ths; each cell Accent / Normal /
+  Ghost / Mute; chips mute a part of every beat such as the e and a; templates incl. tresillo and son
+  and rumba clave from Wikipedia's Clave article; a copyable phrase code, nothing saved). **Sound kit**
+  menu: Soft tones, Woodblock, Congas, Congas + shaker, Tabla, Claves (soft), Cowbell (soft), all
+  synthesised (no samples), each kept under 0.3% energy in 2–5 kHz. **Larger Polyrhythm lab** from
+  1100px wide. Installed-app security note in `CLAUDE.md` and `SECURITY.md`.
+- **#34/#35 Metronome:** Starting Points replaced by **Tempo sweet spots** (`dart/lib/presets.dart`,
+  `sweetSpots()`, covered by `dart/test/checks.dart`): 27 styles in four folding groups, each with a
+  usual range, a starting tempo and a cited source (Wikipedia, Ableton, Drumeo).
+- **#36 Lab:** no sideways scroll at 400% zoom (tab-order list columns now shrink); menu names in
+  that list no longer include their options.
+- Reviews: accessibility-review and security-review run on #34; findings fixed; no vulnerabilities.
+
+**Open ideas (ask David which):**
+1. **Unsourced sweet spots:** rock, pop, ballads, contemporary R&B, bossa nova, reggae, ska, cumbia,
+   songo, cha-cha-chá and reggaeton have no stated tempo in any source reached. The page names them.
+   Add them only from a source David trusts (a book or teaching reference). The session's environment
+   now allows learningmusic.ableton.com, www.drumeo.com and www.musicradar.com.
+2. **Percussion kits on the main Metronome** (Dart, about twice the work of the Lab).
+3. **Per-step instruments in the Phrase builder** (e.g. conga slap or tabla Na per cell).
+4. **Lab into Dart:** the Lab is still hand-written `js/lab.js`, outside the Dart checks. If it becomes
+   permanent, move its logic into `dart/lib/` with checks (Opus, high effort).
+
+Branch note: after each squash-merge, restart `claude/youthful-dijkstra-o3jxk2` from `origin/main`.
+If the push is rejected, check `git diff --name-only origin/main FETCH_HEAD` is empty, then
+`git merge -s ours FETCH_HEAD` and push (force-push is blocked). Dart SDK: `/opt/dart-sdk/bin`.
+
+## Earlier start-here (2026-12-07)
+
+**David's request (done 2026-12-09 via the Phrase builder and Sound kits):** add the ability to mute and change each note's output: rest, accent,
 normal (non-accent), ghost notes, etc.
 
 Already there, so begin by agreeing what's new: per-BEAT levels exist on the Metronome
