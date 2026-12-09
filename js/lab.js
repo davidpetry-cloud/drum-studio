@@ -376,7 +376,7 @@ fResize(2,4,4);
 /* annotations: Tab order drawn from the real page */
 let annOn=false;
 function focusables(){return[...$('app').querySelectorAll('button,input,select,a[href]')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.offsetParent!==null)}
-function nameOf(el){if(el.getAttribute('aria-label'))return el.getAttribute('aria-label');if(el.labels&&el.labels[0])return el.labels[0].textContent.trim().replace(/\s+/g,' ');return el.textContent.trim().replace(/\s+/g,' ')}
+function nameOf(el){if(el.getAttribute('aria-label'))return el.getAttribute('aria-label');if(el.labels&&el.labels[0]){const l=el.labels[0].cloneNode(true);for(const x of l.querySelectorAll('select,input,textarea'))x.remove();return l.textContent.trim().replace(/\s+/g,' ')}return el.textContent.trim().replace(/\s+/g,' ')}
 function roleOf(el){if(el.closest('#grid'))return'button in a group, arrows move';if(el.tagName==='SELECT')return'pop-up menu';if(el.type==='range')return'slider';if(el.type==='number')return'spin button';if(el.type==='checkbox')return'checkbox';if(el.hasAttribute('aria-pressed'))return'toggle button';return'button'}
 function placeBadges(){$('app').querySelectorAll('.badge').forEach(b=>b.remove());if(!annOn)return;const box=$('app').getBoundingClientRect();
  focusables().forEach((el,i)=>{const r=el.getBoundingClientRect(),b=document.createElement('span');b.className='badge';b.textContent=i+1;b.style.setProperty('--x',(r.left-box.left-8)+'px');b.style.setProperty('--y',(r.top-box.top-8)+'px');$('app').appendChild(b)})}
