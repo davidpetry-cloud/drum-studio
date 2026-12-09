@@ -155,11 +155,21 @@
  <div class="wrap main">
   <section id="poly" class="device" aria-labelledby="poly-h">
    <div class="inner">
-    <div class="head"><h2 id="poly-h">Polyrhythm lab</h2><p class="small">Uses the tempo and the Sound, Light and Vibrate choices above. One sound plays at a time, so nothing flams.</p></div>
+    <div class="head"><h2 id="poly-h">Polyrhythm lab</h2><p class="small">Tempo, Sound, Light and Vibrate are shared with the Metronome above. One sound plays at a time, so nothing flams.</p></div>
     <fieldset class="seg"><legend class="lab">Pattern type</legend>
      <label><input type="radio" name="pmode" value="linear" checked> Linear chain</label>
      <label><input type="radio" name="pmode" value="layer"> Layered</label>
     </fieldset>
+    <div class="ptempo">
+     <div class="ctl" role="group" aria-label="Pattern tempo">
+      <button class="b mono" id="p-dn" aria-label="Slower by 1 BPM">−</button>
+      <label class="plab">Tempo, BPM<input id="p-bpm" class="num mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric"></label>
+      <button class="b mono" id="p-up" aria-label="Faster by 1 BPM">+</button>
+      <button class="b" id="p-tap">Tap</button>
+     </div>
+     <label class="plab">Subdivide the quarters<select id="p-sub" aria-describedby="p-subhelp"><option value="1">None</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">16ths</option></select></label>
+     <p id="p-subhelp" class="small">Soft ticks between the quarter notes. A tick that would land on a pattern note is left out, so nothing flams.</p>
+    </div>
     <div id="p-linear">
      <label for="p-groups" class="lab">Chain of blocks, joined with +</label>
      <input id="p-groups" class="txt mono" type="text" value="3:4 + 3:4 + 2:3" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="80" aria-describedby="p-help p-err">
