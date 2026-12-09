@@ -326,6 +326,7 @@ function fDraw(){let h='';
 function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++)g+=CH[fLvl((b*f.beats+t)*f.sub+k)];bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
 function fParse(str){const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
  if(!bars.length||!bars[0].length)return{err:'Type a phrase, like A x x x.'};
+ if(/[^AxXgG\-\s|]/.test(str))return{err:'Only A, x, g and - can be used, with spaces between beats and | between bars.'};
  if(bars.length>4)return{err:'Use up to 4 bars.'};
  const beats=bars[0].length,sub=bars[0][0].length;
  if(beats<2||beats>9)return{err:'Use 2 to 9 beats in a bar.'};
