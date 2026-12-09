@@ -91,6 +91,8 @@
       <button class="chip" id="f-light" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Light</button>
       <button class="chip" id="f-vib" aria-pressed="false" aria-describedby="vibnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 9v6M20 9v6M1.5 10.5v3M22.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Vibrate</button>
      </div>
+     <label class="plab kitpick">Sound kit<select id="kit" aria-describedby="kitnote"><option value="soft">Soft tones</option><option value="wood">Woodblock</option><option value="conga">Congas</option><option value="congash">Congas + shaker</option><option value="tabla">Tabla</option><option value="claves">Claves (soft)</option><option value="cowbell">Cowbell (soft)</option></select></label>
+     <p id="kitnote" class="small">Used by the Metronome, Polyrhythm lab and Phrase builder. Picking one plays a short preview.</p>
      <p id="vibnote" class="small" hidden></p>
      <label class="check"><input type="checkbox" id="big" aria-describedby="flashnote"><span>Flash the whole screen<br><span id="flashnote" class="small">Safe flash: never more than 3 flashes a second.</span></span></label>
     </fieldset>
@@ -152,7 +154,7 @@
 </main>
 
 <section class="band pt0" aria-labelledby="poly-h">
- <div class="wrap main">
+ <div class="wrap main poly-main">
   <section id="poly" class="device" aria-labelledby="poly-h">
    <div class="inner">
     <div class="head"><h2 id="poly-h">Polyrhythm lab</h2><p class="small">Tempo, Sound, Light and Vibrate are shared with the Metronome above. One sound plays at a time, so nothing flams.</p></div>
@@ -213,7 +215,7 @@
    <div class="now">
     <h3 id="ph-h">How to read it</h3>
     <dl>
-     <dt>Hear</dt><dd>A high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line.</dd>
+     <dt>Hear</dt><dd>With Soft tones: a high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line. Other sound kits keep the same roles with their own high, middle and low sounds.</dd>
      <dt>See</dt><dd>Amber dots on top are the first number, green dots below are the second. Each block’s 1 is a filled dot on a tall amber line.</dd>
      <dt>Feel</dt><dd>With Vibrate on, one short buzz at each block start only, so it stays readable.</dd>
      <dt>Spoken</dt><dd>The pattern is read out once when it starts, never note by note.</dd>
@@ -223,6 +225,62 @@
  </div>
 </section>
 
+<section class="band pt0" aria-labelledby="f-h">
+ <div class="wrap main">
+  <section id="phrase" class="device" aria-labelledby="f-h">
+   <div class="inner">
+    <div class="head"><h2 id="f-h">Phrase builder</h2><p class="small">Compose a 1 to 4 bar phrase, one cell per subdivision. Tempo, Sound, Light and Vibrate are shared with the Metronome above.</p></div>
+    <div class="row3">
+     <label>Bars<select id="f-bars"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+     <label>Beats per bar<select id="f-beats"></select></label>
+     <label>Cells per beat<select id="f-sub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4" selected>16ths</option></select></label>
+    </div>
+    <fieldset>
+     <legend class="lab">Play these parts of every beat</legend>
+     <div id="f-pos" class="chips fpos" role="group" aria-describedby="f-poshelp"></div>
+     <p id="f-poshelp" class="small mt8">Switch one off to mute it in every beat, without losing what you wrote there.</p>
+    </fieldset>
+    <div>
+     <div class="beats-head"><h3 class="lab" id="f-gh">Phrase</h3><button class="link" id="f-clear">Clear phrase</button></div>
+     <div id="f-grid" class="fgrid" role="group" aria-labelledby="f-gh" aria-describedby="f-ghint"></div>
+     <p id="f-ghint" class="small mt8">Tap a cell to cycle Accent, Normal, Ghost, Mute. Arrows move, up and down jump a bar; A, N, G or M sets the level.</p>
+    </div>
+    <fieldset>
+     <legend class="lab">Start from a template</legend>
+     <div class="chips presets" id="f-tpl" role="group" aria-describedby="f-tplhelp"></div>
+     <p id="f-tplhelp" class="small mt8">A template replaces the bars, beats, cells and phrase. Sources are listed beside the builder.</p>
+    </fieldset>
+    <div>
+     <label for="f-code" class="lab">Phrase code</label>
+     <input id="f-code" class="txt mono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="200" aria-describedby="f-codehelp f-err">
+     <p id="f-codehelp" class="small">A is accent, x normal, g ghost, - mute. Spaces split beats and | splits bars. Copy it to keep a phrase, paste one back and press Load. Nothing is saved on this device.</p>
+     <p id="f-err" class="err" hidden></p>
+     <div class="two">
+      <button class="b" id="f-copy">Copy code</button>
+      <button class="b" id="f-load">Load code</button>
+     </div>
+    </div>
+    <p id="f-pos-now" class="mono small">Not playing</p>
+   </div>
+   <div class="transport"><button class="primary" id="f-play" aria-pressed="false">Play phrase</button></div>
+  </section>
+  <aside class="inspect" aria-labelledby="fh-h">
+   <div class="now">
+    <h3 id="fh-h">How it plays</h3>
+    <dl>
+     <dt>Hear</dt><dd>Accent, Normal and Ghost are the Metronome’s own clicks, from loud to quiet. Mute is a rest.</dd>
+     <dt>See</dt><dd>The cell that is sounding lights up. The screen flash stays off here, so fast 16ths never strobe.</dd>
+     <dt>Feel</dt><dd>With Vibrate on, a short buzz on accents only, at most 4 a second.</dd>
+     <dt>Spoken</dt><dd>The phrase is described once when it starts, never cell by cell.</dd>
+    </dl>
+   </div>
+   <div class="now">
+    <h3>Template sources</h3>
+    <ul class="small srcs" id="f-src"></ul>
+   </div>
+  </aside>
+ </div>
+</section>
 <section class="band notes" aria-labelledby="spec-h">
  <div class="wrap">
   <div class="note">
@@ -248,7 +306,7 @@
    </table></div>
    <div class="cards">
     <div class="card"><h3>Polyrhythms without flams</h3><p>In the lab, quarter notes stay steady while each block lays a counter-rhythm over them: 3:4 is 4 dotted eighths over 3 quarters, 2:3 is quarter-note triplets over 2. Where the voices meet on a block’s 1 you hear one note, never a flam.</p></div>
-    <div class="card"><h3>Easy on the ears</h3><p>Every sound is a soft wood-block tone on a musical note, all under 1 kHz, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt.</p></div>
+    <div class="card"><h3>Easy on the ears</h3><p>Every sound is made in the browser, pitched at or below about 1 kHz, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt. Bright kits like claves and cowbell are tuned down and played softer, so they’re gentler than the real thing.</p></div>
     <div class="card"><h3>One clock</h3><p>Clicks are booked ahead on the audio clock. The light and the buzz fire when that same click comes due, so the three can't wander apart.</p></div>
     <div class="card"><h3>Line up the buzz by feel</h3><p>Some phones vibrate a little late. A next step: a small Haptic offset next to Vibrate, set with eyes closed.</p></div>
     <div class="card"><h3>iPhone</h3><p>Safari can't vibrate, which is a platform limit. Vibrate stays visible but dimmed with that reason, so nobody hunts for it, and Light stays on.</p></div>

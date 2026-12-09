@@ -28,7 +28,7 @@ credit David Petry; commercial use needs permission. Details in
   with swing from straight (50%) to a dotted feel (75%)
 - Every beat can be an accent, a normal click, a ghost note or a rest. Each
   has its own shape as well as its own colour
-- Saved tempos (kept on the device), plus starting points
+- Saved tempos (kept on the device), plus tempo sweet spots: each style's sourced range and a starting tempo
 - Speed trainer (raise the tempo every few bars) and gap trainer (muted bars)
 - Three click sounds (woodblock, beep, stick click), separate subdivision volume, a large beat light, optional
   vibration (Android), keeps the screen awake while playing

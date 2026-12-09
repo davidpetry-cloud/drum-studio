@@ -53,3 +53,11 @@ In this repo that means: keep `connect-src 'none'` and `script-src 'self'`
 in both pages' CSP; keep the tuner's protections (real tap only, no frames,
 auto-off, one audio channel) and update `SECURITY.md` if they change; review
 and merge Dependabot pull requests promptly.
+
+The installed app (home-screen install) runs the same pages under the same
+CSP, so it needs no security settings of its own, and none may weaken a
+protection. For every patch or upgrade: bump `VERSION` in `sw.js` so
+installed copies drop old files and pick up the fix on their next open;
+keep the Lab saving nothing and the tuner asking for the microphone each
+time; and if a "Privacy and data" panel is ever added, it may only explain
+permissions or clear the app's own data, never switch a protection off.

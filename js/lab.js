@@ -32,6 +32,41 @@ const clamp=b=>Math.max(20,Math.min(300,Math.round(b)||20));
 function say(m){const s=$('say');s.textContent='';requestAnimationFrame(()=>{s.textContent=m});$('i-sr').textContent='“'+m+'”'}
 
 /* tempo */
+/* Sound kits. Roles: a accent, n normal, g ghost, s subdivision, c count-in,
+   p low pulse, q soft tick. Every kit is synthesised here (no sample files)
+   and every hit goes through two low-pass stages, 24 dB an octave above
+   1.2 kHz, so bright instruments stay out of the 2 to 5 kHz band. */
+const KITS={soft:'Soft tones',wood:'Woodblock',conga:'Congas',congash:'Congas + shaker',tabla:'Tabla',claves:'Claves (soft)',cowbell:'Cowbell (soft)'};
+let kit='soft',noiseBuf=null;
+function noise(){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,Math.round(ctx.sampleRate*.5),ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf}
+function out(){const a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();for(const x of[a,b]){x.type='lowpass';x.frequency.value=1200;x.Q.value=.5}a.connect(b).connect(ctx.destination);return a}
+function tone(d,t,{f,f0=f*1.2,drop=.012,type='sine',vol,decay,bend=0}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f,t+drop);
+ if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t+drop+decay*.7);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+decay);o.connect(g).connect(d);o.start(t);o.stop(t+decay+.02)}
+function hiss(d,t,{f,q=1,vol,decay,attack=.002}){const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=noise();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+decay);n.connect(bp).connect(g).connect(d);n.start(t);n.stop(t+decay+.02)}
+const congaHit=lowHeel=>(d,t,r)=>({
+ a:()=>{hiss(d,t,{f:900,vol:.32,decay:.05});tone(d,t,{f:330,vol:.3,decay:.08})},
+ n:()=>tone(d,t,{f:330,f0:380,drop:.02,vol:.42,decay:.28}),
+ g:()=>{tone(d,t,{f:330,vol:.1,decay:.05});hiss(d,t,{f:500,vol:.05,decay:.02})},
+ s:()=>lowHeel(d,t,.15),c:()=>tone(d,t,{f:247,f0:290,drop:.02,vol:.34,decay:.3}),
+ p:()=>tone(d,t,{f:220,f0:260,drop:.02,vol:.4,decay:.3}),q:()=>lowHeel(d,t,.09)})[r]();
+const heel=(d,t,v)=>tone(d,t,{f:220,vol:v,decay:.06});
+const shake=(d,t,v)=>hiss(d,t,{f:1000,q:.8,vol:v*2.6,decay:.07,attack:.012});
+/* Tabla, after Wikipedia's Tabla article: the small dayan gives the treble and
+   tonal sounds; the bayan, a fifth to an octave lower, gives the bass and its
+   pitch is changed with heel pressure; Dha is Na with Ge together. */
+const tNa=(d,t,v)=>{tone(d,t,{f:440,f0:460,vol:v,decay:.35});tone(d,t,{f:880,f0:900,vol:v*.3,decay:.16});hiss(d,t,{f:900,q:3,vol:v*.2,decay:.015})};
+const tGe=(d,t,v)=>tone(d,t,{f:220,f0:240,drop:.01,vol:v,decay:.45,bend:1.12});
+const tKa=(d,t,v)=>{hiss(d,t,{f:400,vol:v,decay:.04});tone(d,t,{f:200,vol:v*.5,decay:.03})};
+const pitched=(P,make)=>(d,t,r)=>make(d,t,P[r][0],P[r][1]);
+const KIT={
+ wood:pitched({a:[880,.42],n:[740,.3],g:[740,.1],s:[587,.15],c:[659,.25],p:[494,.24],q:[587,.09]},(d,t,f,v)=>{tone(d,t,{f,f0:f*1.05,type:'triangle',vol:v,decay:.07});hiss(d,t,{f,q:6,vol:v*.5,decay:.02})}),
+ conga:congaHit(heel),
+ congash:congaHit(shake),
+ tabla:(d,t,r)=>({a:()=>{tNa(d,t,.22);tGe(d,t,.22)},n:()=>tNa(d,t,.34),g:()=>tKa(d,t,.12),s:()=>tKa(d,t,.16),c:()=>tGe(d,t,.36),p:()=>tGe(d,t,.4),q:()=>tKa(d,t,.09)})[r](),
+ claves:pitched({a:[988,.34],n:[988,.24],g:[988,.08],s:[880,.12],c:[932,.2],p:[784,.2],q:[880,.07]},(d,t,f,v)=>tone(d,t,{f,f0:f*1.02,vol:v,decay:.09})),
+ cowbell:pitched({a:[540,.26],n:[540,.18],g:[540,.07],s:[540,.09],c:[480,.16],p:[405,.18],q:[540,.05]},(d,t,f,v)=>{const dec=v<.1?.05:.25;tone(d,t,{f,f0:f,type:'triangle',vol:v,decay:dec});tone(d,t,{f:f*1.48,f0:f*1.48,type:'triangle',vol:v*.7,decay:dec})})};
 function setBpm(b,announce){st.bpm=clamp(b);showTempo();if(announce)sayLater(st.bpm+' BPM')}
 let sayT=0;function sayLater(m){clearTimeout(sayT);sayT=setTimeout(()=>say(m),600)}
 function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;if(document.activeElement!==$('p-bpm'))$('p-bpm').value=b;
@@ -53,6 +88,9 @@ for(let i=2;i<=9;i++)$('beats').insertAdjacentHTML('beforeend',`<option value="$
 $('beats').addEventListener('change',e=>{const n=+e.target.value;st.levels=Array.from({length:n},(_,i)=>st.levels[i]??(i?'n':'a'));st.beats=n;st.focusBeat=Math.min(st.focusBeat,n-1);if(beat>=n)beat=0;drawGrid();drawRing(-1);flashNote()});
 $('sub').addEventListener('change',e=>{st.sub=+e.target.value;subi=0;drawTicks(-1)});
 $('cin').addEventListener('change',e=>{st.cin=+e.target.value});
+$('kit').addEventListener('change',async e=>{kit=KITS[e.target.value]?e.target.value:'soft';say('Sound kit: '+KITS[kit]+'.');
+ if(running||pRun||fRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}
+ const t=ctx.currentTime+.05;['a','n','g','n'].forEach((v,i)=>click(v,t+i*.3))});
 
 /* ring + ticks */
 function drawRing(on){const n=st.beats,R=77,c=84;let h=`<circle cx="84" cy="84" r="77" fill="none" stroke="var(--line)" stroke-width="2"/>`;
@@ -103,7 +141,7 @@ function trainerBar(){const t=st.tr;if(!t.on||t.hold||st.bpm>=t.stop||bar===0||b
 /* audio */
 /* soft wood-block tones: pure sines on musical notes, all below 1 kHz, low-passed so nothing reaches the harsh 2 to 5 kHz band */
 const VOICE={a:[880,.9],n:[659,.6],g:[659,.2],s:[440,.3],c:[554,.5],p:[440,.45],q:[440,.18]};
-function click(v,t){const[f,vol]=VOICE[v];const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+function click(v,t){if(kit!=='soft'){KIT[kit](out(),t,v);return}const[f,vol]=VOICE[v];const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
  o.type='sine';o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.012);
  lp.type='lowpass';lp.frequency.value=1200;lp.Q.value=.5;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.5,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
@@ -123,14 +161,14 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  $('pos').textContent=c.count?`COUNT-IN · ${c.beat+1}\u00a0OF\u00a0${st.beats}`:`BAR\u00a0${c.bar+1} · BEAT\u00a0${c.beat+1}\u00a0OF\u00a0${st.beats}`;
  const tag=$('lvtag');tag.hidden=false;tag.textContent=name;
  L.className='light '+(st.light?c.v:'off');
- $('i-hear').textContent=!st.sound?'Sound off':c.v==='m'?'Silence (rest)':{a:'Accent click, loudest',n:'Normal click',g:'Ghost click, quiet',c:'Count-in click'}[c.v];
+ $('i-hear').textContent=!st.sound?'Sound off':c.v==='m'?'Silence (rest)':(kit==='soft'?'':KITS[kit]+': ')+{a:'Accent, loudest',n:'Normal',g:'Ghost, quiet',c:'Count-in'}[c.v];
  const allowed=st.bpm/60<=3||c.beat===0;
  $('i-see').textContent=!st.light?'Light off':({a:'Full light, dot fills',n:'Smaller solid light',g:'Outlined light',m:'Dashed outline, dot steps',c:'Teal count-in light'}[c.v])+(st.big&&c.v!=='m'?(allowed?' + screen flash':' (screen flash skipped: over 3 a second)'):'');
  if(st.light&&st.big&&c.v!=='m'&&allowed){const w=$('wash');w.classList.add('on');setTimeout(()=>w.classList.remove('on'),90)}
  let pat=null;if(c.count)pat=[20,40,20];else pat={a:50,n:25,g:10,m:null}[c.v];if(pendingStep&&c.beat===0&&!c.count){pat=80;pendingStep=false}
  if(st.vib&&canVib&&pat){navigator.vibrate(pat);$('i-feel').textContent=Array.isArray(pat)?'Double pulse':pat+' ms buzz'}else $('i-feel').textContent=!canVib?'No vibration in this browser':!st.vib?'Vibrate off':'Nothing (rest)';
  if(c.beat===0&&!c.count)trainerText()}
-async function start(){if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
+async function start(){if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
  if(!ctx)return;running=true;queue=[];beat=0;subi=0;bar=0;counting=st.cin?st.beats:0;next=ctx.currentTime+.08;
  timer=setInterval(schedule,25);schedule();frame=requestAnimationFrame(draw);
  for(const b of[$('start')]){b.textContent='Stop';b.setAttribute('aria-pressed','true')}
@@ -229,7 +267,7 @@ function pDraw(){if(!pRun)return;let last=null;
  pFrame=requestAnimationFrame(pDraw)}
 async function pStart(){if(!pBuild())return say('Fix the chain first.');
  if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo, use fewer notes or a lighter subdivision.');
- if(running)stop();try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ if(running)stop();if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  pRun=true;pI=0;pQ=[];pNext=null;pT=ctx.currentTime+.08;pTimer=setInterval(pSched,25);pSched();pFrame=requestAnimationFrame(pDraw);
  const b=$('p-play');b.textContent='Stop pattern';b.setAttribute('aria-pressed','true');
  say(`Playing ${pInfo.text}, at ${st.bpm} BPM${st.psub>1?', with '+SUBN[st.psub]:''}, looping.`)}
@@ -250,6 +288,90 @@ for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('cl
 $('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(([n,m])=>n+':'+m).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
 $('p-clear').addEventListener('click',()=>pSet('3:4',()=>'Chain cleared to one 3:4 block.'));
 pBuild();
+
+/* phrase builder: cells are levels from a fixed list, the code is parsed strictly, nothing is saved */
+let fRun=false,fI=0,fT=0,fTimer=0,fFrame=0,fQ=[],fLit=-1,fBuzz=0;
+const f={bars:0,beats:0,sub:0,cells:[],off:new Set(),focus:0};
+const SYL={1:[''],2:['','&'],3:['','trip','let'],4:['','e','&','a']};
+const SYLN={'':'beat','&':'and',e:'e',a:'a',trip:'trip',let:'let'};
+const CH={a:'A',n:'x',g:'g',m:'-'},FROM={A:'a',x:'n',X:'n',g:'g',G:'g','-':'m'};
+const TPL=[
+ {name:'Quarters, accent on 1',code:'A x x x'},
+ {name:'Offbeat eighths',code:'-x -x -x -x'},
+ {name:'8th + two 16ths',code:'x-xx x-xx x-xx x-xx'},
+ {name:'Two 16ths + 8th',code:'xxx- xxx- xxx- xxx-'},
+ {name:'Tresillo',code:'x--x --x-',src:0},
+ {name:'Son clave 3-2',code:'x--x --x- --x- x---',src:0},
+ {name:'Son clave 2-3',code:'--x- x--- x--x --x-',src:0},
+ {name:'Rumba clave 3-2',code:'x--x ---x --x- x---',src:0}];
+const SRC=[{t:'Clave (rhythm), Wikipedia: son clave on 1, 1a, 2&, 3&, 4; rumba clave on 1, 1a, 2a, 3&, 4; tresillo is the first three strokes of son clave; 2-3 swaps the halves. It cites Peñalosa, The Clave Matrix (2009), and notes some debate over writing rumba clave in 4/4.',h:'https://en.wikipedia.org/wiki/Clave_(rhythm)'}];
+const fTotal=()=>f.bars*f.beats*f.sub;
+const fLvl=i=>f.off.has(i%f.sub)?'m':f.cells[i];
+function fDefault(bar,bt,k){return k?'g':bt?'n':'a'}
+function fResize(bars,beats,sub){const old=f,cells=[];
+ for(let b=0;b<bars;b++)for(let t=0;t<beats;t++)for(let k=0;k<sub;k++){const keep=b<old.bars&&t<old.beats&&k<old.sub;cells.push(keep?old.cells[(b*old.beats+t)*old.sub+k]:fDefault(b,t,k))}
+ if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
+ $('f-bars').value=bars;$('f-beats').value=beats;$('f-sub').value=sub;fDraw()}
+function fName(i){const k=i%f.sub,t=Math.floor(i/f.sub)%f.beats,b=Math.floor(i/f.sub/f.beats),sy=SYL[f.sub][k];return`Bar ${b+1}, beat ${t+1}${sy?', '+sy:''}`}
+function fDraw(){let h='';
+ for(let b=0;b<f.bars;b++){h+=`<div class="fbar"><span class="fbl">Bar ${b+1}</span>`;
+  for(let t=0;t<f.beats;t++){h+='<div class="fbeat">';
+   for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=f.cells[i],off=f.off.has(k);
+    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fName(i)}: ${LV[l]}${off?', part switched off':''}">${SYL[f.sub][k]||t+1}</button>`}
+   h+='</div>'}
+  h+='</div>'}
+ $('f-grid').innerHTML=h;
+ $('f-pos').innerHTML=SYL[f.sub].map((sy,k)=>`<button class="chip mono" data-k="${k}" aria-pressed="${!f.off.has(k)}" aria-label="The ${SYLN[sy]} of every beat">${sy||'Beat'}</button>`).join('');
+ if(document.activeElement!==$('f-code'))$('f-code').value=fCode()}
+function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++)g+=CH[fLvl((b*f.beats+t)*f.sub+k)];bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
+function fParse(str){const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
+ if(!bars.length||!bars[0].length)return{err:'Type a phrase, like A x x x.'};
+ if(/[^AxXgG\-\s|]/.test(str))return{err:'Only A, x, g and - can be used, with spaces between beats and | between bars.'};
+ if(bars.length>4)return{err:'Use up to 4 bars.'};
+ const beats=bars[0].length,sub=bars[0][0].length;
+ if(beats<2||beats>9)return{err:'Use 2 to 9 beats in a bar.'};
+ if(sub<1||sub>4)return{err:'Use 1 to 4 cells per beat.'};
+ const cells=[];for(let b=0;b<bars.length;b++){if(bars[b].length!==beats)return{err:`Bar ${b+1} needs ${beats} beats, like bar 1.`};
+  for(let t=0;t<beats;t++){const g=bars[b][t];if(g.length!==sub)return{err:`Bar ${b+1}, beat ${t+1} needs ${sub} cells, like the first beat.`};
+   for(const c of g){if(!(c in FROM))return{err:`Only A, x, g and - can be used. Bar ${b+1}, beat ${t+1} has something else.`};cells.push(FROM[c])}}}
+ return{bars:bars.length,beats,sub,cells}}
+function fLoad(str,msg){const r=fParse(str),inp=$('f-code');$('f-err').hidden=!r.err;$('f-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
+ if(r.err){say(r.err);return}
+ f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
+const fs$=i=>$('f-grid').querySelector(`[data-i="${i}"]`);
+function fSet(i,l){f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
+$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c)return;const i=+c.dataset.i;fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
+$('f-grid').addEventListener('keydown',e=>{const c=e.target.closest('.step');if(!c||e.ctrlKey||e.metaKey||e.altKey)return;const i=+c.dataset.i,n=fTotal(),row=f.beats*f.sub;let j=null;
+ if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i-1+n)%n;else if(e.key==='ArrowDown')j=(i+row)%n;else if(e.key==='ArrowUp')j=(i-row+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
+ if(j!==null){e.preventDefault();e.stopPropagation();f.focus=j;fDraw();fs$(j).focus();return}
+ const k=e.key.toLowerCase();if(ORDER.includes(k)){e.preventDefault();e.stopPropagation();fSet(i,k)}});
+$('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k,on=f.off.has(k);on?f.off.delete(k):f.off.add(k);fDraw();
+ $('f-pos').querySelector(`[data-k="${k}"]`).focus();say(`The ${SYLN[SYL[f.sub][k]]} of every beat ${on?'plays':'is muted'}.`)});
+for(let i=2;i<=9;i++)$('f-beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
+for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value));
+$('f-clear').addEventListener('click',()=>{f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes.')});
+$('f-tpl').innerHTML=TPL.map((t,i)=>`<button class="chip" data-t="${i}">${t.name}</button>`).join('');
+$('f-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=TPL[+c.dataset.t];fLoad(t.code,t.name+' loaded.')});
+for(const s of SRC){const li=document.createElement('li'),a=document.createElement('a');a.href=s.h;a.textContent=s.t;li.append(a);$('f-src').append(li)}
+$('f-load').addEventListener('click',()=>fLoad($('f-code').value));
+$('f-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fLoad($('f-code').value)}});
+$('f-copy').addEventListener('click',async()=>{const v=fCode();$('f-code').value=v;try{await navigator.clipboard.writeText(v);say('Phrase code copied.')}catch(e){$('f-code').focus();$('f-code').select();say('Copy blocked here. The code is selected, so copy it yourself.')}});
+function fSched(){const step=60/st.bpm/f.sub;while(fT<ctx.currentTime+.12){const i=fI,l=fLvl(i);if(st.sound&&l!=='m')click(l,fT);fQ.push({t:fT,i,l});fT+=step;fI=(fI+1)%fTotal()}}
+function fShow(i){const old=fs$(fLit);if(old)old.classList.remove('lit');fLit=st.light?i:-1;const c=fs$(fLit);if(c)c.classList.add('lit')}
+function fDrawLoop(){if(!fRun)return;let last=null;while(fQ.length&&fQ[0].t<=ctx.currentTime)last=fQ.shift();
+ if(last){if(last.i<fTotal())fShow(last.i);
+  if(last.l==='a'&&st.vib&&canVib&&ctx.currentTime-fBuzz>=.25){navigator.vibrate(30);fBuzz=ctx.currentTime}
+  const k=last.i%f.sub,t=Math.floor(last.i/f.sub)%f.beats,b=Math.floor(last.i/f.sub/f.beats),sy=SYL[f.sub][k];
+  $('f-pos-now').textContent=`BAR ${b+1} · BEAT ${t+1}${sy?' · '+sy:''}`}
+ fFrame=requestAnimationFrame(fDrawLoop)}
+async function fStart(){if(running)stop();if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ fRun=true;fI=0;fQ=[];fT=ctx.currentTime+.08;fTimer=setInterval(fSched,25);fSched();fFrame=requestAnimationFrame(fDrawLoop);
+ const b=$('f-play');b.textContent='Stop phrase';b.setAttribute('aria-pressed','true');
+ say(`Playing the phrase: ${f.bars} bar${f.bars>1?'s':''} of ${f.beats}, ${f.sub} cell${f.sub>1?'s':''} a beat, at ${st.bpm} BPM, looping.`)}
+function fStop(quiet){fRun=false;clearInterval(fTimer);cancelAnimationFrame(fFrame);fQ=[];fShow(-1);fLit=-1;
+ $('f-pos-now').textContent='Not playing';const b=$('f-play');b.textContent='Play phrase';b.setAttribute('aria-pressed','false');if(!quiet)say('Phrase stopped.')}
+$('f-play').addEventListener('click',()=>fRun?fStop():fStart());
+fResize(2,4,4);
 
 /* annotations: Tab order drawn from the real page */
 let annOn=false;
