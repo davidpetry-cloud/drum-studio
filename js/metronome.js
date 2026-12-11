@@ -357,10 +357,10 @@ $.iQ()
 i=$.iV()
 h=$.iU()
 g=p.O(s)
-if(g!=null)return A.aI(a,A.fR(A.q(s),g))
+if(g!=null)return A.aI(a,A.fR(A.r(s),g))
 else{g=o.O(s)
 if(g!=null){g.method="call"
-return A.aI(a,A.fR(A.q(s),g))}else if(n.O(s)!=null||m.O(s)!=null||l.O(s)!=null||k.O(s)!=null||j.O(s)!=null||m.O(s)!=null||i.O(s)!=null||h.O(s)!=null){A.q(s)
+return A.aI(a,A.fR(A.r(s),g))}else if(n.O(s)!=null||m.O(s)!=null||l.O(s)!=null||k.O(s)!=null||j.O(s)!=null||m.O(s)!=null||i.O(s)!=null||h.O(s)!=null){A.r(s)
 return A.aI(a,new A.bL())}}return A.aI(a,new A.cL(typeof s=="string"?s:""))}if(a instanceof RangeError){if(typeof s=="string"&&s.indexOf("call stack")!==-1)return new A.bP()
 s=function(b){try{return String(b)}catch(f){}return null}(a)
 return A.aI(a,new A.ac(!1,null,null,typeof s=="string"?s.replace(/^RangeError:\s*/,""):s))}if(typeof InternalError=="function"&&a instanceof InternalError)if(typeof s=="string"&&s==="too much recursion")return new A.bP()
@@ -473,7 +473,7 @@ for(o=s.length,r=0;r<o;++r){q=s[r]
 if(p[q]===a)return q}throw A.e(A.aY("Field name "+a+" not found.",null))},
 fj(a){return v.getIsolateTag(a)},
 mv(a,b,c){Object.defineProperty(a,b,{value:c,enumerable:false,writable:true,configurable:true})},
-lz(a){var s,r,q,p,o,n=A.q($.iE.$1(a)),m=$.fi[n]
+lz(a){var s,r,q,p,o,n=A.r($.iE.$1(a)),m=$.fi[n]
 if(m!=null){Object.defineProperty(a,v.dispatchPropertyName,{value:m,enumerable:false,writable:true,configurable:true})
 return m.i}s=$.fo[n]
 if(s!=null)return s
@@ -561,7 +561,7 @@ iI(a,b,c){var s,r=b.gcI()
 r.lastIndex=0
 s=a.replace(r,A.lm(c))
 return s},
-r:function r(a,b){this.a=a
+o:function o(a,b){this.a=a
 this.b=b},
 Z:function Z(a){this.a=a},
 br:function br(){},
@@ -803,7 +803,7 @@ else if(s===t.u)r=A.kv
 else if(s===t.cg)r=A.i8
 else if(s===t.cD)r=A.i7
 else if(s===t.bX)r=A.a7}else if(s===t.S)r=A.t
-else if(s===t.N)r=A.q
+else if(s===t.N)r=A.r
 else if(s===t.y)r=A.H
 else if(s===t.p)r=A.kx
 else if(s===t.i)r=A.S
@@ -878,7 +878,7 @@ i8(a){if(typeof a=="number")return a
 if(a==null)return a
 throw A.M(A.a6(a,"num?"),new Error())},
 kX(a){return typeof a=="string"},
-q(a){if(typeof a=="string")return a
+r(a){if(typeof a=="string")return a
 throw A.M(A.a6(a,"String"),new Error())},
 f2(a){if(typeof a=="string")return a
 if(a==null)return a
@@ -1874,10 +1874,10 @@ this.b=b},
 fA:function fA(a){this.a=a},
 fh:function fh(a){this.a=a},
 eW:function eW(){this.b=this.a=0},
-G(a,b,c,d,e,f,g,h,i,j,k,l){return new A.p(a,h==null?a*1.2:h,k,l,c,e,f,g,j,i,d,b)},
+G(a,b,c,d,e,f,g,h,i,j,k,l){return new A.q(a,h==null?a*1.2:h,k,l,c,e,f,g,j,i,d,b)},
 U(a,b,c,d,e,f,g){return new A.a4(a,b,c,d,f,e,g)},
 hg(a,b){var s
-A:{if(a instanceof A.p){s=a.Q
+A:{if(a instanceof A.q){s=a.Q
 s=s==null?null:t.U.a(A.hg(s,b))
 s=A.G(a.d,a.c,a.w,a.b,a.x,a.y,a.z,a.e,a.a*b,s,a.f,a.r)
 break A}if(a instanceof A.u){s=a.r
@@ -1931,7 +1931,7 @@ ay:function ay(a,b,c){this.c=a
 this.a=b
 this.b=c},
 Y:function Y(){},
-p:function p(a,b,c,d,e,f,g,h,i,j,k,l){var _=this
+q:function q(a,b,c,d,e,f,g,h,i,j,k,l){var _=this
 _.d=a
 _.e=b
 _.f=c
@@ -2026,7 +2026,7 @@ this.b=b},
 aO:function aO(a,b,c){this.c=a
 this.a=b
 this.b=c},
-o:function o(a,b,c,d,e,f,g,h,i){var _=this
+p:function p(a,b,c,d,e,f,g,h,i){var _=this
 _.a=a
 _.b=b
 _.c=c
@@ -2145,7 +2145,7 @@ hq(a){var s,r,q,p,o=null
 try{s=A.a7(v.G.localStorage)
 q=s
 r=q==null?o:A.az(q,"getItem",a,o,t.X)
-q=r!=null&&typeof r==="string"?A.q(r):o
+q=r!=null&&typeof r==="string"?A.r(r):o
 return q}catch(p){return o}},
 aa(a,b){var s,r,q
 try{s=A.a7(v.G.localStorage)
@@ -2174,7 +2174,7 @@ if(A.H(A.a(o.matchMedia("(display-mode: standalone)")).matches)||J.ab(A.iz(l.sta
 p.a=null
 if(n!=null){A.az(o,"addEventListener","beforeinstallprompt",A.a8(new A.fD(p,n)),t.X)
 A.m(n,"click",new A.fE(p,n))
-A.iF("appinstalled",new A.fF(n))}s=A.q(l.userAgent)
+A.iF("appinstalled",new A.fF(n))}s=A.r(l.userAgent)
 p=A.i7(l.maxTouchPoints)
 r=p==null?null:A.t(p)
 if(r==null)r=0
@@ -2670,7 +2670,7 @@ return!1},
 gt(){return this.a.gt()},
 $iX:1}
 A.T.prototype={}
-A.r.prototype={$r:"+(1,2)",$s:1}
+A.o.prototype={$r:"+(1,2)",$s:1}
 A.Z.prototype={$r:"+(1,2,3,4)",$s:2}
 A.br.prototype={
 gS(a){return this.gn(this)===0},
@@ -2867,7 +2867,7 @@ A.fm.prototype={
 $2(a,b){return this.a(a,b)},
 $S:29}
 A.fn.prototype={
-$1(a){return this.a(A.q(a))},
+$1(a){return this.a(A.r(a))},
 $S:16}
 A.aj.prototype={
 i(a){return this.bU(!1)},
@@ -3606,7 +3606,7 @@ if(!l.b)return!1
 p=m.c
 p.a+="{"
 for(o='"';q<s;q+=2,o=',"'){p.a+=o
-m.cf(A.q(r[q]))
+m.cf(A.r(r[q]))
 p.a+='":'
 n=q+1
 if(!(n<s))return A.k(r,n)
@@ -3811,7 +3811,7 @@ a5(){return"Role."+this.b}}
 A.ay.prototype={
 a5(){return"Family."+this.b}}
 A.Y.prototype={}
-A.p.prototype={}
+A.q.prototype={}
 A.u.prototype={}
 A.a4.prototype={
 dB(a){var s,r,q,p=this.d,o=p.k(0,a)
@@ -3916,7 +3916,7 @@ return m}}
 A.O.prototype={}
 A.aO.prototype={
 a5(){return"SpotFamily."+this.b}}
-A.o.prototype={}
+A.p.prototype={}
 A.fs.prototype={
 $1(a){return A.t(a)>this.a},
 $S:1}
@@ -4340,9 +4340,9 @@ if(p!=null)r.clearTimeout(p)
 if(q==null){s.B("Tap again in time with the beat.")
 return}s.H(q)
 s.c6=A.t(r.setTimeout(A.aS(new A.dK(s)),900))},
-cH(){var s,r=this,q=r.A(A.q(r.ay.value))
+cH(){var s,r=this,q=r.A(A.r(r.ay.value))
 if(q==null)q=4
-s=r.A(A.q(r.ch.value))
+s=r.A(A.r(r.ch.value))
 r.b4(A.aD(q,s==null?4:s,null))},
 b4(a){var s=this,r=s.a,q=a.a===r.b.a&&B.a.N(a.c,"+")===B.a.N(r.b.c,"+")
 if(!a.ga2())r.f=!1
@@ -4369,7 +4369,7 @@ s.appendChild(n)}s.value=j.gW()
 l.db.hidden=!j.ga2()
 l.dx.checked=k.f
 for(k=A.id(l.cy),i=k.length,r=h+"/"+r,p=0;p<k.length;k.length===i||(0,A.V)(k),++p){m=k[p]
-if(A.q(m.textContent)===r){h=j.gW()
+if(A.r(m.textContent)===r){h=j.gW()
 s=A.bG(r)
 h=h===(s==null?null:s.gW())}else h=!1
 m.setAttribute("aria-pressed",""+h)}},
@@ -4441,7 +4441,7 @@ A.d("preset-form",t.m).addEventListener("submit",A.a8(new A.dM(s)))
 A.m(s.ba,"click",s.gcW())
 s.cR()
 s.aG()},
-cP(){var s,r,q=this,p={},o=q.c2,n=A.fY(A.q(o.value))
+cP(){var s,r,q=this,p={},o=q.c2,n=A.fY(A.r(o.value))
 p.a=n
 if(n.length===0){s=q.a
 p.a=""+s.a+" BPM "+s.b.ga3()}r=B.a.bV(q.I,new A.dG(p))
@@ -4463,7 +4463,7 @@ B.a.aP(s,p)
 q.I=s
 A.aa("ds-presets",A.ak(s))
 q.aG()
-q.bb=new A.r(p,a)
+q.bb=new A.o(p,a)
 s="Deleted \u201c"+a.a
 q.dj.textContent=s+"\u201d."
 q.c1.hidden=!1
@@ -4716,7 +4716,7 @@ m.aJ=p
 n=p+o}if(n>=A.S(l.currentTime)+s){m.ap=q
 break}m.ap=null
 m.b2(l,k,q.b,n)
-B.a.m(r,new A.r(n,q))}while(r.length>128)B.a.aP(r,0)},
+B.a.m(r,new A.o(n,q))}while(r.length>128)B.a.aP(r,0)},
 a8(){var s,r,q,p,o=this,n=v.G
 if(!("AudioContext" in n))return
 s=o.M
@@ -4767,39 +4767,48 @@ j=A.y(h,null,j)
 j.setAttribute("value",k)
 n.appendChild(j)}s.appendChild(o)
 g.appendChild(n)}},
-L(){var s,r,q,p=this,o="As designed"
-p.go.value=p.j.a
-p.id.value=p.j.b
-p.k2.value=""+p.j.c
-p.k3.value=""+p.j.d
-p.k4.value=""+p.j.e
-p.ok.value=""+p.j.f
-p.R8.checked=p.j.r
-s=p.j.c
-if(s===50)s=o
-else{r=""+s
-s=s<50?"Softer ("+r+")":"Stronger ("+r+")"}p.p1.textContent=s
-s=p.j.d
-if(s===0)s="Neutral"
-else{r=""+s
-s=s<0?"Darker ("+r+")":"Brighter (+"+r+")"}p.p2.textContent=s
-s=p.j.e
-if(s===0)s=o
-else{r=s>0?"+":"\u2212"
-s=Math.abs(s)
-q=s===1?"":"s"
-q=r+s+" semitone"+q
-s=q}p.p3.textContent=s
-s=p.j.f
-if(s===100)s=o
-else{r=""+s
-s=s<100?"Shorter ("+r+"%)":"Longer ("+r+"%)"}p.p4.textContent=s
-s=A.c([],t.s)
-if(p.j.gU().e.length!==0)s.push(p.j.gU().e)
-r=p.j
-if(r.r&&r.gU().f.length!==0)s.push(p.j.gU().f+" Turn the filter off to hear it full.")
-if(p.j.gU().c===B.t)s.push("Classic clicks are never changed by the comfort filter.")
-r=p.k1
+L(){var s,r,q,p,o,n,m,l,k,j,i,h=this,g="As designed"
+h.go.value=h.j.a
+h.id.value=h.j.b
+s=h.k2
+s.value=""+h.j.c
+r=h.k3
+r.value=""+h.j.d
+q=h.k4
+q.value=""+h.j.e
+p=h.ok
+p.value=""+h.j.f
+h.R8.checked=h.j.r
+o=h.p1
+n=h.j.c
+if(n===50)n=g
+else{m=""+n
+n=n<50?"Softer ("+m+")":"Stronger ("+m+")"}o.textContent=n
+n=h.p2
+m=h.j.d
+if(m===0)m="Neutral"
+else{l=""+m
+m=m<0?"Darker ("+l+")":"Brighter (+"+l+")"}n.textContent=m
+m=h.p3
+l=h.j.e
+if(l===0)l=g
+else{k=l>0?"+":"\u2212"
+l=Math.abs(l)
+j=l===1?"":"s"
+j=k+l+" semitone"+j
+l=j}m.textContent=l
+l=h.p4
+k=h.j.f
+if(k===100)k=g
+else{j=""+k
+k=k<100?"Shorter ("+j+"%)":"Longer ("+j+"%)"}l.textContent=k
+for(s=[new A.o(s,o),new A.o(r,n),new A.o(q,m),new A.o(p,l)],r=s.length,i=0;i<r;++i){q=s[i]
+q.a.setAttribute("aria-valuetext",A.r(q.b.textContent))}s=A.c([],t.s)
+if(h.j.gU().e.length!==0)s.push(h.j.gU().e)
+r=h.j
+if(r.r&&r.gU().f.length!==0)s.push(h.j.gU().f+" Turn the filter off to hear it full.")
+if(h.j.gU().c===B.t)s.push("Classic clicks are never changed by the comfort filter.")
+r=h.k1
 r.textContent=B.a.N(s," ")
 r.hidden=s.length===0},
 cw(a){var s,r,q,p,o,n=this
@@ -4862,15 +4871,15 @@ bJ(a){var s=this.c7
 if(s!=null)v.G.clearTimeout(s)
 this.c7=A.t(v.G.setTimeout(A.aS(new A.dH(this,a)),600))}}
 A.dO.prototype={
-$0(){var s=this.a,r=s.A(A.q(s.f.value))
+$0(){var s=this.a,r=s.A(A.r(s.f.value))
 return s.H(r==null?s.a.a:r)},
 $S:0}
 A.dP.prototype={
-$0(){var s=this.a,r=s.A(A.q(s.e.value))
+$0(){var s=this.a,r=s.A(A.r(s.e.value))
 if(r!=null&&r>=20&&r<=300)s.bK(r,!0)},
 $S:0}
 A.dQ.prototype={
-$0(){var s=this.a,r=s.A(A.q(s.e.value))
+$0(){var s=this.a,r=s.A(A.r(s.e.value))
 return s.H(r==null?s.a.a:r)},
 $S:0}
 A.e0.prototype={
@@ -4885,7 +4894,7 @@ A.e7.prototype={
 $1(a){return this.a.bk()},
 $S:3}
 A.e8.prototype={
-$0(){var s=this.a,r=A.bG(A.q(s.CW.value))
+$0(){var s=this.a,r=A.bG(A.r(s.CW.value))
 if(r!=null)s.b4(r)},
 $S:0}
 A.e9.prototype={
@@ -4903,20 +4912,20 @@ s.B("Accents reset.")},
 $S:0}
 A.eb.prototype={
 $0(){var s=this.a,r=s.a
-r.d=A.hS(A.q(s.dy.value))
+r.d=A.hS(A.r(s.dy.value))
 s.b5()
 s.aw()
 A.aa("ds-last",A.ak(A.c([A.aE("last",r,null)],t.e)))},
 $S:0}
 A.ec.prototype={
-$0(){var s=this.a,r=s.a,q=s.A(A.q(s.fx.value))
+$0(){var s=this.a,r=s.a,q=s.A(A.r(s.fx.value))
 r.e=q==null?50:q
 s.b5()
 A.aa("ds-last",A.ak(A.c([A.aE("last",r,null)],t.e)))},
 $S:0}
 A.dR.prototype={
 $0(){var s=this.a
-s.j=s.j.d5(A.q(s.go.value))
+s.j=s.j.d5(A.r(s.go.value))
 s.L()
 s.G()
 s.B("Sound: "+s.j.gU().b+".")
@@ -4924,7 +4933,7 @@ if(!s.E)s.a8()},
 $S:0}
 A.dS.prototype={
 $0(){var s,r=this.a
-r.j=r.j.d8(A.q(r.id.value))
+r.j=r.j.d8(A.r(r.id.value))
 r.L()
 r.G()
 s=r.j
@@ -4933,28 +4942,28 @@ if(!r.E)r.a8()},
 $S:0}
 A.dT.prototype={
 $0(){var s=this.a
-s.j=s.j.d3(s.A(A.q(s.k2.value)))
+s.j=s.j.d3(s.A(A.r(s.k2.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dU.prototype={
 $0(){var s=this.a
-s.j=s.j.d9(s.A(A.q(s.k3.value)))
+s.j=s.j.d9(s.A(A.r(s.k3.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dV.prototype={
 $0(){var s=this.a
-s.j=s.j.d7(s.A(A.q(s.k4.value)))
+s.j=s.j.d7(s.A(A.r(s.k4.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dW.prototype={
 $0(){var s=this.a
-s.j=s.j.d6(s.A(A.q(s.ok.value)))
+s.j=s.j.d6(s.A(A.r(s.ok.value)))
 s.L()
 s.G()
 return null},
@@ -4980,7 +4989,7 @@ s.B("Feel reset: accent, tone, pitch and length back to the kit as designed, com
 if(!s.E)s.a8()},
 $S:0}
 A.e_.prototype={
-$0(){var s,r=this.a,q=r.A(A.q(r.ry.value))
+$0(){var s,r=this.a,q=r.A(A.r(r.ry.value))
 q=(q==null?80:q)/100
 r.a1=q
 s=r.Y
@@ -4988,7 +4997,7 @@ if(s!=null)A.a(s.gain).value=q
 r.G()},
 $S:0}
 A.e1.prototype={
-$0(){var s=this.a,r=s.A(A.q(s.to.value))
+$0(){var s=this.a,r=s.A(A.r(s.to.value))
 s.am=(r==null?60:r)/100
 s.G()},
 $S:0}
@@ -4998,7 +5007,7 @@ s.an=A.H(s.x2.checked)
 s.G()},
 $S:0}
 A.e3.prototype={
-$0(){var s=this.a,r=s.A(A.q(s.y1.value))
+$0(){var s=this.a,r=s.A(A.r(s.y1.value))
 s.X=B.b.C(r==null?0:r,0,2)
 s.G()},
 $S:0}
@@ -5082,17 +5091,17 @@ $S:0}
 A.dN.prototype={
 $0(){var s,r=this,q=r.a,p=q.b
 p.a=A.H(r.b.checked)
-s=q.A(A.q(r.c.value))
+s=q.A(A.r(r.c.value))
 p.b=B.b.C(s==null?4:s,-50,50)
-s=q.A(A.q(r.d.value))
+s=q.A(A.r(r.d.value))
 p.c=B.b.C(s==null?4:s,1,64)
-s=q.A(A.q(r.e.value))
+s=q.A(A.r(r.e.value))
 p.d=B.b.C(B.b.F(s==null?140:s),20,300)
 p=q.c
 p.a=A.H(r.f.checked)
-s=q.A(A.q(r.r.value))
+s=q.A(A.r(r.r.value))
 p.b=B.b.C(s==null?2:s,1,64)
-s=q.A(A.q(r.w.value))
+s=q.A(A.r(r.w.value))
 p.c=B.b.C(s==null?2:s,1,64)
 q.gK().bi()
 q.aI()},
@@ -5129,11 +5138,11 @@ $1(a){var s,r,q,p,o,n=this
 A.a(a)
 if(A.H(a.ctrlKey)||A.H(a.metaKey)||A.H(a.altKey))return
 s=A.a7(a.target)
-r=s==null?null:A.q(s.tagName)
+r=s==null?null:A.r(s.tagName)
 if(r==null)r=""
 s=!(r==="INPUT"||r==="SELECT"||r==="TEXTAREA")
 q=!s||r==="BUTTON"||r==="A"||r==="SUMMARY"
-A:{p=A.q(a.key)
+A:{p=A.r(a.key)
 if(" "===p&&!q){a.preventDefault()
 s=n.a
 if(s.E)s.cU()
@@ -5197,7 +5206,7 @@ o=A.a(o.connect(m))}A.a(o.connect(b1))
 l=b5.f/100
 k=new A.dd(Math.pow(2,b5.e/12),A.S(b0.sampleRate)/2-100)
 for(q=b2.dB(b3),j=q.length,i=t.r,h=t.ao,g=t.U,f=0;f<q.length;q.length===j||(0,A.V)(q),++f){e=q[f]
-d=e instanceof A.p
+d=e instanceof A.q
 c=d?e:null
 if(d){if(s){d=c.Q
 if(d==null)d=c}else d=c
@@ -5283,7 +5292,7 @@ q(o,"gbT","b6",0)
 q(o,"gcK","a8",0)
 p(o,"gcv","cw",26)})();(function inheritance(){var s=hunkHelpers.mixin,r=hunkHelpers.inherit,q=hunkHelpers.inheritMany
 r(A.j,null)
-q(A.j,[A.fQ,J.co,A.bO,J.aJ,A.A,A.eh,A.f,A.aM,A.bE,A.av,A.T,A.aj,A.br,A.eq,A.ee,A.bs,A.c0,A.ax,A.J,A.dg,A.bD,A.bC,A.cs,A.eV,A.ag,A.cQ,A.cW,A.eY,A.cM,A.a3,A.cO,A.aw,A.K,A.cN,A.cU,A.ez,A.bV,A.b7,A.cT,A.aQ,A.z,A.ch,A.cj,A.eT,A.ck,A.eF,A.bP,A.eG,A.bt,A.aC,A.I,A.cV,A.b9,A.ed,A.eW,A.Y,A.a4,A.b8,A.ar,A.O,A.o,A.bF,A.d3,A.el,A.d2,A.bq,A.ei,A.ep,A.ew,A.cw,A.dc])
+q(A.j,[A.fQ,J.co,A.bO,J.aJ,A.A,A.eh,A.f,A.aM,A.bE,A.av,A.T,A.aj,A.br,A.eq,A.ee,A.bs,A.c0,A.ax,A.J,A.dg,A.bD,A.bC,A.cs,A.eV,A.ag,A.cQ,A.cW,A.eY,A.cM,A.a3,A.cO,A.aw,A.K,A.cN,A.cU,A.ez,A.bV,A.b7,A.cT,A.aQ,A.z,A.ch,A.cj,A.eT,A.ck,A.eF,A.bP,A.eG,A.bt,A.aC,A.I,A.cV,A.b9,A.ed,A.eW,A.Y,A.a4,A.b8,A.ar,A.O,A.p,A.bF,A.d3,A.el,A.d2,A.bq,A.ei,A.ep,A.ew,A.cw,A.dc])
 q(J.co,[J.cq,J.bv,J.bx,J.bw,J.by,J.b_,J.b0])
 q(J.bx,[J.aB,J.n,A.b2,A.bJ])
 q(J.aB,[J.cF,J.ba,J.aA])
@@ -5296,7 +5305,7 @@ q(A.i,[A.ae,A.ao,A.bB,A.bU])
 r(A.aK,A.ap)
 q(A.ae,[A.aq,A.cS])
 q(A.aj,[A.bd,A.be])
-r(A.r,A.bd)
+r(A.o,A.bd)
 r(A.Z,A.be)
 r(A.an,A.br)
 r(A.bL,A.at)
@@ -5325,17 +5334,17 @@ q(A.cj,[A.db,A.da])
 r(A.eS,A.eT)
 q(A.ac,[A.bN,A.cn])
 q(A.eF,[A.af,A.ay,A.aO,A.a0,A.aG,A.R])
-q(A.Y,[A.p,A.u])
+q(A.Y,[A.q,A.u])
 s(A.bW,A.z)
 s(A.bX,A.T)
 s(A.bY,A.z)
 s(A.bZ,A.T)})()
-var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{b:"int",h:"double",aX:"num",C:"String",F:"bool",I:"Null",l:"List",j:"Object",a5:"Map",x:"JSObject"},mangledNames:{},types:["~()","F(b)","I(x)","~(j?)","l<Y>(h,h)","~(~())","I()","~(@)","I(@)","F(ar)","~(x)","l<Y>(h)","~(j?,j?)","@(@)","j?(j?)","b()","@(C)","F(a0)","b(C,b,b,b)","F(R)","R()","b(b,b)","I(j,aF)","I(j)","~(b,@)","am<~>()","~(h)","I(j?)","I(@,aF)","@(@,C)","F(o)","x()","F(a4)","~(b,l<b>)","h(h)","I(~())","a0()"],interceptorsByTag:null,leafTags:null,arrayRti:Symbol("$ti"),rttc:{"2;":(a,b)=>c=>c instanceof A.r&&a.b(c.a)&&b.b(c.b),"4;":a=>b=>b instanceof A.Z&&A.lC(a,b.a)}}
-A.ks(v.typeUniverse,JSON.parse('{"cF":"aB","ba":"aB","aA":"aB","lO":"b2","cq":{"F":[],"w":[]},"bv":{"w":[]},"bx":{"x":[]},"aB":{"x":[]},"n":{"l":["1"],"i":["1"],"x":[],"f":["1"]},"cp":{"bO":[]},"d7":{"n":["1"],"l":["1"],"i":["1"],"x":[],"f":["1"]},"aJ":{"X":["1"]},"b_":{"h":[],"aX":[]},"bu":{"h":[],"b":[],"aX":[],"w":[]},"cr":{"h":[],"aX":[],"w":[]},"b0":{"C":[],"ef":[],"w":[]},"cv":{"A":[]},"i":{"f":["1"]},"ae":{"i":["1"],"f":["1"]},"aM":{"X":["1"]},"ap":{"f":["2"],"f.E":"2"},"aK":{"ap":["1","2"],"i":["2"],"f":["2"],"f.E":"2"},"bE":{"X":["2"]},"aq":{"ae":["2"],"i":["2"],"f":["2"],"ae.E":"2","f.E":"2"},"ey":{"f":["1"],"f.E":"1"},"av":{"X":["1"]},"r":{"bd":[],"aj":[]},"Z":{"be":[],"aj":[]},"br":{"a5":["1","2"]},"an":{"br":["1","2"],"a5":["1","2"]},"bL":{"at":[],"A":[]},"ct":{"A":[]},"cL":{"A":[]},"c0":{"aF":[]},"ax":{"aL":[]},"cf":{"aL":[]},"cg":{"aL":[]},"cJ":{"aL":[]},"cI":{"aL":[]},"aZ":{"aL":[]},"cH":{"A":[]},"ad":{"J":["1","2"],"fS":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"ao":{"i":["1"],"f":["1"],"f.E":"1"},"bD":{"X":["1"]},"bB":{"i":["aC<1,2>"],"f":["aC<1,2>"],"f.E":"aC<1,2>"},"bC":{"X":["aC<1,2>"]},"bz":{"ad":["1","2"],"J":["1","2"],"fS":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"bd":{"aj":[]},"be":{"aj":[]},"cs":{"k0":[],"ef":[]},"b3":{"d0":[],"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"],"w":[],"z.E":"h"},"b2":{"x":[],"fM":[],"w":[]},"bJ":{"x":[]},"cx":{"fN":[],"x":[],"w":[]},"b4":{"a_":["1"],"x":[]},"bH":{"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"]},"bI":{"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"]},"cy":{"d1":[],"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"],"w":[],"z.E":"h"},"cz":{"d4":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cA":{"d5":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cB":{"d6":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cC":{"es":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cD":{"et":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"bK":{"eu":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cE":{"ev":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cP":{"A":[]},"c1":{"at":[],"A":[]},"a3":{"A":[]},"bS":{"cO":["1"]},"K":{"am":["1"]},"bT":{"J":["1","2"],"a5":["1","2"]},"bc":{"bT":["1","2"],"J":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"bU":{"i":["1"],"f":["1"],"f.E":"1"},"bV":{"X":["1"]},"aP":{"b7":["1"],"i":["1"],"f":["1"]},"aQ":{"X":["1"]},"J":{"a5":["1","2"]},"b7":{"i":["1"],"f":["1"]},"c_":{"b7":["1"],"i":["1"],"f":["1"]},"cR":{"J":["C","@"],"a5":["C","@"],"J.K":"C","J.V":"@"},"cS":{"ae":["C"],"i":["C"],"f":["C"],"ae.E":"C","f.E":"C"},"bA":{"A":[]},"cu":{"A":[]},"h":{"aX":[]},"b":{"aX":[]},"l":{"i":["1"],"f":["1"]},"C":{"ef":[]},"cd":{"A":[]},"at":{"A":[]},"ac":{"A":[]},"bN":{"A":[]},"cn":{"A":[]},"bR":{"A":[]},"cK":{"A":[]},"bQ":{"A":[]},"ci":{"A":[]},"bP":{"A":[]},"cV":{"aF":[]},"b9":{"k4":[]},"p":{"Y":[]},"u":{"Y":[]},"d6":{"l":["b"],"i":["b"],"f":["b"]},"ev":{"l":["b"],"i":["b"],"f":["b"]},"eu":{"l":["b"],"i":["b"],"f":["b"]},"d4":{"l":["b"],"i":["b"],"f":["b"]},"es":{"l":["b"],"i":["b"],"f":["b"]},"d5":{"l":["b"],"i":["b"],"f":["b"]},"et":{"l":["b"],"i":["b"],"f":["b"]},"d0":{"l":["h"],"i":["h"],"f":["h"]},"d1":{"l":["h"],"i":["h"],"f":["h"]}}'))
+var v={G:typeof self!="undefined"?self:globalThis,typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},mangledGlobalNames:{b:"int",h:"double",aX:"num",C:"String",F:"bool",I:"Null",l:"List",j:"Object",a5:"Map",x:"JSObject"},mangledNames:{},types:["~()","F(b)","I(x)","~(j?)","l<Y>(h,h)","~(~())","I()","~(@)","I(@)","F(ar)","~(x)","l<Y>(h)","~(j?,j?)","@(@)","j?(j?)","b()","@(C)","F(a0)","b(C,b,b,b)","F(R)","R()","b(b,b)","I(j,aF)","I(j)","~(b,@)","am<~>()","~(h)","I(j?)","I(@,aF)","@(@,C)","F(p)","x()","F(a4)","~(b,l<b>)","h(h)","I(~())","a0()"],interceptorsByTag:null,leafTags:null,arrayRti:Symbol("$ti"),rttc:{"2;":(a,b)=>c=>c instanceof A.o&&a.b(c.a)&&b.b(c.b),"4;":a=>b=>b instanceof A.Z&&A.lC(a,b.a)}}
+A.ks(v.typeUniverse,JSON.parse('{"cF":"aB","ba":"aB","aA":"aB","lO":"b2","cq":{"F":[],"w":[]},"bv":{"w":[]},"bx":{"x":[]},"aB":{"x":[]},"n":{"l":["1"],"i":["1"],"x":[],"f":["1"]},"cp":{"bO":[]},"d7":{"n":["1"],"l":["1"],"i":["1"],"x":[],"f":["1"]},"aJ":{"X":["1"]},"b_":{"h":[],"aX":[]},"bu":{"h":[],"b":[],"aX":[],"w":[]},"cr":{"h":[],"aX":[],"w":[]},"b0":{"C":[],"ef":[],"w":[]},"cv":{"A":[]},"i":{"f":["1"]},"ae":{"i":["1"],"f":["1"]},"aM":{"X":["1"]},"ap":{"f":["2"],"f.E":"2"},"aK":{"ap":["1","2"],"i":["2"],"f":["2"],"f.E":"2"},"bE":{"X":["2"]},"aq":{"ae":["2"],"i":["2"],"f":["2"],"ae.E":"2","f.E":"2"},"ey":{"f":["1"],"f.E":"1"},"av":{"X":["1"]},"o":{"bd":[],"aj":[]},"Z":{"be":[],"aj":[]},"br":{"a5":["1","2"]},"an":{"br":["1","2"],"a5":["1","2"]},"bL":{"at":[],"A":[]},"ct":{"A":[]},"cL":{"A":[]},"c0":{"aF":[]},"ax":{"aL":[]},"cf":{"aL":[]},"cg":{"aL":[]},"cJ":{"aL":[]},"cI":{"aL":[]},"aZ":{"aL":[]},"cH":{"A":[]},"ad":{"J":["1","2"],"fS":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"ao":{"i":["1"],"f":["1"],"f.E":"1"},"bD":{"X":["1"]},"bB":{"i":["aC<1,2>"],"f":["aC<1,2>"],"f.E":"aC<1,2>"},"bC":{"X":["aC<1,2>"]},"bz":{"ad":["1","2"],"J":["1","2"],"fS":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"bd":{"aj":[]},"be":{"aj":[]},"cs":{"k0":[],"ef":[]},"b3":{"d0":[],"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"],"w":[],"z.E":"h"},"b2":{"x":[],"fM":[],"w":[]},"bJ":{"x":[]},"cx":{"fN":[],"x":[],"w":[]},"b4":{"a_":["1"],"x":[]},"bH":{"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"]},"bI":{"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"]},"cy":{"d1":[],"z":["h"],"l":["h"],"a_":["h"],"i":["h"],"x":[],"f":["h"],"T":["h"],"w":[],"z.E":"h"},"cz":{"d4":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cA":{"d5":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cB":{"d6":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cC":{"es":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cD":{"et":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"bK":{"eu":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cE":{"ev":[],"z":["b"],"l":["b"],"a_":["b"],"i":["b"],"x":[],"f":["b"],"T":["b"],"w":[],"z.E":"b"},"cP":{"A":[]},"c1":{"at":[],"A":[]},"a3":{"A":[]},"bS":{"cO":["1"]},"K":{"am":["1"]},"bT":{"J":["1","2"],"a5":["1","2"]},"bc":{"bT":["1","2"],"J":["1","2"],"a5":["1","2"],"J.K":"1","J.V":"2"},"bU":{"i":["1"],"f":["1"],"f.E":"1"},"bV":{"X":["1"]},"aP":{"b7":["1"],"i":["1"],"f":["1"]},"aQ":{"X":["1"]},"J":{"a5":["1","2"]},"b7":{"i":["1"],"f":["1"]},"c_":{"b7":["1"],"i":["1"],"f":["1"]},"cR":{"J":["C","@"],"a5":["C","@"],"J.K":"C","J.V":"@"},"cS":{"ae":["C"],"i":["C"],"f":["C"],"ae.E":"C","f.E":"C"},"bA":{"A":[]},"cu":{"A":[]},"h":{"aX":[]},"b":{"aX":[]},"l":{"i":["1"],"f":["1"]},"C":{"ef":[]},"cd":{"A":[]},"at":{"A":[]},"ac":{"A":[]},"bN":{"A":[]},"cn":{"A":[]},"bR":{"A":[]},"cK":{"A":[]},"bQ":{"A":[]},"ci":{"A":[]},"bP":{"A":[]},"cV":{"aF":[]},"b9":{"k4":[]},"q":{"Y":[]},"u":{"Y":[]},"d6":{"l":["b"],"i":["b"],"f":["b"]},"ev":{"l":["b"],"i":["b"],"f":["b"]},"eu":{"l":["b"],"i":["b"],"f":["b"]},"d4":{"l":["b"],"i":["b"],"f":["b"]},"es":{"l":["b"],"i":["b"],"f":["b"]},"d5":{"l":["b"],"i":["b"],"f":["b"]},"et":{"l":["b"],"i":["b"],"f":["b"]},"d0":{"l":["h"],"i":["h"],"f":["h"]},"d1":{"l":["h"],"i":["h"],"f":["h"]}}'))
 A.kr(v.typeUniverse,JSON.parse('{"i":1,"b4":1,"c_":1,"ch":2,"cj":2}'))
 var u={c:"Error handler must accept one Object or one Object and a StackTrace as arguments, and return a value of the returned future's type"}
 var t=(function rtii(){var s=A.a9
-return{n:s("a3"),J:s("fM"),h:s("fN"),w:s("i<@>"),C:s("A"),D:s("d0"),x:s("d1"),Z:s("aL"),W:s("an<af,l<Y>>"),dQ:s("d4"),an:s("d5"),gj:s("d6"),R:s("f<@>"),Y:s("n<x>"),_:s("n<Y>"),a:s("n<a0>"),bZ:s("n<l<x>>"),ez:s("n<a5<C,j>>"),d:s("n<bF>"),G:s("n<j>"),e:s("n<ar>"),fK:s("n<+(h,bq)>"),s:s("n<C>"),eG:s("n<O>"),eQ:s("n<h>"),q:s("n<@>"),t:s("n<b>"),T:s("bv"),m:s("x"),g:s("aA"),aU:s("a_<@>"),E:s("a4"),L:s("a0"),k:s("l<Y>"),B:s("l<a0>"),j:s("l<@>"),bW:s("l<b>"),f:s("a5<@,@>"),al:s("b3"),r:s("u"),P:s("I"),K:s("j"),b:s("ar"),gT:s("lP"),bQ:s("+()"),o:s("+(h,h)"),O:s("af"),l:s("aF"),N:s("C"),gz:s("R"),I:s("o"),U:s("p"),dm:s("w"),eK:s("at"),h7:s("es"),bv:s("et"),go:s("eu"),gc:s("ev"),ak:s("ba"),gN:s("av<o>"),c:s("K<@>"),A:s("bc<j?,j?>"),y:s("F"),bN:s("F(j)"),aP:s("F(o)"),i:s("h"),ao:s("h(h)"),z:s("@"),fO:s("@()"),v:s("@(j)"),Q:s("@(j,aF)"),S:s("b"),eH:s("am<I>?"),bX:s("x?"),bM:s("l<@>?"),X:s("j?"),dk:s("C?"),F:s("aw<@,@>?"),V:s("cT?"),u:s("F?"),cD:s("h?"),h6:s("b?"),cg:s("aX?"),p:s("aX"),H:s("~"),M:s("~()"),cA:s("~(C,@)"),as:s("~(b,@)")}})();(function constants(){var s=hunkHelpers.makeConstList
+return{n:s("a3"),J:s("fM"),h:s("fN"),w:s("i<@>"),C:s("A"),D:s("d0"),x:s("d1"),Z:s("aL"),W:s("an<af,l<Y>>"),dQ:s("d4"),an:s("d5"),gj:s("d6"),R:s("f<@>"),Y:s("n<x>"),_:s("n<Y>"),a:s("n<a0>"),bZ:s("n<l<x>>"),ez:s("n<a5<C,j>>"),d:s("n<bF>"),G:s("n<j>"),e:s("n<ar>"),fK:s("n<+(h,bq)>"),s:s("n<C>"),eG:s("n<O>"),eQ:s("n<h>"),q:s("n<@>"),t:s("n<b>"),T:s("bv"),m:s("x"),g:s("aA"),aU:s("a_<@>"),E:s("a4"),L:s("a0"),k:s("l<Y>"),B:s("l<a0>"),j:s("l<@>"),bW:s("l<b>"),f:s("a5<@,@>"),al:s("b3"),r:s("u"),P:s("I"),K:s("j"),b:s("ar"),gT:s("lP"),bQ:s("+()"),o:s("+(h,h)"),O:s("af"),l:s("aF"),N:s("C"),gz:s("R"),I:s("p"),U:s("q"),dm:s("w"),eK:s("at"),h7:s("es"),bv:s("et"),go:s("eu"),gc:s("ev"),ak:s("ba"),gN:s("av<p>"),c:s("K<@>"),A:s("bc<j?,j?>"),y:s("F"),bN:s("F(j)"),aP:s("F(p)"),i:s("h"),ao:s("h(h)"),z:s("@"),fO:s("@()"),v:s("@(j)"),Q:s("@(j,aF)"),S:s("b"),eH:s("am<I>?"),bX:s("x?"),bM:s("l<@>?"),X:s("j?"),dk:s("C?"),F:s("aw<@,@>?"),V:s("cT?"),u:s("F?"),cD:s("h?"),h6:s("b?"),cg:s("aX?"),p:s("aX"),H:s("~"),M:s("~()"),cA:s("~(C,@)"),as:s("~(b,@)")}})();(function constants(){var s=hunkHelpers.makeConstList
 B.a6=J.co.prototype
 B.a=J.n.prototype
 B.b=J.bu.prototype
@@ -5499,61 +5508,61 @@ B.k=new A.af(4,"countIn")
 B.i=new A.af(5,"pulse")
 B.l=new A.af(6,"tick")
 B.aP=new A.u(1100,1,"bandpass",null,0.25,0.03,0.002)
-B.cB=new A.p(420,500,0.012,"sine",0,null,0,1,null,0.32,0.1,0.004)
+B.cB=new A.q(420,500,0.012,"sine",0,null,0,1,null,0.32,0.1,0.004)
 B.aC=s([B.aP,B.cB],t._)
-B.cx=new A.p(420,470,0.015,"sine",0,null,0,1,null,0.34,0.14,0.004)
+B.cx=new A.q(420,470,0.015,"sine",0,null,0,1,null,0.34,0.14,0.004)
 B.ao=s([B.cx],t._)
-B.cv=new A.p(420,504,0.012,"sine",0,null,0,1,null,0.09,0.04,0.004)
+B.cv=new A.q(420,504,0.012,"sine",0,null,0,1,null,0.09,0.04,0.004)
 B.aF=s([B.cv],t._)
-B.cD=new A.p(300,330,0.012,"sine",0,null,0,1,null,0.14,0.08,0.004)
+B.cD=new A.q(300,330,0.012,"sine",0,null,0,1,null,0.14,0.08,0.004)
 B.ax=s([B.cD],t._)
-B.cG=new A.p(300,340,0.012,"sine",0,null,0,1,null,0.3,0.16,0.004)
+B.cG=new A.q(300,340,0.012,"sine",0,null,0,1,null,0.3,0.16,0.004)
 B.ap=s([B.cG],t._)
-B.cC=new A.p(280,320,0.012,"sine",0,null,0,1,null,0.36,0.18,0.004)
+B.cC=new A.q(280,320,0.012,"sine",0,null,0,1,null,0.36,0.18,0.004)
 B.as=s([B.cC],t._)
-B.cn=new A.p(300,360,0.012,"sine",0,null,0,1,null,0.08,0.05,0.004)
+B.cn=new A.q(300,360,0.012,"sine",0,null,0,1,null,0.08,0.05,0.004)
 B.aA=s([B.cn],t._)
 B.aJ=new A.an([B.f,B.aC,B.d,B.ao,B.h,B.aF,B.e,B.ax,B.k,B.ap,B.i,B.as,B.l,B.aA],t.W)
 B.ac=new A.a4("bongo","Bongos",B.o,B.aJ,"","",!1)
-B.cm=new A.p(1760,1760,0.012,"sine",0,null,0,1,null,1,0.05,0)
+B.cm=new A.q(1760,1760,0.012,"sine",0,null,0,1,null,1,0.05,0)
 B.ar=s([B.cm],t._)
-B.cF=new A.p(1320,1320,0.012,"sine",0,null,0,1,null,0.6,0.05,0)
+B.cF=new A.q(1320,1320,0.012,"sine",0,null,0,1,null,0.6,0.05,0)
 B.ai=s([B.cF],t._)
-B.cp=new A.p(1320,1320,0.012,"sine",0,null,0,1,null,0.24,0.05,0)
+B.cp=new A.q(1320,1320,0.012,"sine",0,null,0,1,null,0.24,0.05,0)
 B.ah=s([B.cp],t._)
-B.cl=new A.p(880,880,0.012,"sine",0,null,0,1,null,0.216,0.05,0)
+B.cl=new A.q(880,880,0.012,"sine",0,null,0,1,null,0.216,0.05,0)
 B.ag=s([B.cl],t._)
 B.aL=new A.an([B.f,B.ar,B.d,B.ai,B.h,B.ah,B.e,B.ag],t.W)
 B.ad=new A.a4("beep","Beep",B.t,B.aL,"","",!1)
-B.cy=new A.p(95,160,0.03,"sine",0,null,0,1,null,0.6,0.2,0.004)
+B.cy=new A.q(95,160,0.03,"sine",0,null,0,1,null,0.6,0.2,0.004)
 B.aO=new A.u(300,1,"bandpass",null,0.12,0.04,0.002)
 B.aE=s([B.cy,B.aO],t._)
 B.aS=new A.u(1600,0.9,"bandpass",null,0.34,0.07,0.002)
-B.cJ=new A.p(240,288,0.012,"sine",0,null,0,1,null,0.2,0.06,0.004)
+B.cJ=new A.q(240,288,0.012,"sine",0,null,0,1,null,0.2,0.06,0.004)
 B.am=s([B.aS,B.cJ],t._)
 B.aT=new A.u(900,1.2,"bandpass",null,0.1,0.03,0.006)
 B.an=s([B.aT],t._)
 B.aZ=new A.u(900,1.2,"bandpass",null,0.13,0.03,0.006)
 B.az=s([B.aZ],t._)
-B.cz=new A.p(110,170,0.03,"sine",0,null,0,1,null,0.45,0.18,0.004)
+B.cz=new A.q(110,170,0.03,"sine",0,null,0,1,null,0.45,0.18,0.004)
 B.al=s([B.cz],t._)
-B.cH=new A.p(95,160,0.03,"sine",0,null,0,1,null,0.55,0.2,0.004)
+B.cH=new A.q(95,160,0.03,"sine",0,null,0,1,null,0.55,0.2,0.004)
 B.aD=s([B.cH],t._)
 B.b_=new A.u(900,1.2,"bandpass",null,0.07,0.025,0.006)
 B.au=s([B.b_],t._)
 B.aK=new A.an([B.f,B.aE,B.d,B.am,B.h,B.an,B.e,B.az,B.k,B.al,B.i,B.aD,B.l,B.au],t.W)
 B.ae=new A.a4("cajon","Caj\xf3n",B.o,B.aK,"Bass tone on accents, slap on the other beats.","",!1)
-B.cq=new A.p(500,600,0.012,"triangle",0,null,0,1,null,0.4,0.04,0.004)
+B.cq=new A.q(500,600,0.012,"triangle",0,null,0,1,null,0.4,0.04,0.004)
 B.aV=new A.u(1800,2,"bandpass",null,0.32,0.03,0.002)
 B.aj=s([B.cq,B.aV],t._)
-B.co=new A.p(500,600,0.012,"triangle",0,null,0,1,null,0.3,0.04,0.004)
+B.co=new A.q(500,600,0.012,"triangle",0,null,0,1,null,0.3,0.04,0.004)
 B.b0=new A.u(1800,2,"bandpass",null,0.24,0.03,0.002)
 B.aq=s([B.co,B.b0],t._)
-B.cI=new A.p(500,560,0.012,"triangle",0,null,0,1,null,0.1,0.03,0.004)
+B.cI=new A.q(500,560,0.012,"triangle",0,null,0,1,null,0.1,0.03,0.004)
 B.aB=s([B.cI],t._)
-B.ct=new A.p(440,500,0.012,"triangle",0,null,0,1,null,0.14,0.03,0.004)
+B.ct=new A.q(440,500,0.012,"triangle",0,null,0,1,null,0.14,0.03,0.004)
 B.aI=s([B.ct],t._)
-B.cs=new A.p(180,216,0.012,"sine",0,null,0,1,null,0.32,0.12,0.004)
+B.cs=new A.q(180,216,0.012,"sine",0,null,0,1,null,0.32,0.12,0.004)
 B.aG=s([B.cs],t._)
 B.aN=new A.an([B.f,B.aj,B.d,B.aq,B.h,B.aB,B.e,B.aI,B.i,B.aG],t.W)
 B.af=new A.a4("xstick","Cross-stick",B.A,B.aN,"","",!1)
@@ -5564,52 +5573,52 @@ B.G=new A.a0("Normal",1,"normal")
 B.m=new A.aO("Rock, funk, soul and hip-hop",0,"popSoul")
 B.a_=new A.O("A drummer\u2019s guide to punk, Drumeo","https://www.drumeo.com/beat/a-drummers-guide-to-punk/")
 B.c=new A.R(1,"None (beats only)",0,"none")
-B.bO=new A.o(B.m,"Punk rock","examples 142\u2013168",155,B.a_,B.c,"","4/4",null)
-B.c3=new A.o(B.m,"Pop punk","examples 180\u2013200",190,B.a_,B.c,"","4/4",null)
+B.bO=new A.p(B.m,"Punk rock","examples 142\u2013168",155,B.a_,B.c,"","4/4",null)
+B.c3=new A.p(B.m,"Pop punk","examples 180\u2013200",190,B.a_,B.c,"","4/4",null)
 B.B=new A.O("The ultimate guide to soul and funk drumming, Drumeo","https://www.drumeo.com/beat/the-ultimate-guide-to-soul-and-funk-drumming/")
 B.I=new A.R(4,"Sixteenth notes (4)",3,"sixteenths")
-B.bN=new A.o(B.m,"Funk","examples 98\u2013115",106,B.B,B.I,"","4/4",null)
-B.bM=new A.o(B.m,"New Orleans funk","examples 88\u2013100",94,B.B,B.I,"","4/4",null)
-B.c4=new A.o(B.m,"Motown","examples 128\u2013171",128,B.B,B.c,"the classic Motown groove at 128","4/4",null)
-B.bV=new A.o(B.m,"Neo-soul","examples 70\u201380",75,B.B,B.c,"medium to slow","4/4",null)
-B.c6=new A.o(B.m,"Gospel shout","about 150",150,B.B,B.c,"gospel overall: examples 75\u2013163","4/4",null)
+B.bN=new A.p(B.m,"Funk","examples 98\u2013115",106,B.B,B.I,"","4/4",null)
+B.bM=new A.p(B.m,"New Orleans funk","examples 88\u2013100",94,B.B,B.I,"","4/4",null)
+B.c4=new A.p(B.m,"Motown","examples 128\u2013171",128,B.B,B.c,"the classic Motown groove at 128","4/4",null)
+B.bV=new A.p(B.m,"Neo-soul","examples 70\u201380",75,B.B,B.c,"medium to slow","4/4",null)
+B.c6=new A.p(B.m,"Gospel shout","about 150",150,B.B,B.c,"gospel overall: examples 75\u2013163","4/4",null)
 B.y=new A.O("Tempo and genre, Ableton Learning Music","https://learningmusic.ableton.com/make-beats/tempo-and-genre.html")
-B.bS=new A.o(B.m,"Hip-hop","60\u2013100",80,B.y,B.c,"","4/4",null)
+B.bS=new A.p(B.m,"Hip-hop","60\u2013100",80,B.y,B.c,"","4/4",null)
 B.v=new A.O("Tempo, Wikipedia","https://en.wikipedia.org/wiki/Tempo")
-B.c2=new A.o(B.m,"Soul","75\u201390",82,B.v,B.c,"","4/4",null)
+B.c2=new A.p(B.m,"Soul","75\u201390",82,B.v,B.c,"","4/4",null)
 B.c9=new A.O("Northern soul, Wikipedia","https://en.wikipedia.org/wiki/Northern_soul")
-B.bZ=new A.o(B.m,"Northern soul","100 and up",104,B.c9,B.c,"","4/4",null)
+B.bZ=new A.p(B.m,"Northern soul","100 and up",104,B.c9,B.c,"","4/4",null)
 B.cb=new A.O("Trap music, Wikipedia","https://en.wikipedia.org/wiki/Trap_music")
-B.bI=new A.o(B.m,"Trap","50\u201388 half-time",70,B.cb,B.I,"140 counted in full","4/4",null)
+B.bI=new A.p(B.m,"Trap","50\u201388 half-time",70,B.cb,B.I,"140 counted in full","4/4",null)
 B.H=new A.aO("Latin and world",1,"latin")
 B.c8=new A.O("Salsa music, Wikipedia","https://en.wikipedia.org/wiki/Salsa_music")
-B.bR=new A.o(B.H,"Salsa","160\u2013220",190,B.c8,B.c,"","4/4",null)
+B.bR=new A.p(B.H,"Salsa","160\u2013220",190,B.c8,B.c,"","4/4",null)
 B.cg=new A.O("Samba (ballroom dance), Wikipedia","https://en.wikipedia.org/wiki/Samba_(ballroom_dance)")
-B.bX=new A.o(B.H,"Samba (ballroom)","100\u2013104",102,B.cg,B.c,"50\u201352 bars a minute in 2/4","2/4",null)
+B.bX=new A.p(B.H,"Samba (ballroom)","100\u2013104",102,B.cg,B.c,"50\u201352 bars a minute in 2/4","2/4",null)
 B.cc=new A.O("Afrobeats, Wikipedia","https://en.wikipedia.org/wiki/Afrobeats")
-B.c1=new A.o(B.H,"Afrobeats","average 114 in 2025",114,B.cc,B.c,"was 119 in 2015","4/4",null)
+B.c1=new A.p(B.H,"Afrobeats","average 114 in 2025",114,B.cc,B.c,"was 119 in 2015","4/4",null)
 B.q=new A.aO("Electronic",2,"electronic")
 B.cd=new A.O("House music, Wikipedia","https://en.wikipedia.org/wiki/House_music")
-B.bK=new A.o(B.q,"House","115\u2013130",122,B.cd,B.c,"four on the floor","4/4",B.y)
+B.bK=new A.p(B.q,"House","115\u2013130",122,B.cd,B.c,"four on the floor","4/4",B.y)
 B.cf=new A.O("Techno, Wikipedia","https://en.wikipedia.org/wiki/Techno")
-B.bU=new A.o(B.q,"Techno","120\u2013150",132,B.cf,B.c,"Ableton: 120\u2013140","4/4",B.y)
+B.bU=new A.p(B.q,"Techno","120\u2013150",132,B.cf,B.c,"Ableton: 120\u2013140","4/4",B.y)
 B.ch=new A.O("Trance music, Wikipedia","https://en.wikipedia.org/wiki/Trance_music")
-B.bJ=new A.o(B.q,"Trance","120\u2013150",135,B.ch,B.c,"recent styles 120\u2013135","4/4",null)
+B.bJ=new A.p(B.q,"Trance","120\u2013150",135,B.ch,B.c,"recent styles 120\u2013135","4/4",null)
 B.ci=new A.O("Dubstep, Wikipedia","https://en.wikipedia.org/wiki/Dubstep")
-B.bP=new A.o(B.q,"Dubstep","132\u2013142",140,B.ci,B.c,"most at 140, half-time feel; Ableton: 135\u2013145","4/4",B.y)
+B.bP=new A.p(B.q,"Dubstep","132\u2013142",140,B.ci,B.c,"most at 140, half-time feel; Ableton: 135\u2013145","4/4",B.y)
 B.ca=new A.O("Drum and bass, Wikipedia","https://en.wikipedia.org/wiki/Drum_and_bass")
-B.bY=new A.o(B.q,"Drum and bass","160\u2013180",174,B.ca,B.c,"mostly 170\u2013180 since 1996","4/4",B.y)
-B.c7=new A.o(B.q,"Dub","60\u201390",75,B.y,B.c,"","4/4",null)
+B.bY=new A.p(B.q,"Drum and bass","160\u2013180",174,B.ca,B.c,"mostly 170\u2013180 since 1996","4/4",B.y)
+B.c7=new A.p(B.q,"Dub","60\u201390",75,B.y,B.c,"","4/4",null)
 B.ce=new A.O("Downtempo, Wikipedia","https://en.wikipedia.org/wiki/Downtempo")
-B.bT=new A.o(B.q,"Downtempo","about 90",90,B.ce,B.c,"","4/4",null)
+B.bT=new A.p(B.q,"Downtempo","about 90",90,B.ce,B.c,"","4/4",null)
 B.u=new A.aO("Scoring: Italian tempo marks",3,"scoring")
-B.bW=new A.o(B.u,"Largo","40\u201366",53,B.v,B.c,"","4/4",null)
-B.c0=new A.o(B.u,"Adagio","44\u201376",60,B.v,B.c,"","4/4",null)
-B.bL=new A.o(B.u,"Andante","56\u2013108",82,B.v,B.c,"","4/4",null)
-B.c_=new A.o(B.u,"Moderato","108\u2013120",114,B.v,B.c,"","4/4",null)
-B.bQ=new A.o(B.u,"Allegro","120\u2013156",138,B.v,B.c,"","4/4",null)
-B.c5=new A.o(B.u,"Presto","168\u2013200",184,B.v,B.c,"","4/4",null)
-B.U=s([B.bO,B.c3,B.bN,B.bM,B.c4,B.bV,B.c6,B.bS,B.c2,B.bZ,B.bI,B.bR,B.bX,B.c1,B.bK,B.bU,B.bJ,B.bP,B.bY,B.c7,B.bT,B.bW,B.c0,B.bL,B.c_,B.bQ,B.c5],A.a9("n<o>"))
+B.bW=new A.p(B.u,"Largo","40\u201366",53,B.v,B.c,"","4/4",null)
+B.c0=new A.p(B.u,"Adagio","44\u201376",60,B.v,B.c,"","4/4",null)
+B.bL=new A.p(B.u,"Andante","56\u2013108",82,B.v,B.c,"","4/4",null)
+B.c_=new A.p(B.u,"Moderato","108\u2013120",114,B.v,B.c,"","4/4",null)
+B.bQ=new A.p(B.u,"Allegro","120\u2013156",138,B.v,B.c,"","4/4",null)
+B.c5=new A.p(B.u,"Presto","168\u2013200",184,B.v,B.c,"","4/4",null)
+B.U=s([B.bO,B.c3,B.bN,B.bM,B.c4,B.bV,B.c6,B.bS,B.c2,B.bZ,B.bI,B.bR,B.bX,B.c1,B.bK,B.bU,B.bJ,B.bP,B.bY,B.c7,B.bT,B.bW,B.c0,B.bL,B.c_,B.bQ,B.c5],A.a9("n<p>"))
 B.K=s([2,4,8,16],t.t)
 B.V=s([B.m,B.H,B.q,B.u],A.a9("n<aO>"))
 B.C=new A.aG(0,"accent")
@@ -5639,41 +5648,41 @@ B.L=s([B.R,B.G,B.S,B.T],t.a)
 B.aQ=new A.u(500,1,"bandpass",null,0.05,0.02,0.002)
 B.aR=new A.u(2500,1,"bandpass",null,0.12,0.02,0.002)
 B.aU=new A.u(900,1,"bandpass",null,0.32,0.05,0.002)
-B.b2=new A.r(570,0.2)
-B.b3=new A.r(587,0.15)
-B.b4=new A.r(570,0.08)
-B.Y=new A.r(570,0.24)
-B.b5=new A.r(760,0.3)
-B.b6=new A.r(540,0.09)
-B.b7=new A.r(880,0.07)
-B.b8=new A.r(540,0.18)
-B.b9=new A.r(480,0.16)
-B.ba=new A.r(760,0.06)
-B.bb=new A.r(988,0.08)
-B.bc=new A.r(760,0.1)
-B.bd=new A.r(540,0.26)
-B.be=new A.r(932,0.2)
-B.bf=new A.r(740,0.1)
-B.bg=new A.r(659,0.25)
-B.bh=new A.r(540,0.07)
-B.bi=new A.r(405,0.18)
-B.bj=new A.r(740,0.3)
-B.bk=new A.r(540,0.05)
-B.bl=new A.r(988,0.24)
-B.bm=new A.r(880,0.42)
-B.bn=new A.r(587,0.09)
-B.bo=new A.r(880,0.12)
-B.bp=new A.r(784,0.2)
-B.bq=new A.r(988,0.34)
-B.br=new A.r(494,0.24)
+B.b2=new A.o(570,0.2)
+B.b3=new A.o(587,0.15)
+B.b4=new A.o(570,0.08)
+B.Y=new A.o(570,0.24)
+B.b5=new A.o(760,0.3)
+B.b6=new A.o(540,0.09)
+B.b7=new A.o(880,0.07)
+B.b8=new A.o(540,0.18)
+B.b9=new A.o(480,0.16)
+B.ba=new A.o(760,0.06)
+B.bb=new A.o(988,0.08)
+B.bc=new A.o(760,0.1)
+B.bd=new A.o(540,0.26)
+B.be=new A.o(932,0.2)
+B.bf=new A.o(740,0.1)
+B.bg=new A.o(659,0.25)
+B.bh=new A.o(540,0.07)
+B.bi=new A.o(405,0.18)
+B.bj=new A.o(740,0.3)
+B.bk=new A.o(540,0.05)
+B.bl=new A.o(988,0.24)
+B.bm=new A.o(880,0.42)
+B.bn=new A.o(587,0.09)
+B.bo=new A.o(880,0.12)
+B.bp=new A.o(784,0.2)
+B.bq=new A.o(988,0.34)
+B.br=new A.o(494,0.24)
 B.Z=new A.b8("wood","",50,0,0,100,!0)
-B.cj=new A.p(330,396,0.012,"sine",0,null,0,1,null,0.3,0.08,0.004)
-B.ck=new A.p(330,396,0.012,"sine",0,null,0,1,null,0.1,0.05,0.004)
-B.cr=new A.p(220,260,0.02,"sine",0,null,0,1,null,0.4,0.3,0.004)
-B.cu=new A.p(247,290,0.02,"sine",0,null,0,1,null,0.34,0.3,0.004)
-B.cw=new A.p(800,820,0.012,"square",0,null,0,1,null,0.3,0.035,0.004)
-B.cA=new A.p(50,160,0.06,"sine",0,null,0,1,null,0.9,0.3,0.004)
-B.cE=new A.p(330,380,0.02,"sine",0,null,0,1,null,0.42,0.28,0.004)
+B.cj=new A.q(330,396,0.012,"sine",0,null,0,1,null,0.3,0.08,0.004)
+B.ck=new A.q(330,396,0.012,"sine",0,null,0,1,null,0.1,0.05,0.004)
+B.cr=new A.q(220,260,0.02,"sine",0,null,0,1,null,0.4,0.3,0.004)
+B.cu=new A.q(247,290,0.02,"sine",0,null,0,1,null,0.34,0.3,0.004)
+B.cw=new A.q(800,820,0.012,"square",0,null,0,1,null,0.3,0.035,0.004)
+B.cA=new A.q(50,160,0.06,"sine",0,null,0,1,null,0.9,0.3,0.004)
+B.cE=new A.q(330,380,0.02,"sine",0,null,0,1,null,0.42,0.28,0.004)
 B.cK=A.ah("fM")
 B.cL=A.ah("fN")
 B.cM=A.ah("d0")
@@ -5704,7 +5713,7 @@ $.c7=null
 $.c8=null
 $.hc=!1
 $.D=B.w
-$.il=A.c([B.cA],A.a9("n<p>"))
+$.il=A.c([B.cA],A.a9("n<q>"))
 $.im=A.c([B.cw,B.aR],t._)})();(function lazyInitializers(){var s=hunkHelpers.lazyFinal
 s($,"lN","iL",()=>A.fj("_$dart_dartClosure"))
 s($,"lM","fI",()=>A.fj("_$dart_dartClosure_dartJSInterop"))

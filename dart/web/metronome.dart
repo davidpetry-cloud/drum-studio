@@ -1016,6 +1016,15 @@ class Metronome {
         : feel.length < 100
         ? 'Shorter (${feel.length}%)'
         : 'Longer (${feel.length}%)';
+    // Screen readers speak the same words as the visible value.
+    for (final (range, out) in [
+      (accentRange, accentOut),
+      (toneRange, toneOut),
+      (pitchRange, pitchOut),
+      (lengthRange, lengthOut),
+    ]) {
+      range.setAttribute('aria-valuetext', out.textContent);
+    }
     final notes = [
       if (feel.mainKit.note.isNotEmpty) feel.mainKit.note,
       if (feel.comfort && feel.mainKit.comfortNote.isNotEmpty)
