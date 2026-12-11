@@ -443,6 +443,9 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; }
 .check input { width: 20px; height: 20px; flex-shrink: 0; }
 .inline { display: flex; gap: 10px; }
 .inline > input { flex: 1; }
+.feel-actions { flex-wrap: wrap; margin-top: 18px; }
+.panel h3.label.feel-head { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.feel-actions { margin-bottom: 18px; }
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));

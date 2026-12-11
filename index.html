@@ -139,12 +139,20 @@
       <!-- Sound and feel -->
       <section class="panel" aria-labelledby="sound-title">
         <h2 id="sound-title">Sound &amp; Feel</h2>
+        <p class="hint">Every sound is made on your device as you play: no recordings, nothing downloaded. They are approximations of each instrument, so treat them as starting points.</p>
         <div class="field">
-          <label class="label" for="sound">Click sound</label>
-          <select id="sound">
-            <option value="wood">Woodblock</option>
+          <label class="label" for="sound">Sound</label>
+          <select id="sound" aria-describedby="kit-note">
+            <option value="wood">Woodblock (classic)</option>
             <option value="beep">Beep</option>
             <option value="stick">Stick click</option>
+          </select>
+          <p class="hint" id="kit-note" hidden></p>
+        </div>
+        <div class="field">
+          <label class="label" for="sub-sound">Subdivision sound</label>
+          <select id="sub-sound">
+            <option value="">Same as the beat</option>
           </select>
         </div>
         <div class="field">
@@ -154,6 +162,33 @@
         <div class="field">
           <label class="label" for="sub-volume">Subdivision volume</label>
           <input type="range" id="sub-volume" min="0" max="100" step="1" value="60">
+        </div>
+        <h3 class="label feel-head">Feel</h3>
+        <div class="field">
+          <label class="label" for="accent-strength">Accent strength</label>
+          <input type="range" id="accent-strength" min="0" max="100" step="5" value="50" aria-describedby="accent-out">
+          <output id="accent-out" for="accent-strength" class="hint">As designed</output>
+        </div>
+        <div class="field">
+          <label class="label" for="tone">Tone: dark to bright</label>
+          <input type="range" id="tone" min="-100" max="100" step="10" value="0" aria-describedby="tone-out">
+          <output id="tone-out" for="tone" class="hint">Neutral</output>
+        </div>
+        <div class="field">
+          <label class="label" for="pitch">Pitch</label>
+          <input type="range" id="pitch" min="-12" max="12" step="1" value="0" aria-describedby="pitch-out">
+          <output id="pitch-out" for="pitch" class="hint">As designed</output>
+        </div>
+        <div class="field">
+          <label class="label" for="length">Length: short to ringing</label>
+          <input type="range" id="length" min="50" max="200" step="10" value="100" aria-describedby="length-out">
+          <output id="length-out" for="length" class="hint">As designed</output>
+        </div>
+        <label class="check"><input type="checkbox" id="comfort" checked aria-describedby="comfort-note"> Ear-comfort filter</label>
+        <p class="hint" id="comfort-note">On: softens the 2–5 kHz range the ear is most sensitive to, so bright kits (hi-hat, triangle, cowbell) play gently. Off (Bright): they play full, which helps them cut through a loud kit. Classic clicks never change.</p>
+        <div class="inline feel-actions">
+          <button type="button" class="btn-ghost" id="hear-kit">Hear it</button>
+          <button type="button" class="btn-ghost" id="reset-feel">Reset feel</button>
         </div>
         <label class="check"><input type="checkbox" id="big-flash"> Flash the whole beat light on every beat</label>
         <label class="check" id="vibrate-row" hidden><input type="checkbox" id="vibrate"> Vibrate on every beat</label>
@@ -194,7 +229,7 @@
           <input type="text" id="preset-name" maxlength="40" placeholder="e.g. Songo warm-up" autocomplete="off">
           <button type="submit" class="btn-ghost">Save</button>
         </div>
-        <p class="hint">Saves tempo, time signature, accents, subdivision and swing on this device. The same name updates it.</p>
+        <p class="hint">Saves tempo, time signature, accents, subdivision, swing, sound and feel on this device. The same name updates it.</p>
       </form>
       <div class="columns">
         <div>
