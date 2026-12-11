@@ -10,10 +10,12 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
 
+import 'package:drum_studio/kits.dart';
 import 'package:drum_studio/presets.dart';
 import 'package:drum_studio/rhythm.dart';
 
 import 'dom.dart';
+import 'sound.dart';
 
 void main() {
   wireThemeToggle();
@@ -64,6 +66,19 @@ class Metronome {
   final Field swingRange = el('swing');
   final Element swingOut = el('swing-out');
   final Field soundSelect = el('sound');
+  final Field subSoundSelect = el('sub-sound');
+  final Element kitNote = el('kit-note');
+  final Field accentRange = el('accent-strength');
+  final Field toneRange = el('tone');
+  final Field pitchRange = el('pitch');
+  final Field lengthRange = el('length');
+  final Element accentOut = el('accent-out');
+  final Element toneOut = el('tone-out');
+  final Element pitchOut = el('pitch-out');
+  final Element lengthOut = el('length-out');
+  final Field comfortBox = el('comfort');
+  final Element hearButton = el('hear-kit');
+  final Element resetFeelButton = el('reset-feel');
   final Field volumeRange = el('volume');
   final Field subVolumeRange = el('sub-volume');
   final Element vibrateRow = el('vibrate-row');
@@ -85,7 +100,7 @@ class Metronome {
   final Field presetName = el('preset-name');
 
   // Sound preferences
-  String sound = 'wood';
+  SoundFeel feel = const SoundFeel();
   double volume = 0.8;
   double subVolume = 0.6;
   bool haptics = false;
@@ -95,7 +110,7 @@ class Metronome {
   // Audio state
   AudioContext? _ctx;
   GainNode? _out;
-  AudioBuffer? _noise;
+  final KitPlayer _player = KitPlayer();
   bool _running = false;
   double _offset = 0; // audio time of the run's start
   Click? _pending;
@@ -178,9 +193,59 @@ class Metronome {
       _save();
     });
 
+    _fillKitMenus();
     on(soundSelect, 'change', () {
-      sound = soundSelect.value;
-      _savePrefs();
+      _setFeel(feel.copyWith(kit: soundSelect.value));
+      _say('Sound: ${feel.mainKit.name}.');
+      if (!_running) _preview();
+    });
+    on(subSoundSelect, 'change', () {
+      _setFeel(feel.copyWith(subKit: subSoundSelect.value));
+      _say(
+        'Subdivision sound: ${feel.subKit.isEmpty ? 'same as the beat' : feel.subdivisionKit.name}.',
+      );
+      if (!_running) _preview();
+    });
+    on(
+      accentRange,
+      'input',
+      () => _setFeel(feel.copyWith(accent: _int(accentRange.value))),
+    );
+    on(
+      toneRange,
+      'input',
+      () => _setFeel(feel.copyWith(tone: _int(toneRange.value))),
+    );
+    on(
+      pitchRange,
+      'input',
+      () => _setFeel(feel.copyWith(pitch: _int(pitchRange.value))),
+    );
+    on(
+      lengthRange,
+      'input',
+      () => _setFeel(feel.copyWith(length: _int(lengthRange.value))),
+    );
+    for (final r in [accentRange, toneRange, pitchRange, lengthRange]) {
+      on(r, 'change', () {
+        if (!_running) _preview();
+      });
+    }
+    on(comfortBox, 'change', () {
+      _setFeel(feel.copyWith(comfort: comfortBox.checked));
+      _say(
+        feel.comfort
+            ? 'Ear-comfort filter on: bright sounds are softened.'
+            : 'Bright: the comfort filter is off, so bright sounds play full.',
+      );
+      if (!_running) _preview();
+    });
+    on(hearButton, 'click', _preview);
+    on(resetFeelButton, 'click', () {
+      _setFeel(SoundFeel(kit: feel.kit));
+      _say(
+        'Feel reset: accent, tone, pitch and length back to the kit as designed, comfort filter on.',
+      );
       if (!_running) _preview();
     });
     on(volumeRange, 'input', () {
@@ -557,7 +622,7 @@ class Metronome {
     final replacing = _presets.any(
       (p) => p.name.toLowerCase() == name.toLowerCase(),
     );
-    _presets = upsert(_presets, Preset.of(name, groove));
+    _presets = upsert(_presets, Preset.of(name, groove, sound: feel));
     saveText(_presetsKey, encodePresets(_presets));
     presetName.value = '';
     _showPresets();
@@ -618,28 +683,35 @@ class Metronome {
       group.appendChild(make('summary', text: family.label));
       final list = make('ul', cls: 'presets');
       for (final s in spots.where((s) => s.family == family)) {
-        list.appendChild(_presetRow(s.preset, starter: true, summary: s.summary));
+        list.appendChild(
+          _presetRow(s.preset, starter: true, summary: s.summary),
+        );
       }
       group.appendChild(list);
       starterList.appendChild(group);
     }
     final sources = make('details', cls: 'spot-group');
     sources.appendChild(make('summary', text: 'Sources and how to read them'));
-    sources.appendChild(make(
-      'p',
-      cls: 'hint',
-      text: 'Ranges are quoted from these pages as of 9 December 2026. The '
-          'Tempo article says its Italian marks are very rough and vary '
-          'widely between composers and works, and some sources disagree '
-          'on other styles too, so treat each one as a starting point. '
-          '“Examples” means the source gives the tempos of example grooves '
-          'rather than a range. Rock, pop, ballads, contemporary R&B, bossa '
-          'nova, reggae, ska, cumbia, songo, cha-cha-chá and reggaeton are '
-          'left out until a source states a tempo for them.',
-    ));
+    sources.appendChild(
+      make(
+        'p',
+        cls: 'hint',
+        text:
+            'Ranges are quoted from these pages as of 9 December 2026. The '
+            'Tempo article says its Italian marks are very rough and vary '
+            'widely between composers and works, and some sources disagree '
+            'on other styles too, so treat each one as a starting point. '
+            '“Examples” means the source gives the tempos of example grooves '
+            'rather than a range. Rock, pop, ballads, contemporary R&B, bossa '
+            'nova, reggae, ska, cumbia, songo, cha-cha-chá and reggaeton are '
+            'left out until a source states a tempo for them.',
+      ),
+    );
     final seen = <String>{};
     final links = make('ul', cls: 'spot-sources');
-    for (final src in [for (final s in spots) ...[s.source, ?s.also]]) {
+    for (final src in [
+      for (final s in spots) ...[s.source, ?s.also],
+    ]) {
       if (!seen.add(src.url)) continue;
       final a = make('a', text: src.title)..setAttribute('href', src.url);
       links.appendChild(make('li')..appendChild(a));
@@ -653,9 +725,12 @@ class Metronome {
     final load = make('button', cls: 'preset-load')
       ..setAttribute('type', 'button')
       ..appendChild(make('span', cls: 'preset-name', text: p.name))
-      ..appendChild(make('span', cls: 'preset-sum', text: summary ?? p.summary));
+      ..appendChild(
+        make('span', cls: 'preset-sum', text: summary ?? p.summary),
+      );
     on(load, 'click', () {
       p.applyTo(groove);
+      if (p.sound case final s?) _setFeel(s);
       seq.retempo();
       _showAll();
       _save();
@@ -680,8 +755,9 @@ class Metronome {
     try {
       final prefs = jsonDecode(loadText(_prefsKey) ?? '{}');
       if (prefs is Map) {
-        if (prefs['sound'] case final String s when _sounds.contains(s))
-          sound = s;
+        feel = prefs['feel'] is Map
+            ? SoundFeel.fromJson(prefs['feel'])
+            : SoundFeel.fromJson({'kit': prefs['sound']});
         if (prefs['volume'] case final num v) volume = v.clamp(0, 1).toDouble();
         if (prefs['subVolume'] case final num v)
           subVolume = v.clamp(0, 1).toDouble();
@@ -700,7 +776,7 @@ class Metronome {
   void _savePrefs() => saveText(
     _prefsKey,
     jsonEncode({
-      'sound': sound,
+      'feel': feel.toJson(),
       'volume': volume,
       'subVolume': subVolume,
       'haptics': haptics,
@@ -714,7 +790,7 @@ class Metronome {
     _buildGrid();
     _showSwing();
     _showTempo();
-    soundSelect.value = sound;
+    _showFeel();
     volumeRange.value = '${(volume * 100).round()}';
     subVolumeRange.value = '${(subVolume * 100).round()}';
     vibrateBox.checked = haptics;
@@ -849,107 +925,115 @@ class Metronome {
 
   // ---- Sounds -------------------------------------------------------------------
 
-  static const _sounds = ['wood', 'beep', 'stick'];
+  /// Non-classic kits are designed quieter (the Lab plays them straight to
+  /// the speakers); this brings them near the classic clicks' loudness.
+  static const _kitMakeup = 1.25;
 
   void _preview() {
+    if (!hasAudio) return;
     final ctx = _ctx ??= AudioContext();
     playThroughSilentMode();
     ctx.resume();
     final out = ctx.createGain()..connect(ctx.destination);
     out.gain.value = volume;
     final t = ctx.currentTime + 0.05;
-    _play(ctx, out, Voice.accent, t);
-    _play(ctx, out, Voice.normal, t + 0.25);
+    const bar = [Voice.accent, Voice.normal, Voice.ghost, Voice.normal];
+    for (var i = 0; i < bar.length; i++) {
+      _play(ctx, out, bar[i], t + i * 0.3);
+      _play(ctx, out, Voice.sub, t + i * 0.3 + 0.15);
+    }
   }
 
   void _play(AudioContext ctx, AudioNode out, Voice voice, double at) {
-    final level = switch (voice) {
-      Voice.accent => 1.0,
-      Voice.normal => 0.6,
-      Voice.ghost => 0.24,
-      Voice.sub => 0.36 * subVolume,
-      Voice.silent => 0.0,
+    final role = switch (voice) {
+      Voice.accent => Role.accent,
+      Voice.normal => Role.normal,
+      Voice.ghost => Role.ghost,
+      Voice.sub => Role.sub,
+      Voice.silent => null,
     };
-    if (level < 0.005) return;
-    final high = voice == Voice.accent;
-    final low = voice == Voice.sub;
-    switch (sound) {
-      case 'beep':
-        _tone(
-          ctx,
-          out,
-          'sine',
-          high ? 1760 : (low ? 880 : 1320),
-          level,
-          at,
-          0.05,
+    if (role == null) return;
+    final kit = role == Role.sub ? feel.subdivisionKit : feel.mainKit;
+    final gain =
+        (role == Role.sub ? subVolume / 0.6 : 1.0) *
+        (kit.classic ? 1.0 : _kitMakeup);
+    _player.hit(ctx, out, kit, role, at, feel, gain: gain);
+  }
+
+  // ---- Sound and feel controls ------------------------------------------------
+
+  void _fillKitMenus() {
+    subSoundSelect.replaceChildren();
+    subSoundSelect.appendChild(
+      make('option', text: 'Same as the beat')..setAttribute('value', ''),
+    );
+    soundSelect.replaceChildren();
+    for (final family in Family.values) {
+      Element group() => make('optgroup')..setAttribute('label', family.label);
+      final main = group(), sub = group();
+      for (final k in kits.where((k) => k.family == family)) {
+        main.appendChild(
+          make('option', text: k.name)..setAttribute('value', k.id),
         );
-      case 'stick':
-        _noiseHit(ctx, out, high ? 3200 : (low ? 1800 : 2500), level * 1.4, at);
-      default: // wood
-        final pitch = high ? 1250.0 : (low ? 760.0 : 950.0);
-        final band = ctx.createBiquadFilter()
-          ..type = 'bandpass'
-          ..connect(out);
-        band.frequency.value = pitch;
-        band.Q.value = 6;
-        _tone(ctx, band, 'triangle', pitch, level * 2.2, at, 0.04);
-        _noiseHit(ctx, out, pitch * 2, level * 0.25, at);
+        sub.appendChild(
+          make('option', text: k.name)..setAttribute('value', k.id),
+        );
+      }
+      soundSelect.appendChild(main);
+      subSoundSelect.appendChild(sub);
     }
   }
 
-  void _tone(
-    AudioContext ctx,
-    AudioNode out,
-    String type,
-    double hz,
-    double level,
-    double at,
-    double length,
-  ) {
-    final osc = ctx.createOscillator()..type = type;
-    final env = ctx.createGain();
-    osc.frequency.value = hz;
-    env.gain
-      ..setValueAtTime(level, at)
-      ..exponentialRampToValueAtTime(0.0001, at + length);
-    osc.connect(env).connect(out);
-    osc
-      ..start(at)
-      ..stop(at + length + 0.01);
+  void _setFeel(SoundFeel next) {
+    feel = next;
+    _showFeel();
+    _savePrefs();
   }
 
-  void _noiseHit(
-    AudioContext ctx,
-    AudioNode out,
-    double hz,
-    double level,
-    double at,
-  ) {
-    final buffer = _noise ??= _makeNoise(ctx);
-    final src = ctx.createBufferSource()..buffer = buffer;
-    final band = ctx.createBiquadFilter()..type = 'bandpass';
-    band.frequency.value = hz;
-    band.Q.value = 1.5;
-    final env = ctx.createGain();
-    env.gain
-      ..setValueAtTime(level, at)
-      ..exponentialRampToValueAtTime(0.0001, at + 0.03);
-    src.connect(band).connect(env).connect(out);
-    src
-      ..start(at)
-      ..stop(at + 0.04);
-  }
-
-  AudioBuffer _makeNoise(AudioContext ctx) {
-    final length = (ctx.sampleRate * 0.05).round();
-    final buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    final data = buffer.getChannelData(0).toDart;
-    final rnd = math.Random(7);
-    for (var i = 0; i < length; i++) {
-      data[i] = rnd.nextDouble() * 2 - 1;
+  void _showFeel() {
+    soundSelect.value = feel.kit;
+    subSoundSelect.value = feel.subKit;
+    accentRange.value = '${feel.accent}';
+    toneRange.value = '${feel.tone}';
+    pitchRange.value = '${feel.pitch}';
+    lengthRange.value = '${feel.length}';
+    comfortBox.checked = feel.comfort;
+    accentOut.textContent = feel.accent == 50
+        ? 'As designed'
+        : feel.accent < 50
+        ? 'Softer (${feel.accent})'
+        : 'Stronger (${feel.accent})';
+    toneOut.textContent = feel.tone == 0
+        ? 'Neutral'
+        : feel.tone < 0
+        ? 'Darker (${feel.tone})'
+        : 'Brighter (+${feel.tone})';
+    pitchOut.textContent = feel.pitch == 0
+        ? 'As designed'
+        : '${feel.pitch > 0 ? '+' : '−'}${feel.pitch.abs()} semitone${feel.pitch.abs() == 1 ? '' : 's'}';
+    lengthOut.textContent = feel.length == 100
+        ? 'As designed'
+        : feel.length < 100
+        ? 'Shorter (${feel.length}%)'
+        : 'Longer (${feel.length}%)';
+    // Screen readers speak the same words as the visible value.
+    for (final (range, out) in [
+      (accentRange, accentOut),
+      (toneRange, toneOut),
+      (pitchRange, pitchOut),
+      (lengthRange, lengthOut),
+    ]) {
+      range.setAttribute('aria-valuetext', out.textContent);
     }
-    return buffer;
+    final notes = [
+      if (feel.mainKit.note.isNotEmpty) feel.mainKit.note,
+      if (feel.comfort && feel.mainKit.comfortNote.isNotEmpty)
+        '${feel.mainKit.comfortNote} Turn the filter off to hear it full.',
+      if (feel.mainKit.classic)
+        'Classic clicks are never changed by the comfort filter.',
+    ];
+    kitNote.textContent = notes.join(' ');
+    kitNote.hidden = notes.isEmpty;
   }
 
   // ---- Visuals ------------------------------------------------------------------

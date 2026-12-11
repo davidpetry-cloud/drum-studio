@@ -176,6 +176,7 @@ extension type AudioParam._(JSObject _) implements JSObject {
   external set value(double value);
   external AudioParam setValueAtTime(double value, double time);
   external AudioParam exponentialRampToValueAtTime(double value, double time);
+  external AudioParam linearRampToValueAtTime(double value, double time);
   external AudioParam setTargetAtTime(double value, double time, double tc);
 }
 
@@ -194,6 +195,7 @@ extension type BiquadFilterNode._(JSObject _) implements AudioNode {
   external set type(String value);
   external AudioParam get frequency;
   external AudioParam get Q;
+  external AudioParam get gain;
 }
 
 extension type AudioBuffer._(JSObject _) implements JSObject {
