@@ -188,14 +188,8 @@ phone all fine. Two real problems:
   **Parked idea:** a "fundamental" mode that reads the lowest strong peak instead.
 - Vibration unticked because iPhones don't allow it for web apps (expected).
 
-**GitHub security** (David, guided step by step):
-- Both repos: Dependabot alerts + security updates, secret scanning + push protection, private
-  vulnerability reporting: switched on.
-- Drum Studio: ruleset "Protect main" Active (default branch; no deletions, no force pushes, PR
-  required, 0 approvals). Note: the branches API `protected` flag stays false for rulesets, so
-  it can't confirm this. Website `main` shows protected.
-- GitHub's on-demand secret-scan tool still says "Advanced Security not enabled"; it seems to
-  need the paid product, so it isn't a test of the free switches.
+**GitHub security:** David's checklist page tracks the account and repository settings. Claude
+can't change them, so flag any that look off rather than writing their state down here.
 
 ## Earlier: David's two checklists
 
@@ -210,8 +204,7 @@ A private checklist page (https://claude.ai/artifact/99auR6DqbSdvc5byf2W2LV) hol
 **2026-11-23 update:** Claude ran the phone test on a simulated iPhone 13 and Pixel 7. 14 steps
 passed and are marked "Simulated: passed" on the page. Only 4 need real hardware: iPhone silent
 switch, steady timing at 60/120/200 BPM by ear, locking the phone mid-play, and one lug against
-another tuner on a real drum. A full-history secret scan of both repos found nothing; GitHub's
-own scanner refused ("Advanced Security not enabled"), confirming Part 1 is still to do.
+another tuner on a real drum. A full-history secret scan of both repos found nothing.
 Lessons for re-running the simulation: the pages' `connect-src 'none'` blocks in-page fetch (use
 Playwright's request API); fake leaving the app by setting `document.hidden`; wait for the 0.2 s
 theme fade before contrast checks; use real touch events (CDP) for hold-to-repeat.
@@ -241,8 +234,7 @@ linking into Drum Studio at the right settings). Ask who it's for, then outline 
      `docs/superpowers/specs/`, a plan, and the build.
 3. **Real-device testing:** iPhone silent switch, Android vibration, tuner on a real drum, installing
    and using offline.
-4. **GitHub security switches (David, in Settings):** two-factor sign-in, secret scanning with
-   push protection, private vulnerability reporting, and a ruleset protecting `main`. Review and
+4. **GitHub security settings:** David keeps them current from his checklist page. Review and
    merge Dependabot pull requests when they appear.
 5. **Housekeeping:** optional USPTO search for the "Drum Studio" name. (Done: Pages actions
    moved to Node 24 versions by Dependabot, PR #9; About box and app URL set.)
