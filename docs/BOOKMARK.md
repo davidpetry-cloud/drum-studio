@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-09 (Lab: phrase builder, percussion kits, sweet spots, zoom fix; all merged) · **Owner:** David Petry
+**Saved:** 2026-12-11 (21 sound kits and feel controls merged; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -12,14 +12,14 @@
 |---|---|
 | App | https://davidpetry-cloud.github.io/drum-studio/ (Metronome) · `/tuning.html` (Drum Tuning) |
 | This repo | https://github.com/davidpetry-cloud/drum-studio |
-| Website (links to the app from its Exercises page) | https://david-petry.netlify.app/drum-exercises.html, repo `davidpetry-cloud/david-petry-site` |
+| Website (links to the app from its Exercises page) | https://david-petry-site.davidpetry.workers.dev/drum-exercises (Cloudflare; the old Netlify address forwards), repo `davidpetry-cloud/david-petry-site` |
 
 ## Built so far
 
 - **Metronome:** 20–300 BPM, classic metronome-mark steps, tap tempo, any time signature with odd-meter groupings, dotted-quarter
   counting, subdivisions to 32nds with swing, per-beat accent/normal/ghost/mute, saved tempos plus
   tempo sweet spots (27 sourced styles), speed and gap trainers, count-in (off/1/2 bars), subdivision ticks in the beat
-  grid, Italian tempo word with its English meaning and BPM range, three click sounds (woodblock, beep, stick), beat light,
+  grid, Italian tempo word with its English meaning and BPM range, **Sound & Feel:** 21 synthesised sounds in five families (classic clicks, hand percussion, drum kit, bells and pitched, electronic), a separate subdivision sound, accent strength, tone, pitch and length, an ear-comfort filter (on by default; switch it off for bright sounds), "Hear it" and "Reset feel"; beat light,
   vibration (Android), screen wake lock, keyboard shortcuts.
 - **Drum Tuning:** guide by drum, size, depth, shell, heads and head relationship, with cited
   starting ranges; microphone tuner with numbered lug slots (lug count per drum, tap a lug to
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v8` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v9` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -75,13 +75,26 @@ changed).
 - **Facts to keep straight:** live sound since **June 2026**; working alongside professional
   producers and engineers as a drummer since **1999**. Most current work is audio engineering
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
-- Website deploys cost Netlify credits (15 of 300 a month per merge): batch changes into one PR.
+- The website is on Cloudflare Workers (free; every merge to `main` goes live). Its old Netlify address forwards to it, so website merges no longer need batching for credits.
 
-## Start here next time (2026-12-09)
+## Start here next time (2026-12-11)
 
 Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
 
-**Done 2026-12-09 (PRs #32–#36):**
+**Done 2026-12-09 to 11 (PRs #37–#40):**
+- **#37:** this bookmark.
+- **#38, #39:** the Security Standard (Layer 1 for every project, Layer 2 for websites) and the "No sensitive
+  information" rule, in `CLAUDE.md` and `SECURITY.md`.
+- **#40 Sound & Feel:** 21 synthesised kits shared by the Metronome and the Lab (the Lab offers 18; it leaves
+  out the three classic clicks), in `dart/lib/kits.dart` with the browser part in `dart/web/sound.dart` and
+  `dart/web/kits_js.dart`, compiled to `js/kits.js` for the Lab. Each kit plays a distinct sound per role
+  (accent, normal, ghost, subdivision, count-in, polyrhythm voices). Feel controls: subdivision sound,
+  accent strength, tone, pitch, length. Comfort filter on by default (the Metronome can switch it off; the
+  Lab keeps it on). Saved tempos remember their sound and feel (validated on load). Cache `ds-v9`.
+  Reviews: security-review found nothing; accessibility-review found sliders reading raw numbers, fixed
+  with `aria-valuetext`.
+
+**Done 2026-12-09 earlier (PRs #32–#36):**
 - **#32:** model-choice note in `CLAUDE.md` (suggest Haiku / Sonnet / Opus and effort per task).
 - **#33 Lab:** tempo row (−, BPM, +, Tap) and "Subdivide the quarters" menu next to the polyrhythm
   chain; ticks skip where a pattern note sounds, so nothing flams.
@@ -105,7 +118,9 @@ Everything is merged and published to GitHub Pages; no pull requests are open in
    now allows learningmusic.ableton.com, www.drumeo.com and www.musicradar.com.
 2. **Percussion kits on the main Metronome** (Dart, about twice the work of the Lab).
 3. **Per-step instruments in the Phrase builder** (e.g. conga slap or tabla Na per cell).
-4. **Lab into Dart:** the Lab is still hand-written `js/lab.js`, outside the Dart checks. If it becomes
+4. **Listening test:** try the 21 kits on a phone and through a PA. They are synthesised approximations,
+   so treat them as starting points; the three classic clicks never pass through the comfort filter.
+5. **Lab into Dart:** the Lab is still hand-written `js/lab.js`, outside the Dart checks. If it becomes
    permanent, move its logic into `dart/lib/` with checks (Opus, high effort).
 
 Branch note: after each squash-merge, restart `claude/youthful-dijkstra-o3jxk2` from `origin/main`.
@@ -152,8 +167,7 @@ choice: attestation-api, live-sound-eq-mixwizard-wz3, the private ai-literacy-mo
 Other repos are public, so reading them needs no access: clone through the session's git proxy
 (`add_repo` reports "read available").
 
-Optional for David: confirm on the iPhone that holding + now repeats; turn on two-factor
-sign-in. Parked: tuner "fundamental mode", Phase 3 play-along.
+Optional for David: confirm on the iPhone that holding + now repeats. Parked: tuner "fundamental mode", Phase 3 play-along.
 
 Tooling note: the built-in GitHub tools were retired on 2026-12-04. Use `gh api` (REST) for
 GitHub: e.g. `gh api -X POST repos/OWNER/REPO/pulls -f title=… -f head=… -f base=main -F draft=true`,
@@ -175,7 +189,6 @@ phone all fine. Two real problems:
 - Vibration unticked because iPhones don't allow it for web apps (expected).
 
 **GitHub security** (David, guided step by step):
-- Two-factor sign-in: **skipped by David** (can add later at github.com/settings/security).
 - Both repos: Dependabot alerts + security updates, secret scanning + push protection, private
   vulnerability reporting: switched on.
 - Drum Studio: ruleset "Protect main" Active (default branch; no deletions, no force pushes, PR
