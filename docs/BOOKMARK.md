@@ -167,8 +167,7 @@ choice: attestation-api, live-sound-eq-mixwizard-wz3, the private ai-literacy-mo
 Other repos are public, so reading them needs no access: clone through the session's git proxy
 (`add_repo` reports "read available").
 
-Optional for David: confirm on the iPhone that holding + now repeats; turn on two-factor
-sign-in. Parked: tuner "fundamental mode", Phase 3 play-along.
+Optional for David: confirm on the iPhone that holding + now repeats. Parked: tuner "fundamental mode", Phase 3 play-along.
 
 Tooling note: the built-in GitHub tools were retired on 2026-12-04. Use `gh api` (REST) for
 GitHub: e.g. `gh api -X POST repos/OWNER/REPO/pulls -f title=… -f head=… -f base=main -F draft=true`,
@@ -190,7 +189,6 @@ phone all fine. Two real problems:
 - Vibration unticked because iPhones don't allow it for web apps (expected).
 
 **GitHub security** (David, guided step by step):
-- Two-factor sign-in: **skipped by David** (can add later at github.com/settings/security).
 - Both repos: Dependabot alerts + security updates, secret scanning + push protection, private
   vulnerability reporting: switched on.
 - Drum Studio: ruleset "Protect main" Active (default branch; no deletions, no force pushes, PR
