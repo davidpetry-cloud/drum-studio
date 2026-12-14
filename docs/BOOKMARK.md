@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-11 (21 sound kits and feel controls merged; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-14 (Lab opens on 3:4 + 2:3; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v9` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v10` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -77,9 +77,18 @@ changed).
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - The website is on Cloudflare Workers (free; every merge to `main` goes live). Its old Netlify address forwards to it, so website merges no longer need batching for credits.
 
-## Start here next time (2026-12-11)
+## Start here next time (2026-12-14)
 
 Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
+
+**Done 2026-12-11 to 14 (PRs #41–#43):**
+- **#41, #42:** this bookmark brought up to date; security-settings status now lives on David's checklist
+  page, not here (the no-sensitive-information rule).
+- **#43 Lab:** the Polyrhythm lab opens on **3:4 + 2:3** (5 against 7), the same as the first template;
+  the "8 vs 11" template is unchanged. Cache `ds-v10`.
+- Live check (11 Dec): Metronome, Tuning and Lab load with no errors; 21 sounds on the Metronome, 18 kits
+  in the Lab. The session environment now allows `davidpetry-cloud.github.io`, so sessions can check the
+  live app.
 
 **Done 2026-12-09 to 11 (PRs #37–#40):**
 - **#37:** this bookmark.
