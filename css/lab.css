@@ -14,10 +14,11 @@
 /* Tokens: the same values as css/studio.css (David Petry site design system),
    with light-dark() pairs so this page follows the app theme. */
 :root{color-scheme:light dark;
- --bg:light-dark(#eae0cf,#080a0e);--bg2:light-dark(#e5d9c7,#0d1018);--bg3:light-dark(#ded1bd,#111520);--surface:light-dark(#f2e9da,#141824);
- --ink:light-dark(#14110e,#f0f2f8);--text:light-dark(#2b2824,#d8dce8);--muted:light-dark(#504940,#8a94b0);
- --amber:light-dark(#744e03,#e8a030);--teal:light-dark(#006049,#2dd4bf);--on:light-dark(#f6efe1,#0b0d12);--violet:light-dark(#5b3fb0,#c4b5fd);
- --line:light-dark(rgba(20,17,14,.2),rgba(255,255,255,.16));--line1:light-dark(rgba(20,17,14,.1),rgba(255,255,255,.08));
+ --bg:light-dark(#e3cbb8,#080a0e);--bg2:light-dark(#dcc1ac,#0d1018);--bg3:light-dark(#d5b8a1,#111520);--surface:light-dark(#eedfd1,#141824);
+ --ink:light-dark(#14110e,#f0f2f8);--text:light-dark(#2b2824,#d8dce8);--muted:light-dark(#4a3f36,#8a94b0);
+ --amber:light-dark(#653a10,#e8a030);--teal:light-dark(#004d39,#2dd4bf);--on:light-dark(#f6efe1,#0b0d12);--violet:light-dark(#4a3290,#c4b5fd);
+ --line:light-dark(rgba(60,30,12,.24),rgba(255,255,255,.16));--line1:light-dark(rgba(60,30,12,.12),rgba(255,255,255,.08));
+ --pedge:light-dark(rgba(70,32,10,.34),rgba(255,255,255,.16));--pedge1:light-dark(rgba(70,32,10,.3),rgba(255,255,255,.08));
  --tint:color-mix(in oklab,var(--amber) 14%,transparent);--ttint:color-mix(in oklab,var(--teal) 14%,transparent);
  --sans:'Outfit',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,7 +26,7 @@
 html{scroll-padding-top:100px;scroll-padding-bottom:96px}
 /* Top bar: the same as Metronome and Tuning (css/studio.css "NAVIGATION"),
    written with this page's token names. */
-:root{--nav-h:76px;--nav-bg:light-dark(oklch(0.91 0.025 80 / 0.8),rgba(12,15,22,.66));
+:root{--nav-h:76px;--nav-bg:light-dark(rgb(227 203 184 / 0.82),rgba(12,15,22,.66));
  --hi:light-dark(oklch(0.955 0.018 84 / 0.7),rgba(255,255,255,.05));--edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.07))}
 .topnav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;
  min-height:calc(var(--nav-h) + env(safe-area-inset-top,0px));
@@ -84,7 +85,7 @@ button,input,select{font:inherit;color:inherit}
 .tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 /* main */
 .main{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px;align-items:start}
-.device{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:clip}
+.device{position:relative;background:var(--bg);border:1px solid var(--pedge);border-radius:28px;overflow:clip}
 .inner{padding:20px;display:grid;gap:22px}
 .head p{margin:2px 0 0}
 .tempo-row{display:flex;gap:14px;align-items:center;margin-top:8px}
@@ -134,7 +135,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 .cell.m .mk{background:linear-gradient(45deg,transparent 45%,var(--muted) 45% 55%,transparent 55%) center/22px 22px no-repeat}
 .cell.lit{background:var(--tint);border-color:var(--amber);border-width:2px}
 .link[aria-disabled=true]{opacity:.6;cursor:not-allowed}
-.trainer{background:var(--surface);border:1px solid var(--line1);border-radius:var(--r);padding:16px;display:grid;gap:10px}
+.trainer{background:var(--surface);border:1px solid var(--pedge1);border-radius:var(--r);padding:16px;display:grid;gap:10px}
 .tr-head{display:flex;gap:8px;align-items:center}
 .tr-head label{margin-left:auto;display:flex;gap:8px;align-items:center;min-height:44px}
 .tr-head input{width:20px;height:20px;accent-color:var(--amber)}
@@ -184,7 +185,7 @@ td.num{text-align:right;font-family:var(--mono);white-space:nowrap}
 #taborder .badge{position:static;box-shadow:none}
 #taborder q{display:block;font:13px var(--mono);color:var(--violet);overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:var(--surface);border:1px solid var(--line1);border-radius:var(--r);padding:18px;display:grid;gap:6px;align-content:start}
+.card{background:var(--surface);border:1px solid var(--pedge1);border-radius:var(--r);padding:18px;display:grid;gap:6px;align-content:start}
 .card p{margin:0}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:14px}
 footer{border-top:1px solid var(--line1)}
