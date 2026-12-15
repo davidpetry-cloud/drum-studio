@@ -174,15 +174,17 @@ const NS='http://www.w3.org/2000/svg';
 function svgEl(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e}
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 function frac(p,q){const d=gcd(p,q);p/=d;q/=d;if(q===1)return String(p);const w=Math.floor(p/q),r=p%q;return(w?w+' and ':'')+r+'/'+q}
-const BLOCKS=['2:3','3:4','4:3','3:2'];
-const NOTEVAL={'3:4':'dotted eighths','2:3':'quarter-note triplets'};
+/* Blocks: q steady quarters against c counter notes; fc = the first number counts the counter-rhythm */
+const BI={'2:3':{q:2,c:3,fc:0,d:'2 quarters against 3 quarter-note triplets'},'3:2':{q:2,c:3,fc:1,d:'3 quarter-note triplets against 2 quarters'},
+ '3:4':{q:3,c:4,fc:0,d:'3 quarters against 4 dotted eighths'},'4:3':{q:3,c:4,fc:1,d:'4 dotted eighths against 3 quarters'},
+ '4:3h':{q:4,c:3,fc:0,d:'4 quarters against 3 half-note triplets'},'3h:4':{q:4,c:3,fc:1,d:'3 half-note triplets against 4 quarters'}};
 function pMode(){return document.querySelector('input[name=pmode]:checked').value}
 function parseGroups(s){const parts=s.split('+').map(x=>x.trim()).filter(Boolean);
  if(!parts.length)return{err:'Add at least one block, like 3:4.'};
  if(parts.length>8)return{err:'Use up to 8 blocks.'};
- const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})\s*[:\/]\s*(\d{1,2})$/.exec(parts[k]);
-  if(!m)return{err:`Block ${k+1} needs two numbers, like 2:3.`};const n=+m[1],b=+m[2];
-  if(!BLOCKS.includes(n+':'+b))return{err:`Block ${k+1} isn't one of 2:3, 3:4, 4:3 or 3:2.`};g.push([n,b])}
+ const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})(h?)\s*[:\/]\s*(\d{1,2})(h?)$/i.exec(parts[k]);
+  if(!m)return{err:`Block ${k+1} needs two numbers, like 2:3.`};const n=+m[1],b=+m[3],tok=`${n}${m[2].toLowerCase()}:${b}${m[4].toLowerCase()}`;
+  if(!BI[tok])return{err:`Block ${k+1} isn't one of 2:3, 3:2, 3:4, 4:3, 4:3h or 3h:4.`};g.push([n,b,tok])}
  return{g}}
 function intIn(id,lo,hi,d){const v=Math.round(+$(id).value);return Number.isFinite(v)&&v>=lo&&v<=hi?v:d}
 function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-desc');desc.replaceChildren();
@@ -190,20 +192,20 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
  if(pMode()==='linear'){const r=parseGroups($('p-groups').value),inp=$('p-groups');
   $('p-err').hidden=!r.err;$('p-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
   if(r.err){$('p-sum').textContent='Fix the chain to see the pattern.';return false}
-  const KQ=([n,m])=>[Math.min(n,m),Math.max(n,m)];const beats=r.g.reduce((a,b)=>a+KQ(b)[0],0),counts=r.g.reduce((a,b)=>a+KQ(b)[1],0),sumN=r.g.reduce((a,[n])=>a+n,0),sumM=r.g.reduce((a,[,m])=>a+m,0),quarters=$('p-pulse').checked;cyc=beats;
+  const KQ=blk=>[BI[blk[2]].q,BI[blk[2]].c];const beats=r.g.reduce((a,b)=>a+KQ(b)[0],0),counts=r.g.reduce((a,b)=>a+KQ(b)[1],0),sumN=r.g.reduce((a,[n])=>a+n,0),sumM=r.g.reduce((a,[,m])=>a+m,0),quarters=$('p-pulse').checked;cyc=beats;
   let off=0;const spans=[];
   r.g.forEach((blk,k)=>{const[n,m]=KQ(blk);for(let w=0;w<n*m;w++){const isB=w%m===0,isC=w%n===0;if(!isB&&!isC)continue;const both=isB&&isC;
     if(!both&&isB&&!quarters)continue;const u=off+w/m;
-    const first=blk[0]>blk[1]?isC:isB; /* first number: top amber lane, E. second number: bottom green lane, low A */
+    const first=BI[blk[2]].fc?isC:isB; /* first number: top amber lane, E. second number: bottom green lane, low A */
     ev.push({u,b:u,v:both?'a':first?'n':'p',lane:both?'both':first?'top':'beat',start:w===0,g:k,n,m,i:isB?w/m:-1,j:isC?w/n:-1})}
    const li=document.createElement('li');
-   li.textContent=`Block ${k+1} (${blk[0]}:${blk[1]}): ${n} quarter notes against ${m} ${NOTEVAL[n+':'+m]}, starting on beat ${off+1}.`;desc.append(li);
+   li.textContent=`Block ${k+1} (${blk[2]}): ${BI[blk[2]].d}, starting on beat ${off+1}.`;desc.append(li);
    spans.push([off,n]);off+=n});
   info={text:r.g.map(([n,m])=>n+' against '+m).join(', then ')+`: ${sumN} against ${sumM}, on ${beats} steady quarter notes`,groups:r.g.length};
   $('p-sum').textContent=`${sumN} against ${sumM}: tempo held by the ${beats} quarter notes, every block’s 1 on a beat`;
   const x=u=>X0+W*u/beats;
-  r.g.forEach(([n,m],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o),y:18,width:W*w/beats,height:62,rx:6}));
-   const t=svgEl('text',{class:'vt',x:x(o)+4,y:13});t.textContent=n+':'+m;viz.append(t)});
+  r.g.forEach(([n,m,tok],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o),y:18,width:W*w/beats,height:62,rx:6}));
+   const t=svgEl('text',{class:'vt',x:x(o)+4,y:13});t.textContent=tok;viz.append(t)});
   [['Counter',36],['Quarters',68]].forEach(([l,y])=>{viz.append(svgEl('line',{class:'ln',x1:X0,x2:X0+W,y1:y,y2:y}))});
   const starts=new Set(spans.map(([o])=>o));
   for(let q=0;q<=beats;q++){const one=starts.has(q)||q===beats;viz.append(svgEl('line',{class:'tk'+(one?' one':''),x1:x(q),x2:x(q),y1:one?16:76,y2:82}));
@@ -262,9 +264,9 @@ for(const b of document.querySelectorAll('.presets .chip'))b.addEventListener('c
 
 const pCur=()=>pNext?pNext.info:pInfo;
 function pSet(v,msg){$('p-groups').value=v;pBuild();say(msg())}
-for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);const list=cur.g?cur.g.map(([n,m])=>n+':'+m):[];
- if(list.length>=8)return say('The chain is full at 8 blocks.');list.push(b.dataset.add);pSet(list.join(' + '),()=>`Added ${b.dataset.add.replace(':',' in ')}. ${pCur().text}.`)});
-$('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(([n,m])=>n+':'+m).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
+for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);const list=cur.g?cur.g.map(b=>b[2]):[];
+ if(list.length>=8)return say('The chain is full at 8 blocks.');list.push(b.dataset.add);pSet(list.join(' + '),()=>`Added ${b.dataset.add}: ${BI[b.dataset.add].d}. ${pCur().text}.`)});
+$('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(b=>b[2]).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
 $('p-clear').addEventListener('click',()=>pSet('3:4',()=>'Chain cleared to one 3:4 block.'));
 pBuild();
 
@@ -295,17 +297,22 @@ function fResize(bars,beats,sub){const old=f,cells=[],inst=[];
  if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.inst=inst;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
  $('f-bars').value=bars;$('f-beats').value=beats;$('f-sub').value=sub;fDraw()}
 const insName=i=>STK[f.inst[i]]?STK[f.inst[i]].name.toLowerCase():'kit sound';
+const fSh=i=>f.cells[i]==='m'?'':(STK[f.inst[i]]?STK[f.inst[i]].short:'Kit');
+const fLab=i=>`${fName(i)}: ${LV[f.cells[i]]}${f.cells[i]==='m'?'':', '+insName(i)}${f.off.has(i%f.sub)?', part switched off':''}`;
+const bName=()=>f.brush&&STK[f.brush]?STK[f.brush].name:'Kit sound';
 function fName(i){const k=i%f.sub,t=Math.floor(i/f.sub)%f.beats,b=Math.floor(i/f.sub/f.beats),sy=SYL[f.sub][k];return`Bar ${b+1}, beat ${t+1}${sy?', '+sy:''}`}
 function fDraw(){let h='';
  for(let b=0;b<f.bars;b++){h+=`<div class="fbar"><span class="fbl">Bar ${b+1}</span>`;
   for(let t=0;t<f.beats;t++){h+='<div class="fbeat">';
    for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=f.cells[i],off=f.off.has(k);
-    const sh=l==='m'?'':(STK[f.inst[i]]?STK[f.inst[i]].short:'Kit');
-    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fName(i)}: ${LV[l]}${l==='m'?'':', '+insName(i)}${off?', part switched off':''}"><span>${SYL[f.sub][k]||t+1}</span><span class="ins">${sh}</span></button>`}
+    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fLab(i)}"><span>${SYL[f.sub][k]||t+1}</span><span class="ins">${fSh(i)}</span></button>`}
    h+='</div>'}
   h+='</div>'}
  $('f-grid').innerHTML=h;
  $('f-pos').innerHTML=SYL[f.sub].map((sy,k)=>`<button class="chip mono" data-k="${k}" aria-pressed="${!f.off.has(k)}" aria-label="The ${SYLN[sy]} of every beat">${sy||'Beat'}</button>`).join('');
+ const fl=SYL[f.sub].map((sy,k)=>`<button class="chip" data-k="${k}"${sy==='&'?' aria-label="Every &amp;, the and of each beat"':''}>Every ${sy==='&'?'&amp;':sy||'beat'}</button>`);
+ if(f.sub>1)fl.push('<button class="chip" data-k="all">Every cell</button>');
+ $('f-fill').innerHTML=fl.join('');
  if(document.activeElement!==$('f-code'))$('f-code').value=fCode()}
 function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=fLvl(i);g+=CH[l]+(l!=='m'&&STK[f.inst[i]]?f.inst[i]:'')};bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
 function fParse(str){if(str.length>400)return{err:'That code is too long. Use up to 4 bars.'};
@@ -327,29 +334,72 @@ function fParse(str){if(str.length>400)return{err:'That code is too long. Use up
  return{bars:bars.length,beats,sub,cells,inst}}
 function fLoad(str,msg){const r=fParse(str),inp=$('f-code');$('f-err').hidden=!r.err;$('f-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
  if(r.err){say(r.err);return}
- f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.inst=r.inst;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
+ fSnap();f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.inst=r.inst;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
 const fs$=i=>$('f-grid').querySelector(`[data-i="${i}"]`);
-function fSet(i,l){f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
-function fPaint(i){f.inst[i]=f.brush;const wasRest=f.cells[i]==='m';if(wasRest)f.cells[i]='n';f.focus=i;fDraw();fs$(i).focus();
+/* Undo: up to 30 earlier states of the phrase, kept in memory only */
+const fHist=[];
+function fSnap(){if(!fTotal())return;fHist.push({bars:f.bars,beats:f.beats,sub:f.sub,cells:f.cells.slice(),inst:f.inst.slice(),off:[...f.off]});if(fHist.length>30)fHist.shift();$('f-undo').setAttribute('aria-disabled','false')}
+$('f-undo').addEventListener('click',()=>{const s=fHist.pop();if(!s){say('Nothing to undo.');return}
+ Object.assign(f,{bars:s.bars,beats:s.beats,sub:s.sub,cells:s.cells,inst:s.inst,off:new Set(s.off)});f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
+ $('f-bars').value=s.bars;$('f-beats').value=s.beats;$('f-sub').value=s.sub;fDraw();$('f-undo').setAttribute('aria-disabled',String(!fHist.length));say('Undone.')});
+function fRefresh(i){const c=fs$(i);if(!c)return;c.className=`step ${f.cells[i]}${f.off.has(i%f.sub)?' off':''}${i===fLit?' lit':''}`;c.setAttribute('aria-label',fLab(i));c.lastElementChild.textContent=fSh(i)}
+function fSet(i,l){fSnap();f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
+function fPaint(i){fSnap();f.inst[i]=f.brush;const wasRest=f.cells[i]==='m';if(wasRest)f.cells[i]='n';f.focus=i;fDraw();fs$(i).focus();
  say(fName(i)+': '+insName(i)+(wasRest?', now a normal hit':'')+(f.off.has(i%f.sub)?', but this part is switched off':''))}
-$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c)return;const i=+c.dataset.i;if(f.mode==='paint')fPaint(i);else fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
+/* Drag to paint: a stroke paints (or sets one level on) every cell it crosses. Touch strokes start
+   only once the finger moves sideways onto another cell or lifts, so a vertical swipe still scrolls. */
+let fDrag=null,fPtrAt=0;
+function fApply(d,i){if(d.done.has(i))return;d.done.add(i);
+ if(d.paint){if(f.cells[i]==='m'){f.cells[i]='n';d.woke++}f.inst[i]=f.brush}else f.cells[i]=d.l;f.focus=i;fRefresh(i)}
+function fBegin(d){if(d.live)return;d.live=true;fSnap();if(!d.paint)d.l=ORDER[(ORDER.indexOf(f.cells[d.start])+1)%4];fApply(d,d.start)}
+function fStepAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest('.step'):null;return c&&$('f-grid').contains(c)?+c.dataset.i:null}
+function fFinish(d){fPtrAt=performance.now();if(!d.live)return;fDraw();const s=fs$(f.focus);if(s)s.focus({preventScroll:true});const n=d.done.size,i=d.start;
+ if(n===1)say(fName(i)+': '+(d.paint?insName(i)+(d.woke?', now a normal hit':''):LV[d.l])+(f.off.has(i%f.sub)?', but this part is switched off':''));
+ else say(d.paint?`${bName()} on ${n} cells${d.woke?`; ${d.woke} rests became normal hits`:''}.`:`${n} cells set to ${LV[d.l]}.`)}
+$('f-grid').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||fDrag)return;const c=e.target.closest('.step');if(!c)return;
+ const d=fDrag={start:+c.dataset.i,done:new Set(),paint:f.mode==='paint',l:null,live:false,woke:0,id:e.pointerId};
+ try{$('f-grid').setPointerCapture(e.pointerId)}catch(err){}
+ if(e.pointerType!=='touch'){e.preventDefault();fBegin(d)}});
+$('f-grid').addEventListener('pointermove',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;const i=fStepAt(e.clientX,e.clientY);if(i===null||(!d.live&&i===d.start))return;fBegin(d);fApply(d,i)});
+$('f-grid').addEventListener('pointerup',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;fDrag=null;fBegin(d);fFinish(d)});
+$('f-grid').addEventListener('pointercancel',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;fDrag=null;fFinish(d)});
+$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c||(e.detail&&performance.now()-fPtrAt<700))return;const i=+c.dataset.i;if(f.mode==='paint')fPaint(i);else fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
 $('f-grid').addEventListener('keydown',e=>{const c=e.target.closest('.step');if(!c||e.ctrlKey||e.metaKey||e.altKey)return;const i=+c.dataset.i,n=fTotal(),row=f.beats*f.sub;let j=null;
  if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i-1+n)%n;else if(e.key==='ArrowDown')j=(i+row)%n;else if(e.key==='ArrowUp')j=(i-row+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
  if(j!==null){e.preventDefault();e.stopPropagation();f.focus=j;fDraw();fs$(j).focus();return}
  const k=e.key.toLowerCase();if(ORDER.includes(k)){e.preventDefault();e.stopPropagation();fSet(i,k)}});
-$('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k,on=f.off.has(k);on?f.off.delete(k):f.off.add(k);fDraw();
+$('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;fSnap();const k=+c.dataset.k,on=f.off.has(k);on?f.off.delete(k):f.off.add(k);fDraw();
  $('f-pos').querySelector(`[data-k="${k}"]`).focus();say(`The ${SYLN[SYL[f.sub][k]]} of every beat ${on?'plays':'is muted'}.`)});
 for(let i=2;i<=9;i++)$('f-beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
-for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value));
-$('f-clear').addEventListener('click',()=>{f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.inst=f.inst.map(()=>'');f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes, all on the kit sound.')});
-$('f-clearins').addEventListener('click',()=>{f.inst=f.inst.map(()=>'');fDraw();say('Every cell is back on the kit sound.')});
-function fMode(m,quiet){f.mode=m;for(const b of $('f-mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);if(!quiet)say(m==='paint'?`Tapping a cell now paints ${f.brush?STK[f.brush].name:'the kit sound'}.`:'Tapping a cell now changes its level.')}
+for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>{fSnap();fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value)});
+$('f-clear').addEventListener('click',()=>{fSnap();f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.inst=f.inst.map(()=>'');f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes, all on the kit sound.')});
+$('f-clearins').addEventListener('click',()=>{fSnap();f.inst=f.inst.map(()=>'');fDraw();say('Every cell is back on the kit sound.')});
+function fMode(m,quiet){f.mode=m;for(const b of $('f-mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);if(!quiet)say(m==='paint'?`Tapping or dragging now paints ${f.brush?STK[f.brush].name:'the kit sound'}.`:'Tapping a cell now changes its level.')}
 $('f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fMode(b.dataset.m)});
-(function fillBrush(){const sel=$('f-brush'),kitOpt=document.createElement('option');kitOpt.value='';kitOpt.textContent='Kit sound (the Sound kit above)';sel.append(kitOpt);const groups=new Map();
- for(const x of STROKES){if(!groups.has(x.group)){const g=document.createElement('optgroup');g.label=x.group;groups.set(x.group,g);sel.append(g)}const o=document.createElement('option');o.value=x.letter;o.textContent=`${x.name} (${x.short})`;groups.get(x.group).append(o)}
+/* Instrument chips: a radio group (arrows move and pick; a tap or Enter also previews the sound) */
+const BRUSH=[{letter:'',name:'Kit sound',label:'Kit',group:''},...STROKES.map(x=>({letter:x.letter,name:x.name,label:x.name.replace(/^(Conga|Tabla) /,'').replace(/^./,m=>m.toUpperCase()),group:x.group}))];
+(function fillBrush(){const box=$('f-brush');let row=null,g=null;
+ for(const x of BRUSH){if(row===null||x.group!==g){g=x.group;const w=document.createElement('div');w.className='insgrp';
+   if(g){const h=document.createElement('span');h.className='insg';h.setAttribute('aria-hidden','true');h.textContent=g;w.append(h)}
+   row=document.createElement('div');row.className='insrow';w.append(row);box.append(w)}
+  const b=document.createElement('button');b.type='button';b.className='chip inschip';b.setAttribute('role','radio');b.dataset.l=x.letter;b.textContent=x.label;
+  if(x.label!==x.name)b.setAttribute('aria-label',x.name);row.append(b)}
  const leg=$('f-legend');for(const x of STROKES){const li=document.createElement('li'),c=document.createElement('code');c.textContent=x.letter;li.append(c,' '+x.name);leg.append(li)}})();
-$('f-brush').addEventListener('change',e=>{f.brush=STK[e.target.value]?e.target.value:'';fMode('paint')});
-$('f-hear').addEventListener('click',async()=>{try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}strike(f.brush,'n',ctx.currentTime+.03)});
+const fChips=()=>[...$('f-brush').querySelectorAll('.inschip')];
+function fBrushSync(){for(const b of fChips()){const on=b.dataset.l===f.brush;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}}
+function fPick(l){f.brush=STK[l]?l:'';fBrushSync();fMode('paint',true)}
+$('f-brush').addEventListener('click',async e=>{const b=e.target.closest('.inschip');if(!b)return;fPick(b.dataset.l);say(`Painting ${bName()}. Tap or drag across cells.`);
+ if(running||pRun||fRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}strike(f.brush,'n',ctx.currentTime+.03)});
+$('f-brush').addEventListener('keydown',e=>{const all=fChips(),i=all.indexOf(e.target);if(i<0||e.ctrlKey||e.metaKey||e.altKey)return;let j=null;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%all.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+all.length)%all.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=all.length-1;
+ if(j===null)return;e.preventDefault();e.stopPropagation();fPick(all[j].dataset.l);all[j].focus()});
+fBrushSync();
+/* Fill a part: paint the brush on one position of every beat, or on every cell */
+$('f-fill').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.k;fSnap();let n=0,woke=0;
+ for(let i=0;i<fTotal();i++)if(k==='all'||i%f.sub===+k){if(f.cells[i]==='m'){f.cells[i]='n';woke++}f.inst[i]=f.brush;n++}
+ fDraw();const again=$('f-fill').querySelector(`[data-k="${k}"]`);if(again)again.focus();
+ const sy=k==='all'?null:SYL[f.sub][+k],where=k==='all'?'every cell':sy?`the ${SYLN[sy]} of every beat`:'every beat';
+ say(`${bName()} on ${where}, ${n} cells${woke?`; ${woke} rests became normal hits`:''}${k!=='all'&&f.off.has(+k)?'. That part is switched off, so switch it back on to hear it':''}.`)});
 $('f-tpl').innerHTML=TPL.map((t,i)=>`<button class="chip" data-t="${i}">${t.name}</button>`).join('');
 $('f-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=TPL[+c.dataset.t];fLoad(t.code,t.name+' loaded.')});
 for(const s of SRC){const li=document.createElement('li'),a=document.createElement('a');a.href=s.h;a.textContent=s.t;li.append(a);$('f-src').append(li)}

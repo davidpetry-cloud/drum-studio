@@ -47,13 +47,15 @@ credit David Petry; commercial use needs permission. Details in
 - A metronome you can hear, see and feel: sound, light and vibration fire from
   one audio clock, every control works by keyboard and screen reader, and a
   safe flash limit keeps full-screen flashes under 3 a second
-- Polyrhythm lab: chain 2:3, 3:4, 4:3 and 3:2 blocks over steady quarter
+- Polyrhythm lab: chain 2:3, 3:2, 3:4, 4:3, 4:3h and 3h:4 blocks over steady quarter
   notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
   The first number plays on the amber top line, the second on the green line
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
   rest), mute a part of every beat, and paint an instrument on any cell:
   conga open, slap, bass, heel and tip; tabla Na, Ge, Dha and Ka; kick, rim
-  and three hi-hats; woodblock, cowbell and shaker. Templates include clave
+  and three hi-hats; woodblock, cowbell and shaker. Pick an instrument with
+  one tap, drag across cells to paint several at once, fill a part of every
+  beat (such as every &) in one go, and undo the last change. Templates include clave
   and a conga tumbao (sourced from Wikipedia), and a phrase is kept as a short
   copyable code; nothing is saved on the device
 - The design notes behind it: senses, focus order, contrast, safety
