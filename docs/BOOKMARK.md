@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-14 (Lab opens on 3:4 + 2:3; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-15 (Phrase builder instruments live; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v10` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v11` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -77,9 +77,25 @@ changed).
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - The website is on Cloudflare Workers (free; every merge to `main` goes live). Its old Netlify address forwards to it, so website merges no longer need batching for credits.
 
-## Start here next time (2026-12-14)
+## Start here next time (2026-12-15)
 
 Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
+
+**Done 2026-12-15 (PR #45):**
+- **Lab, Phrase builder instrument brush** (David chose this look from two mockups): *Tap a cell to*
+  switches between Change level and Paint instrument; *Instrument to paint* plus *Hear it*; each cell
+  shows its count and a short instrument name (Sl, Na, Rim…); *Clear instruments*. Every cell starts on
+  the kit sound, so older phrases sound the same; painting a rest makes it a normal hit.
+- **17 strokes**, a fixed table in `dart/lib/kits.dart` (`strokes`, `strokeLayers`), played by
+  `KitPlayer.stroke` and exported as `dsKits.strokes` / `dsKits.stroke`: conga open, slap, bass, heel,
+  tip; tabla Na, Ge, Dha, Ka; kick, rim, closed, open and pedal hat; woodblock, cowbell, shaker. Names
+  from Wikipedia's Conga and Tabla articles. Rendered offline, every stroke stays under 0.2% of its
+  energy in 2–5 kHz.
+- **Phrase code:** an optional stroke letter after a level (`As` = accented slap); old codes still load.
+  New **Tumbao (congas)** template from the Conga article (citing Mauleón 1993). Cache `ds-v11`.
+- Accessibility and security reviews passed (no findings; labels raised to 11px).
+- **For David:** delete four merged branches on GitHub's branches page (`lab-felt-metronome`,
+  `lab-nav-link`, `claude/no-sensitive-info`, `claude/security-standard`); sessions can't delete branches.
 
 **Done 2026-12-11 to 14 (PRs #41–#43):**
 - **#41, #42:** this bookmark brought up to date; security-settings status now lives on David's checklist
@@ -125,8 +141,9 @@ Everything is merged and published to GitHub Pages; no pull requests are open in
    songo, cha-cha-chá and reggaeton have no stated tempo in any source reached. The page names them.
    Add them only from a source David trusts (a book or teaching reference). The session's environment
    now allows learningmusic.ableton.com, www.drumeo.com and www.musicradar.com.
-2. **Percussion kits on the main Metronome** (Dart, about twice the work of the Lab).
-3. **Per-step instruments in the Phrase builder** (e.g. conga slap or tabla Na per cell).
+2. **Instrument brush follow-ups:** more sourced groove templates (only where a source gives the strokes),
+   or painting a whole part (every e, &, a) at once.
+3. **Tabla Tin, Dhin and Ta strokes**, then a sourced Teentaal theka template.
 4. **Listening test:** try the 21 kits on a phone and through a PA. They are synthesised approximations,
    so treat them as starting points; the three classic clicks never pass through the comfort filter.
 5. **Lab into Dart:** the Lab is still hand-written `js/lab.js`, outside the Dart checks. If it becomes
