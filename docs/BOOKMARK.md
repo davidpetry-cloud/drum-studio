@@ -103,6 +103,11 @@ Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull req
   inline scripts, styles or handlers.
 - **README, search descriptions and app description** refreshed (#52).
 
+**MIDI export (cache `ds-v21`):** Save MIDI in the Polyrhythm lab, Harmonic stack and Phrase
+builder. GarageBand's own sounds can't be shipped in the app (its licence forbids repackaging them
+as samples), but they can play these files. Next: David records his own samples; see
+`docs/recording-samples.md`.
+
 **For David:**
 - Add GitHub topics (gear next to About; Claude can't set them): drums, metronome, drum-tuning,
   polyrhythm, music-theory, harmonic-series, music-practice, accessibility, pwa, offline-first, dart.
@@ -110,7 +115,7 @@ Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull req
   is quiet on small speakers).
 
 **Ideas for next time (none started):**
-- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`). Its notes now sit in one calm octave (A2 to A3) with a Sound menu of six soft patches (David found the first version too high and harsh; cache `ds-v20`).
+- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`). Its notes now sit in one calm octave (A2 to A3) with a Sound menu (David found the first version too high and harsh; cache `ds-v20`). Later David asked for no legato sounds: the menu is now six short, struck, tuned sounds (hand drum, tuned tom, tabla-style, woodblock, soft hi-hat, marimba; cache `ds-v22`).
 - Save or share stacks and phrases as links (would need a privacy check: nothing is stored today).
 - Move the Lab's hand-written script into Dart so the automated checks cover it.
 

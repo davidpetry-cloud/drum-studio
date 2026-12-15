@@ -493,23 +493,28 @@ function sWords(n,B){const w=sWrite(n,B);if(w.hold)return`one note held for all 
  if(w.t[1]===null)return`${n} ${VAL[w.v]} spread evenly over ${B} beats`;
  const g=gcd(w.t[0],w.t[1]);return`${VAL[w.v]}, ${n} in the time of ${w.t[1]}${w.t[0]===3&&w.t[1]===2?' (triplets)':` (${/^(8|11|18)$/.test(String(w.t[0]))?'an':'a'} ${w.t[0]}:${w.t[1]} tuplet${g>1&&w.t[0]/g===3&&w.t[1]/g===2?', which are triplets':''})`}`}
 let sL=[],hBus=null;
-/* Sound patches for the stack: every one is synthesised, starts softly (10 ms or more), dies away
-   gently, and runs through its own low-pass plus the shared comfort filter, so nothing is harsh.
-   Each layer's harmonic is folded by octaves into one calm range, A2 to A3 (110 to 220 Hz): note
-   names and cents stay the same, but 2, 4 and 8 all sound the same A. */
-const PATCH={mallet:{p:[[1,1,'sine'],[2,.22,'sine'],[3,.05,'sine']],a:.012,d:.11,lp:1300},
- felt:{p:[[1,1,'triangle'],[2,.12,'sine']],a:.012,d:.15,lp:900},
- marimba:{p:[[1,1,'sine'],[4,.09,'sine']],a:.01,d:.09,lp:1200},
- strings:{p:[[1,1,'sawtooth']],a:.035,d:.13,lp:620},
- pad:{p:[[1,.7,'triangle'],[1.004,.5,'sine'],[2,.18,'sine']],a:.08,d:.32,lp:850},
- pure:{p:[[1,1,'sine']],a:.015,d:.12,lp:1600}};
-const PNAME={mallet:'Warm mallet',felt:'Felt keys',marimba:'Soft marimba',strings:'Soft strings',pad:'Warm pad',pure:'Pure tone'};
+/* Sound patches for the stack: all short, struck sounds (David: no legato). Each is synthesised, dies away
+   within about a tenth of a second, and runs through its own low-pass plus the shared comfort filter.
+   Partials are [ratio, gain, wave]; drop bends the pitch down into place like a drum skin; noise adds a
+   filtered tap. Each layer's harmonic is folded by octaves into one calm range, A2 to A3 (110 to 220 Hz):
+   note names and cents stay the same, but 2, 4 and 8 all sound the same A. */
+const PATCH={hand:{p:[[1,1,'sine'],[1.59,.25,'sine']],a:.004,d:.05,lp:1100,drop:1.25,dt:.03,nz:[.12,4,1,.012]},
+ tom:{p:[[1,1,'sine'],[1.5,.15,'sine']],a:.004,d:.055,lp:900,drop:1.6,dt:.05,nz:[.08,3,.8,.02]},
+ tabla:{p:[[1,1,'sine'],[2,.45,'sine'],[3,.25,'sine'],[4,.12,'sine']],a:.004,d:.055,lp:1100,drop:1.08,dt:.02,nz:[.06,5,1.2,.008]},
+ wood:{p:[[2,1,'sine'],[5.4,.12,'sine']],a:.002,d:.022,lp:1200,nz:[.1,4,2,.006]},
+ hat:{p:[],a:.002,d:.025,lp:1200,nz:[1,4,2,.025]},
+ marimba:{p:[[1,1,'sine'],[4,.09,'sine']],a:.006,d:.055,lp:1200}};
+const PNAME={hand:'Hand drum',tom:'Tuned tom',tabla:'Tabla-style',wood:'Woodblock',hat:'Soft hi-hat',marimba:'Marimba'};
+let sNoise=null;
 function sFreq(n){let f=55*n;while(f>=220)f/=2;while(f<110)f*=2;return f}
 function harm(hs,acc,t){if(!hBus){hBus=ctx.createGain();const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='lowpass';f2.type='lowpass';f1.frequency.value=1200;f2.frequency.value=1200;hBus.connect(f1);f1.connect(f2);f2.connect(ctx.destination)}
- const P=PATCH[$('s-patch').value]||PATCH.mallet,fs=[...new Set(hs.map(sFreq))],sum=P.p.reduce((a,q)=>a+q[1],0),peak=(acc?.3:.24)/Math.sqrt(fs.length)/sum,end=t+P.a+P.d*7;
+ const P=PATCH[$('s-patch').value]||PATCH.hand,fs=[...new Set(hs.map(sFreq))],sum=P.p.reduce((x,q)=>x+q[1],0)||1,peak=(acc?.32:.25)/Math.sqrt(fs.length)/sum,end=t+P.a+P.d*7;
  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.lp;lp.Q.value=.5;lp.connect(hBus);
- for(const f of fs)for(const[r,g,type]of P.p){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=f*r;
-  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak*g,t+P.a);v.gain.setTargetAtTime(0,t+P.a,P.d);o.connect(v);v.connect(lp);o.start(t);o.stop(end)}}
+ for(const f of fs){for(const[r,g,type]of P.p){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f*r*(P.drop||1),t);if(P.drop)o.frequency.exponentialRampToValueAtTime(f*r,t+P.dt);
+   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak*g,t+P.a);v.gain.setTargetAtTime(0,t+P.a,P.d);o.connect(v);v.connect(lp);o.start(t);o.stop(end)}
+  if(P.nz){const[g,r,q,d]=P.nz;if(!sNoise){sNoise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const c=sNoise.getChannelData(0);let x=7;for(let i=0;i<c.length;i++){x=(x*16807)%2147483647;c[i]=x/1073741823.5-1}}
+   const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),v=ctx.createGain();n.buffer=sNoise;bp.type='bandpass';bp.frequency.value=Math.min(1000,f*r);bp.Q.value=q;
+   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime((acc?.32:.25)/Math.sqrt(fs.length)*g*(P.p.length?1:2.2),t+.002);v.gain.setTargetAtTime(0,t+.002,d);n.connect(bp);bp.connect(v);v.connect(lp);n.start(t);n.stop(t+.002+d*7)}}}
 let sRun=false,sEv=[],sCyc=0,sI=0,sT=0,sTimer=0,sFrame=0,sQ=[],sNext=null,sOn=null,sInfo={},sBuzz=0,sCount=0,sCountN=0;
 function sCinBeats(){const v=+$('s-cin').value;return v===-1?sCyc:[0,2,4].includes(v)?v:0}
 function sLane(l){return l.n+(HNAME(l.n)?' · '+HNAME(l.n):'')+(l.b?' · beat':'')+(l.m?' · muted':'')}
@@ -615,4 +620,39 @@ function sEnd(e,cancel){if(!sDrag||e.pointerId!==sDrag.id)return;const d=sDrag;s
 document.addEventListener('pointerup',e=>sEnd(e,false));document.addEventListener('pointercancel',e=>sEnd(e,true));
 $('s-add').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||sSkipClick||c.getAttribute('aria-disabled')==='true')return;sAdd(+c.dataset.n,0)});
 sBuild();sRows();
+
+/* ---------- MIDI export: a Standard MIDI File (format 1, 480 ticks a quarter) made on the device and handed
+   to the browser as a download; nothing is uploaded. Drum notes follow the General MIDI percussion map on
+   channel 10, and programs the General MIDI instrument list (Wikipedia's General MIDI article). ---------- */
+const PPQ=480,VEL={a:112,n:84,g:40};
+const vlq=n=>{const b=[n&127];while((n>>=7))b.unshift((n&127)|128);return b};
+const ascii=t=>[...String(t).replace(/−/g,'-').replace(/¢/g,' cents').replace(/♯/g,'#')].map(c=>c.charCodeAt(0)).filter(c=>c>=32&&c<127).slice(0,60);
+function mTrack(name,evs){/* evs: [tick, order, bytes] */evs.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);const nm=ascii(name),out=[0,0xFF,0x03,nm.length,...nm];let t=0;
+ for(const[tick,,bytes]of evs){out.push(...vlq(Math.max(0,Math.round(tick)-t)),...bytes);t=Math.max(t,Math.round(tick))}
+ out.push(0,0xFF,0x2F,0);return[0x4D,0x54,0x72,0x6B,(out.length>>>24)&255,(out.length>>>16)&255,(out.length>>>8)&255,out.length&255,...out]}
+function mFile(name,beatsPerBar,tracks){const us=Math.round(6e7/st.bpm),num=Number.isInteger(beatsPerBar)&&beatsPerBar>=1&&beatsPerBar<=32?beatsPerBar:4;
+ const meta=mTrack(name,[[0,0,[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]],[0,0,[0xFF,0x58,4,num,2,24,8]]]);
+ const all=[meta,...tracks.map(t=>mTrack(t.name,t.evs))],n=all.length,head=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(n>>8)&255,n&255,(PPQ>>8)&255,PPQ&255];
+ return new Uint8Array([...head,...all.flat()])}
+const note=(evs,tick,len,ch,key,vel)=>{evs.push([tick,1,[0x90|ch,key,vel]],[tick+len,0,[0x80|ch,key,0]])};
+function mSave(bytes,base){const name=('drum-studio-'+base).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'').slice(0,60)+'.mid';
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/midi'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);say(`Saved ${name}. Open it in GarageBand or another music app.`)}
+const REPS=4;
+$('p-midi').addEventListener('click',()=>{if(!pBuild())return say('Fix the chain first.');const ev=pRun&&pNext?pNext.ev:pEv,cyc=pRun&&pNext?pNext.cyc:pCyc,evs=[];
+ for(let r=0;r<REPS;r++)for(const e of ev){const t=(r*cyc+e.b)*PPQ;
+  if(e.pulse){note(evs,t,PPQ/8,9,42,VEL.g);continue}
+  const v=e.start?VEL.a:VEL.n;if(e.lane!=='beat')note(evs,t,PPQ/8,9,76,v);if(e.lane!=='top')note(evs,t,PPQ/8,9,77,v)}
+ const tag=pMode()==='linear'?$('p-groups').value:(pInfo.text||'');mSave(mFile('Drum Studio polyrhythm '+tag,cyc,[{name:'Polyrhythm (woodblocks)',evs}]),'polyrhythm '+tag)});
+const GMPROG={hand:117,tom:117,tabla:117,wood:115,hat:118,marimba:12};
+$('s-midi').addEventListener('click',()=>{if(!sBuild())return say('Fix the stack code first.');const L=sL,B=sCyc,prog=GMPROG[$('s-patch').value]??11;
+ const tracks=L.map((l,k)=>{const ch=k,evs=[],f=sFreq(l.n),m=69+12*Math.log2(f/440),key=Math.round(m),bend=Math.max(0,Math.min(16383,Math.round(8192+(m-key)*100/200*8192)));
+  evs.push([0,0,[0xC0|ch,prog]],[0,0,[0xE0|ch,bend&127,bend>>7]]);const gap=B/l.n*PPQ,len=Math.max(30,Math.min(gap*.5,PPQ));
+  for(let r=0;r<REPS;r++)for(let j=0;j<l.n;j++)note(evs,r*B*PPQ+j*gap,len,ch,key,j===0?VEL.a:VEL.n);
+  return{name:`Layer ${k+1}: ${l.n} notes, ${HNAME(l.n)||'harmonic '+l.n}${l.b?', beat':''}${l.m?', muted':''}`,evs}});
+ mSave(mFile('Drum Studio harmonic stack '+sInfo.text,B,tracks),'stack '+sInfo.text)});
+const GMDRUM={'':[38],o:[63],s:[62],b:[64],h:[64],p:[62],n:[60],e:[61],d:[60,61],k:[37],l:[36],r:[37],c:[42],w:[46],f:[44],y:[76],v:[56],z:[70]};
+$('f-midi').addEventListener('click',()=>{const n=fTotal();if(!n)return;const step=PPQ/f.sub,evs=[];
+ for(let r=0;r<REPS;r++)for(let i=0;i<n;i++){const l=fLvl(i);if(l==='m'||!VEL[l])continue;for(const key of(GMDRUM[f.inst[i]||'']||GMDRUM['']))note(evs,(r*n+i)*step,Math.max(30,step/2),9,key,VEL[l])}
+ mSave(mFile('Drum Studio phrase',f.beats,[{name:'Phrase (drums)',evs}]),`phrase ${f.bars} bars`)});
 }
