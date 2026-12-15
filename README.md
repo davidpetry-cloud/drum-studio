@@ -49,6 +49,8 @@ credit David Petry; commercial use needs permission. Details in
   safe flash limit keeps full-screen flashes under 3 a second
 - Polyrhythm lab: chain 2:3, 3:2, 3:4, 4:3, 4:3h, 3h:4, 3:2d and 2d:3 blocks over steady quarter
   notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
+  Music notation under the dots shows the same chain in notes (triplet brackets,
+  dotted notes, a bar line at each block's 1), lit in time while it plays.
   The first number plays on the amber top line, the second on the green line
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
   rest), mute a part of every beat, and paint an instrument on any cell:
