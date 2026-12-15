@@ -133,7 +133,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 .step.m,.step.off{border-style:dashed;color:var(--muted);background:linear-gradient(135deg,transparent 46%,var(--line) 46% 54%,transparent 54%) var(--bg2)}
 .step.lit{outline:3px solid var(--teal);outline-offset:1px}
 .fpos{grid-template-columns:repeat(4,minmax(0,1fr))}
-.step .ins{display:block;min-height:10px;font:600 10px var(--mono);letter-spacing:.02em}
+.step .ins{display:block;min-height:11px;font:600 11px var(--mono);letter-spacing:.02em}
 .fmode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fmode .b[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--on);font-weight:700}
 .brushrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
