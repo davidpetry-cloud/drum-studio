@@ -805,14 +805,26 @@ class Metronome {
       'keydown',
       ((KeyEvent e) {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        final tag = e.target?.tagName ?? '';
-        final typing = tag == 'INPUT' || tag == 'SELECT' || tag == 'TEXTAREA';
-        final onControl =
-            typing || tag == 'BUTTON' || tag == 'A' || tag == 'SUMMARY';
+        final target = e.target;
+        final tag = target?.tagName ?? '';
+        final type = tag == 'INPUT'
+            ? ((target?.getAttribute('type')) ?? 'text').toLowerCase()
+            : '';
+        final typing =
+            tag == 'SELECT' ||
+            tag == 'TEXTAREA' ||
+            (tag == 'INPUT' && type != 'range');
+        // Space starts and stops from anywhere, like a transport, except while
+        // typing or on a tick box (Space ticks it). Buttons still press with
+        // Enter. Holding Space doesn't flutter it on and off.
+        final spaceIsTheControl =
+            typing || type == 'checkbox' || type == 'radio';
         switch (e.key) {
-          case ' ' when !onControl:
+          case ' ' when !spaceIsTheControl:
             e.preventDefault();
-            toggle();
+            if (!e.repeat) toggle();
+          case 'Escape' when _running:
+            _stop();
           case 'ArrowUp' when !typing:
             e.preventDefault();
             e.shiftKey ? _setBpm(nextMark(groove.bpm)) : _nudge(1);
