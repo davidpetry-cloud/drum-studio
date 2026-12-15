@@ -496,7 +496,8 @@ let sL=[],hBus=null;
 function harm(hs,acc,t){if(!hBus){hBus=ctx.createGain();const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='lowpass';f2.type='lowpass';f1.frequency.value=1200;f2.frequency.value=1200;hBus.connect(f1);f1.connect(f2);f2.connect(ctx.destination)}
  const peak=(acc?.34:.24)/Math.sqrt(hs.length);
  for(const m of hs){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=55*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+.34);o.connect(g);g.connect(hBus);o.start(t);o.stop(t+.38)}}
-let sRun=false,sEv=[],sCyc=0,sI=0,sT=0,sTimer=0,sFrame=0,sQ=[],sNext=null,sOn=null,sInfo={},sBuzz=0;
+let sRun=false,sEv=[],sCyc=0,sI=0,sT=0,sTimer=0,sFrame=0,sQ=[],sNext=null,sOn=null,sInfo={},sBuzz=0,sCount=0,sCountN=0;
+function sCinBeats(){const v=+$('s-cin').value;return v===-1?sCyc:[0,2,4].includes(v)?v:0}
 function sLane(l){return l.n+(HNAME(l.n)?' · '+HNAME(l.n):'')+(l.b?' · beat':'')+(l.m?' · muted':'')}
 function sRows(){const ol=$('s-list'),act=document.activeElement,keep=act&&act.closest('#s-list')?[act.closest('li')?.dataset.k,act.dataset.act]:null;ol.replaceChildren();
  sL.forEach((l,k)=>{const li=document.createElement('li');li.className='srow'+(l.m?' mu':'');li.dataset.k=k;
@@ -540,25 +541,28 @@ function sBuild(){const viz=$('s-viz'),desc=$('s-desc');viz.replaceChildren();de
  for(let k=0;k+1<n;k++)li(`Layers ${k+1} and ${k+2}: ${L[k].n}:${L[k+1].n}${IVL(L[k].n,L[k+1].n)}`);
  li(gg>1?`Every layer lands together ${gg} times a cycle.`:'Every layer lands together once a cycle, on beat 1.');
  if(sRun)sNext={ev,cyc:B,info:sInfo};else{sEv=ev;sCyc=B}
+ $('s-cincyc').textContent=`One cycle (${B} ${B===1?'beat':'beats'})`;
  return true}
 const sLit=id=>document.querySelectorAll(`#s-viz [data-e="${id}"]`);
 function sLight(id){if(sOn!==null)for(const c of sLit(sOn))c.classList.remove('on');sOn=null;if(id===null||!st.light)return;for(const c of sLit(id))c.classList.add('on');sOn=id}
 function sMinGap(ev,cyc){let m=Infinity;for(let k=0;k<ev.length;k++){const nb=k+1<ev.length?ev[k+1].b:cyc+ev[0].b;m=Math.min(m,nb-ev[k].b)}return m*60/st.bpm}
-function sSched(){while(sT<ctx.currentTime+.12){const e=sEv[sI];if(st.sound&&e.hs.length)harm(e.hs,e.start,sT);sQ.push({t:sT,e});
+function sSched(){while(sCount>0&&sT<ctx.currentTime+.12){const n=sCountN-sCount+1;if(st.sound)click('c',sT);sQ.push({t:sT,count:n});sT+=60/st.bpm;sCount--}
+ while(sCount===0&&sT<ctx.currentTime+.12){const e=sEv[sI];if(st.sound&&e.hs.length)harm(e.hs,e.start,sT);sQ.push({t:sT,e});
   const nb=sI+1<sEv.length?sEv[sI+1].b:sCyc+sEv[0].b,gap=(nb-e.b)*60/st.bpm;
   if(gap<.04){sStop(true);say('Too many notes for this tempo, so the stack stopped. Slow the tempo or use fewer notes.');return}
   sT+=gap;sI++;if(sI>=sEv.length){sI=0;if(sNext){sEv=sNext.ev;sCyc=sNext.cyc;sNext=null}}}}
 function sDraw(){if(!sRun)return;let last=null;
- while(sQ.length&&sQ[0].t<=ctx.currentTime){const e=sQ.shift().e;if(e.start&&st.vib&&canVib&&ctx.currentTime-sBuzz>.25){navigator.vibrate(30);sBuzz=ctx.currentTime}last=e}
+ while(sQ.length&&sQ[0].t<=ctx.currentTime){const q=sQ.shift();if(q.count){last=null;$('s-pos').textContent=`COUNT-IN ${q.count} OF ${sCountN}`;if(st.vib&&canVib&&ctx.currentTime-sBuzz>.25){navigator.vibrate([15,60,15]);sBuzz=ctx.currentTime}continue}
+  const e=q.e;if(e.start&&st.vib&&canVib&&ctx.currentTime-sBuzz>.25){navigator.vibrate(30);sBuzz=ctx.currentTime}last=e}
  if(last){sLight(last.id);$('s-pos').textContent=last.start?'ALL TOGETHER':'LAYERS '+last.on.map(k=>k+1).join(' + ')}
  sFrame=requestAnimationFrame(sDraw)}
 async function sStart(){if(!sBuild())return say('Fix the stack code first.');
  if(sMinGap(sEv,sCyc)<.04)return say('Too many notes for this tempo. Slow the tempo or use fewer notes.');
  if(running)stop();if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
- sRun=true;sI=0;sQ=[];sNext=null;sT=ctx.currentTime+.08;sTimer=setInterval(sSched,25);sSched();sFrame=requestAnimationFrame(sDraw);
+ sRun=true;sI=0;sQ=[];sNext=null;sT=ctx.currentTime+.08;sCountN=sCount=sCinBeats();sTimer=setInterval(sSched,25);sSched();sFrame=requestAnimationFrame(sDraw);
  const b=$('s-play');b.textContent='Stop stack';b.setAttribute('aria-pressed','true');
- say(`Playing the stack ${sInfo.text} at ${st.bpm} BPM, looping.`+(sL.every(l=>l.m)?' Every layer is muted, so it is silent.':''))}
-function sStop(quiet){sRun=false;clearInterval(sTimer);cancelAnimationFrame(sFrame);sQ=[];sLight(null);if(sNext){sEv=sNext.ev;sCyc=sNext.cyc;sNext=null}
+ say((sCountN?`Counting in ${sCountN} beats, then playing`:'Playing')+` the stack ${sInfo.text} at ${st.bpm} BPM, looping.`+(sL.every(l=>l.m)?' Every layer is muted, so it is silent.':''))}
+function sStop(quiet){sRun=false;sCount=0;clearInterval(sTimer);cancelAnimationFrame(sFrame);sQ=[];sLight(null);if(sNext){sEv=sNext.ev;sCyc=sNext.cyc;sNext=null}
  $('s-pos').textContent='Not playing';const b=$('s-play');b.textContent='Play stack';b.setAttribute('aria-pressed','false');if(!quiet)say('Stack stopped.')}
 $('s-play').addEventListener('click',()=>sRun?sStop():sStart());
 $('s-code').addEventListener('input',()=>{if(sBuild())sRows()});

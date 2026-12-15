@@ -63,6 +63,7 @@ credit David Petry; commercial use needs permission. Details in
   labelled), choose the beat layer, and sort high or low on top so the
   notation slopes down or up. Each layer is drawn in notes with tuplet
   brackets (9:8, 6:4, 3), and a stack code such as 9:6m:4:8b copies the lot.
+  A count-in (off, 2 or 4 beats, or one cycle) clicks before it starts.
   Sources: Wikipedia's Harmonic series (music), Major second, Major chord
   and Tuplet
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or

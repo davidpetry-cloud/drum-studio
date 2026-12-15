@@ -110,7 +110,7 @@ Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull req
   is quiet on small speakers).
 
 **Ideas for next time (none started):**
-- Subdivision ticks and a count-in for the Harmonic stack.
+- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`).
 - Save or share stacks and phrases as links (would need a privacy check: nothing is stored today).
 - Move the Lab's hand-written script into Dart so the automated checks cover it.
 
