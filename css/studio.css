@@ -89,54 +89,54 @@
 
 }
 /* Light theme: set on <html> by js/theme.js in each page's <head>, from the
-   saved choice or the system setting. Terracotta clay, never bright white (David's
-   design direction, 2026-10-16; clay chosen 2026-12-15 from two mockups). Text and accent tokens are darkened so every
+   saved choice or the system setting. Ivory with a deep clay accent, matching the
+   Lydian Chromatic Explorer (David, 2026-12-15; was warm sandstone). Text and accent tokens are darkened so every
    pairing keeps at least 5:1 on the darkest band (--bg3); exercise category stops
    keep at least 5.5:1 where they sit. Hex values in comments are approximate. */
 :root[data-theme="light"] {
   color-scheme: light;
 
   /* Colour: page and surfaces */
-  --bg:         #e3cbb8;  /* terracotta clay page */
-  --bg2:        #dcc1ac;  /* alternate band */
-  --bg3:        #d5b8a1;  /* wells, timeline rail (darkest band) */
-  --surface:    #eedfd1;  /* one step lighter */
-  --card:       rgb(238 223 209 / 0.94);  /* renders about #eedfd1 */
-  --card-2:     rgb(240 227 214 / 0.95);  /* #f0e3d6 */
-  --card-hover: rgb(243 232 221 / 0.96);  /* #f3e8dd */
-  --nav-bg:     rgb(227 203 184 / 0.82);
+  --bg:         #faf9f5;  /* ivory page */
+  --bg2:        #f3f1ea;  /* alternate band */
+  --bg3:        #e8e6dc;  /* wells, timeline rail (darkest band) */
+  --surface:    #ffffff;  /* white cards lift off the ivory */
+  --card:       #ffffff;
+  --card-2:     #fdfcf9;
+  --card-hover: #fbfaf6;
+  --nav-bg:     rgba(250, 249, 245, 0.88);
 
   /* Colour: text, strongest first */
-  --white:  #14110e;
-  --text:   #2b2824;
-  --muted2: #433930;  /* 6:1 on --bg3 */
-  --muted:  #4a3f36;  /* 5.4:1 on --bg3 */
+  --white:  #141413;
+  --text:   #2a2926;
+  --muted2: #4a4843;  /* 7.3:1 on --bg3 */
+  --muted:  #55534d;  /* 6.2:1 on --bg3 */
 
   /* Colour: accents */
-  --amber:         #653a10;  /* clay-brown accent, 5.2:1 on --bg3 */
-  --amber-dim:     rgb(101 58 16 / 0.09);
-  --teal:          #004d39;  /* 5.3:1 on --bg3 */
-  --teal-dim:      rgb(0 77 57 / 0.10);
-  --on-accent:     oklch(0.955 0.02 85);  /* #f6efe1 cream on the amber */
-  --on-amber-soft: oklch(0.95 0.022 84 / 0.95);
+  --amber:         #8f4129;  /* deep clay: Lydian's #9e4a30 one shade deeper so it keeps 5.7:1 on --bg3 */
+  --amber-dim:     rgba(143, 65, 41, 0.10);
+  --teal:          #006049;  /* 6:1 on --bg3 */
+  --teal-dim:      rgba(0, 96, 73, 0.10);
+  --on-accent:     #faf9f5;  /* ivory on the clay, 6.7:1 */
+  --on-amber-soft: rgba(250, 249, 245, 0.95);
   --accent-top:    color-mix(in oklab, var(--amber) 92%, var(--on-accent));
 
   /* Colour: lines. --line/--line-2 are the current pair; --border/--border2 are the older, slightly fainter pair a few components still use */
-  --line:    rgba(60, 30, 12, 0.12);
-  --line-2:  rgba(60, 30, 12, 0.24);
+  --line:    rgba(20, 20, 19, 0.12);
+  --line-2:  rgba(20, 20, 19, 0.24);
   --border:  rgba(0,0,0,0.10);
   --border2: rgba(0,0,0,0.18);
 
   /* Colour: light effects */
-  --hi:        rgb(243 232 221 / 0.7);  /* warm clay tint, not white */
-  --glow-a:    rgba(232, 160, 48, 0.20);
-  --spot:      rgba(101, 58, 16, 0.05);
+  --hi:        rgba(255, 255, 255, 0.8);
+  --glow-a:    rgba(143, 65, 41, 0.12);
+  --spot:      rgba(143, 65, 41, 0.05);
   --sheen:     rgba(0, 0, 0, 0.22);
-  --btn-inset: oklch(0.96 0.03 85 / 0.3);
+  --btn-inset: rgba(255, 255, 255, 0.3);
   --shadow:    0 1px 2px rgba(20, 17, 14, 0.05), 0 24px 48px -32px rgba(20, 17, 14, 0.30);
-  --grain-op:  0.035;
+  --grain-op:  0;  /* ivory stays clean and flat */
   /* Panel and card edges: firm enough to read each group at a glance (David, 2026-12-15) */
-  --edge-panel: rgba(70, 32, 10, 0.34);
+  --edge-panel: rgba(20, 20, 19, 0.30);
 
 }
 

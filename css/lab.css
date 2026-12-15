@@ -14,11 +14,11 @@
 /* Tokens: the same values as css/studio.css (David Petry site design system),
    with light-dark() pairs so this page follows the app theme. */
 :root{color-scheme:light dark;
- --bg:light-dark(#e3cbb8,#080a0e);--bg2:light-dark(#dcc1ac,#0d1018);--bg3:light-dark(#d5b8a1,#111520);--surface:light-dark(#eedfd1,#141824);
- --ink:light-dark(#14110e,#f0f2f8);--text:light-dark(#2b2824,#d8dce8);--muted:light-dark(#4a3f36,#8a94b0);
- --amber:light-dark(#653a10,#e8a030);--teal:light-dark(#004d39,#2dd4bf);--on:light-dark(#f6efe1,#0b0d12);--violet:light-dark(#4a3290,#c4b5fd);
- --line:light-dark(rgba(60,30,12,.24),rgba(255,255,255,.16));--line1:light-dark(rgba(60,30,12,.12),rgba(255,255,255,.08));
- --pedge:light-dark(rgba(70,32,10,.34),rgba(255,255,255,.16));--pedge1:light-dark(rgba(70,32,10,.3),rgba(255,255,255,.08));
+ --bg:light-dark(#faf9f5,#080a0e);--bg2:light-dark(#f3f1ea,#0d1018);--bg3:light-dark(#e8e6dc,#111520);--surface:light-dark(#ffffff,#141824);
+ --ink:light-dark(#141413,#f0f2f8);--text:light-dark(#2a2926,#d8dce8);--muted:light-dark(#55534d,#8a94b0);
+ --amber:light-dark(#8f4129,#e8a030);--teal:light-dark(#006049,#2dd4bf);--on:light-dark(#faf9f5,#0b0d12);--violet:light-dark(#5b3fb0,#c4b5fd);
+ --line:light-dark(rgba(20,20,19,.24),rgba(255,255,255,.16));--line1:light-dark(rgba(20,20,19,.12),rgba(255,255,255,.08));
+ --pedge:light-dark(rgba(20,20,19,.30),rgba(255,255,255,.16));--pedge1:light-dark(rgba(20,20,19,.26),rgba(255,255,255,.08));
  --tint:color-mix(in oklab,var(--amber) 14%,transparent);--ttint:color-mix(in oklab,var(--teal) 14%,transparent);
  --sans:'Outfit',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--r:16px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -26,8 +26,8 @@
 html{scroll-padding-top:100px;scroll-padding-bottom:96px}
 /* Top bar: the same as Metronome and Tuning (css/studio.css "NAVIGATION"),
    written with this page's token names. */
-:root{--nav-h:76px;--nav-bg:light-dark(rgb(227 203 184 / 0.82),rgba(12,15,22,.66));
- --hi:light-dark(oklch(0.955 0.018 84 / 0.7),rgba(255,255,255,.05));--edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.07))}
+:root{--nav-h:76px;--nav-bg:light-dark(rgba(250,249,245,.88),rgba(12,15,22,.66));
+ --hi:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.05));--edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.07))}
 .topnav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;
  min-height:calc(var(--nav-h) + env(safe-area-inset-top,0px));
  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
