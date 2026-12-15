@@ -103,6 +103,11 @@ Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull req
   inline scripts, styles or handlers.
 - **README, search descriptions and app description** refreshed (#52).
 
+**MIDI export (cache `ds-v21`):** Save MIDI in the Polyrhythm lab, Harmonic stack and Phrase
+builder. GarageBand's own sounds can't be shipped in the app (its licence forbids repackaging them
+as samples), but they can play these files. Next: David records his own samples; see
+`docs/recording-samples.md`.
+
 **For David:**
 - Add GitHub topics (gear next to About; Claude can't set them): drums, metronome, drum-tuning,
   polyrhythm, music-theory, harmonic-series, music-practice, accessibility, pwa, offline-first, dart.
