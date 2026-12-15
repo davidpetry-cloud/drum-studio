@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-15, later (Harmonic stack, notation and stricter policy live; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-15, evening (count-in, calmer struck stack sounds and Save MIDI live; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v18` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v22` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -79,7 +79,17 @@ changed).
 
 ## Start here next time (2026-12-15, later)
 
-Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull requests are open.
+Everything is merged and published to GitHub Pages (cache `ds-v22`); no pull requests are open.
+
+**Done in the evening (#53 to #56):**
+- **Stack count-in (#54):** off, 2 or 4 beats (default 4), or one full cycle.
+- **Stack sound (#55, #56):** every layer folded into one calm octave (A2 to A3, 110 to 220 Hz),
+  keeping its note name. David then asked for no legato sounds, so the Sound menu is six short,
+  struck, tuned sounds: hand drum (default), tuned tom, tabla-style, woodblock, soft hi-hat and
+  marimba, each gone within 0.07 to 0.18 s with little energy above 1 kHz.
+- **Save MIDI (#56):** in the Polyrhythm lab, Harmonic stack and Phrase builder (drums on General
+  MIDI channel 10; one channel per stack layer, with pitch bend for cents). `docs/recording-samples.md`
+  explains how David can record his own sounds.
 
 **Done later on 2026-12-15:**
 - **Destination tabs (#47):** bigger Metronome, Tuning and Lab tabs with icons and a one-line
@@ -111,11 +121,15 @@ as samples), but they can play these files. Next: David records his own samples;
 **For David:**
 - Add GitHub topics (gear next to About; Claude can't set them): drums, metronome, drum-tuning,
   polyrhythm, music-theory, harmonic-series, music-practice, accessibility, pwa, offline-first, dart.
-- Listen to the Harmonic stack on the phone and through the PA (sine tones; harmonic 1 at 55 Hz
-  is quiet on small speakers).
+- Listen to the new struck stack sounds on the phone and through the PA, and say if any is still
+  too long or harsh.
+- Decide on real recordings: the free CC0 VCSL library (congas, bongos, cajón, woodblocks,
+  shakers, marimba; no tabla) or David's own recordings, then a sample player can replace the
+  synthesised sounds. GarageBand sounds can't be shipped (licence).
 
 **Ideas for next time (none started):**
-- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`). Its notes now sit in one calm octave (A2 to A3) with a Sound menu (David found the first version too high and harsh; cache `ds-v20`). Later David asked for no legato sounds: the menu is now six short, struck, tuned sounds (hand drum, tuned tom, tabla-style, woodblock, soft hi-hat, marimba; cache `ds-v22`).
+- A sample player for real recorded sounds (VCSL or David's own), for the stack and the Lab kits.
+- Subdivision ticks for the Harmonic stack.
 - Save or share stacks and phrases as links (would need a privacy check: nothing is stored today).
 - Move the Lab's hand-written script into Dart so the automated checks cover it.
 
