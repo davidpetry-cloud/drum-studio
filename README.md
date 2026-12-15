@@ -56,9 +56,9 @@ credit David Petry; commercial use needs permission. Details in
 - Harmonic stack: 2 to 6 layers of 1 to 21 notes that all start together.
   Each layer plays the note of its harmonic of A, folded by octaves into one
   calm range (A2 to A3), so 9:6:4:8 is heard as B, E and A: two perfect
-  fifths and an octave, spelling out the 9:8 major tone. Six soft,
-  synthesised sounds (warm mallet, felt keys, soft marimba, soft strings,
-  warm pad, pure tone), each with a gentle start and fade. Harmonics between the piano's keys say how far off they are
+  fifths and an octave, spelling out the 9:8 major tone. Six short, struck,
+  synthesised sounds tuned to each layer (hand drum, tuned tom, tabla-style,
+  woodblock, soft hi-hat, marimba), each gone in about a tenth of a second. Harmonics between the piano's keys say how far off they are
   (7 is G −31 cents, 11 D♯ −49, 13 F +41, 21 D −29). Drag layers to reorder
   them (or use their arrow buttons or keys), add a layer by tapping or
   dragging a number, mute any layer (it stays in the drawing, faded and
