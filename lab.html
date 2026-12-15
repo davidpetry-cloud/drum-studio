@@ -246,6 +246,8 @@
       <label class="plab">Tempo, BPM<input id="s-bpm" class="num mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric"></label>
       <button class="b mono" id="s-up" aria-label="Faster by 1 BPM">+</button>
      </div>
+     <label class="plab">Count-in<select id="s-cin" aria-describedby="s-cinhelp"><option value="0">Off</option><option value="2">2 beats</option><option value="4" selected>4 beats</option><option value="-1" id="s-cincyc">One cycle</option></select></label>
+     <p id="s-cinhelp" class="small">Count-in clicks on the beat, with the kit’s count-in sound, before the stack starts, so you can come in together. It plays once, not every loop.</p>
     </div>
     <h3 class="lab mt8" id="s-listh">Your stack, top to bottom</h3>
     <ol id="s-list" class="srows" aria-labelledby="s-listh" aria-describedby="s-listhelp"></ol>
