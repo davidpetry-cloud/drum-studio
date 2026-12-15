@@ -235,6 +235,66 @@
  </div>
 </section>
 
+<section class="band pt0" aria-labelledby="s-h">
+ <div class="wrap main poly-main">
+  <section id="stack" class="device" aria-labelledby="s-h">
+   <div class="inner">
+    <div class="head"><h2 id="s-h">Harmonic stack</h2><p class="small">Stack 2 to 6 rhythms that all start together. Each layer sounds its harmonic of a low A, so the rhythm is heard as a chord. Tempo, Sound, Light and Vibrate are shared with the Metronome above.</p></div>
+    <div class="ptempo">
+     <div class="ctl" role="group" aria-label="Stack tempo">
+      <button class="b mono" id="s-dn" aria-label="Slower by 1 BPM">−</button>
+      <label class="plab">Tempo, BPM<input id="s-bpm" class="num mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric"></label>
+      <button class="b mono" id="s-up" aria-label="Faster by 1 BPM">+</button>
+     </div>
+    </div>
+    <h3 class="lab mt8" id="s-listh">Your stack, top to bottom</h3>
+    <ol id="s-list" class="srows" aria-labelledby="s-listh" aria-describedby="s-listhelp"></ol>
+    <p id="s-listhelp" class="small">Drag a layer by its grip, or use its ↑ and ↓ buttons (on the grip, the arrow keys work too). Mute silences a layer but keeps it in the drawing. Beat marks the layer you count the tempo on.</p>
+    <p class="lab mt8" id="s-addh">Add a layer</p>
+    <div class="chips sadd" id="s-add" role="group" aria-labelledby="s-addh" aria-describedby="s-addhelp">
+     <button class="chip mono" data-n="2">2</button><button class="chip mono" data-n="3">3</button><button class="chip mono" data-n="4">4</button><button class="chip mono" data-n="5">5</button><button class="chip mono" data-n="6">6</button><button class="chip mono" data-n="7">7</button><button class="chip mono" data-n="8">8</button><button class="chip mono" data-n="9">9</button><button class="chip mono" data-n="10">10</button><button class="chip mono" data-n="12">12</button><button class="chip mono" data-n="16">16</button>
+    </div>
+    <p id="s-addhelp" class="small">Tap a number to add it on top, or drag it into the stack where you want it. Up to 6 layers.</p>
+    <div class="chips sorts" role="group" aria-label="Arrange the stack">
+     <button class="chip" id="s-hi">High on top <span aria-hidden="true">↗</span></button>
+     <button class="chip" id="s-lo">Low on top <span aria-hidden="true">↘</span></button>
+    </div>
+    <p class="lab mt8">Templates</p>
+    <div class="chips presets" id="s-tpl" role="group" aria-label="Stack templates">
+     <button class="chip mono" data-l="3:2" aria-label="3:2, a perfect fifth">3:2</button>
+     <button class="chip mono" data-l="9:8" aria-label="9:8, a major tone">9:8</button>
+     <button class="chip mono" data-l="9:6:4:8" aria-label="9:6:4:8, 9:8 as two fifths and an octave">9:6:4:8</button>
+     <button class="chip mono" data-l="4:5:6" aria-label="4:5:6, a just major triad">4:5:6</button>
+     <button class="chip mono" data-l="2:3:4" aria-label="2:3:4, a fifth and a fourth">2:3:4</button>
+     <button class="chip mono" data-l="8:6:4:3:2" aria-label="8:6:4:3:2, octaves and fifths">8:6:4:3:2</button>
+    </div>
+    <label for="s-code" class="lab mt8">Stack code</label>
+    <input id="s-code" class="txt mono" type="text" value="9:6:4:8" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="40" aria-describedby="s-codehelp s-err">
+    <p id="s-codehelp" class="small">The same stack as text, to copy or type: numbers joined with :, top to bottom. Add m to mute a layer and b to mark the beat, like 9:6m:4:8b. Without a b, the last layer is the beat.</p>
+    <p id="s-err" class="err" hidden></p>
+    <p id="s-sum" class="sum mono"></p>
+    <svg id="s-viz" viewBox="0 0 360 200" role="img" aria-labelledby="s-h" aria-describedby="s-vizhelp" focusable="false"></svg>
+    <p id="s-vizhelp" class="small">Each line is one layer in notes, lined up in time; the beats are numbered underneath. A bracket with two numbers, like 9:8, means 9 notes in the time of 8 of that note (a tuplet); a bracket with a 3 is a triplet; a dot after a note adds half its value. Muted layers are faded and say so. The list below says it in words.</p>
+    <ol id="s-desc" class="small desc"></ol>
+    <p id="s-pos" class="mono small">Not playing</p>
+   </div>
+   <div class="transport"><button class="primary" id="s-play" aria-pressed="false">Play stack</button></div>
+  </section>
+  <aside class="inspect" aria-labelledby="sh-h">
+   <div class="now">
+    <h3 id="sh-h">How it works</h3>
+    <dl>
+     <dt>Hear</dt><dd>Each layer of n notes sounds harmonic n of a low A (55 Hz, harmonic n is n times that): 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 is B. So 9:6:4:8 is heard as B, E, A and A, and 4:5:6 is a just major triad.</dd>
+     <dt>Why 9:6:4:8</dt><dd>9:8 is a major tone. Spelled out, 9:6 and 6:4 are both 3:2, perfect fifths, and 4:8 is an octave down: two fifths up, one octave down.</dd>
+     <dt>See</dt><dd>Arrange the stack high on top or low on top, and the notation slopes up or down with it. The beat layer is marked, and its count is under the drawing.</dd>
+     <dt>Feel</dt><dd>With Vibrate on, one short buzz when every layer starts together.</dd>
+     <dt>Sources</dt><dd><a href="https://en.wikipedia.org/wiki/Harmonic_series_(music)">Harmonic series (music)</a>, <a href="https://en.wikipedia.org/wiki/Major_second">Major second</a>, <a href="https://en.wikipedia.org/wiki/Major_chord">Major chord</a> and <a href="https://en.wikipedia.org/wiki/Tuplet">Tuplet</a> (ratio brackets), Wikipedia.</dd>
+    </dl>
+   </div>
+  </aside>
+ </div>
+</section>
+
 <section class="band pt0" aria-labelledby="f-h">
  <div class="wrap main">
   <section id="phrase" class="device" aria-labelledby="f-h">
