@@ -52,7 +52,19 @@ credit David Petry; commercial use needs permission. Details in
   Music notation under the dots shows the same chain in notes (triplet brackets,
   dotted notes, a bar line at each block's 1), lit in time while it plays.
   The first number plays on the amber top line, the second on the green line
-- Harmonic stack: 2 to 6 rhythms that start together, each sounding its harmonic of a low A (55 Hz), so 9:6:4:8 is heard as B, E, A, A. Drag layers to reorder them (or use their arrow buttons or keys), add layers by tapping or dragging a number, mute any layer, pick the beat layer, and sort high or low on top. Each layer is drawn in notes, with tuplet brackets. Sources: Wikipedia's Harmonic series (music), Major second, Major chord and Tuplet.
+  Layered mode plays one rhythm against a steady beat (such as 3 against 2)
+- Harmonic stack: 2 to 6 layers of 1 to 21 notes that all start together.
+  Each layer sounds its harmonic of a low A (55 Hz), so 9:6:4:8 is heard as
+  B, E, A, A: two perfect fifths and an octave, spelling out the 9:8 major
+  tone. Harmonics between the piano's keys say how far off they are
+  (7 is G −31 cents, 11 D♯ −49, 13 F +41, 21 D −29). Drag layers to reorder
+  them (or use their arrow buttons or keys), add a layer by tapping or
+  dragging a number, mute any layer (it stays in the drawing, faded and
+  labelled), choose the beat layer, and sort high or low on top so the
+  notation slopes down or up. Each layer is drawn in notes with tuplet
+  brackets (9:8, 6:4, 3), and a stack code such as 9:6m:4:8b copies the lot.
+  Sources: Wikipedia's Harmonic series (music), Major second, Major chord
+  and Tuplet
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
   rest), mute a part of every beat, and paint an instrument on any cell:
   conga open, slap, bass, heel and tip; tabla Na, Ge, Dha and Ka; kick, rim
@@ -72,13 +84,13 @@ committed, so GitHub Pages just publishes the folder.
 | Path | Purpose |
 |---|---|
 | `index.html`, `tuning.html`, `lab.html` | The three pages |
-| `css/studio.css` | The one stylesheet: design tokens (shared with david-petry.netlify.app), then components |
+| `css/studio.css` | The one stylesheet: design tokens (shared with the website's `site.css`), then components |
 | `js/theme.js` | Applies light/dark before first paint (hand-written, tiny) |
 | `css/lab.css`, `js/lab.js` | The Lab page's own styles and script, hand-written for now while the design is tried out |
-| `js/metronome.js`, `js/tuning.js` | **Compiled from Dart; don't edit by hand** |
+| `js/metronome.js`, `js/tuning.js`, `js/kits.js` | **Compiled from Dart; don't edit by hand** (`kits.js` gives the Lab the shared sound kits) |
 | `dart/lib/` | Pure Dart: rhythm, presets, pitch maths, tuning data (no browser code, all checked) |
 | `dart/web/` | The browser side of each page, plus shared DOM bindings |
-| `dart/test/checks.dart` | Checks for everything in `dart/lib/` |
+| `dart/test/checks.dart` | Checks for everything in `dart/lib/`, plus each page's security policy |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and installing |
 | `.github/workflows/pages.yml` | Checks, then publishes the site to GitHub Pages |
 | `.github/dependabot.yml` | Weekly pull requests for security fixes and updates to the tools used |
@@ -99,8 +111,9 @@ That runs the analyzer, the checks, and then compiles both pages into `js/`.
 ### Releasing a change to installed apps
 
 The service worker serves the cached app first and refreshes it in the
-background, so returning visitors get updates on their next visit. If you
-**add or remove** files, list them in `FILES` in `sw.js` and bump `VERSION`.
+background, so returning visitors get updates on their next visit. **Bump
+`VERSION` in `sw.js` with every release** so installed copies drop old files;
+if you add or remove files, list them in `FILES` too.
 
 ### Hosting: GitHub Pages
 
@@ -118,10 +131,12 @@ to the copy step in the workflow** (and to `FILES` in `sw.js`).
 ### Security
 
 Each page sets a strict Content-Security-Policy in a `<meta>` tag (GitHub
-Pages can't send custom headers): no inline scripts or styles, nothing
-loaded from other sites, and no network requests at all (`connect-src
-'none'`). Scripts change the look only through CSS custom properties. If
-you edit the policy, change it in both pages. The microphone protections
+Pages can't send custom headers): `default-src 'none'`, then `'self'` only
+for what the page needs; no inline scripts or styles, nothing loaded from
+other sites, no `<base>` changes (`base-uri 'none'`) and no network requests
+at all (`connect-src 'none'`). `dart/test/checks.dart` fails the publish if a
+page loses any of this. Scripts change the look only through CSS custom properties. If
+you edit the policy, change it in all three pages. The microphone protections
 are described in [`SECURITY.md`](SECURITY.md).
 
 ## Tuning data

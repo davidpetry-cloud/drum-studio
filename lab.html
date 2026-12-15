@@ -6,11 +6,11 @@
      and the page may not send data anywhere (connect-src 'none'), so nothing,
      including microphone audio, can leave the device. Set here because GitHub
      Pages can't send it as a header. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lab: Hear, See and Feel · Drum Studio</title>
-<meta name="description" content="A metronome you can hear, see and feel, with a polyrhythm lab. Works by keyboard and screen reader, with a safe flash limit.">
+<meta name="description" content="A drummer's lab: a metronome you can hear, see and feel, a polyrhythm lab with music notation, a harmonic stack that turns rhythms like 9:8 into chords, and a phrase builder with conga, tabla and kit sounds. Works offline, by keyboard and screen reader.">
 <meta name="author" content="David Petry">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080a0e">
@@ -252,9 +252,9 @@
     <p id="s-listhelp" class="small">Drag a layer by its grip, or use its ↑ and ↓ buttons (on the grip, the arrow keys work too). Mute silences a layer but keeps it in the drawing. Beat marks the layer you count the tempo on.</p>
     <p class="lab mt8" id="s-addh">Add a layer</p>
     <div class="chips sadd" id="s-add" role="group" aria-labelledby="s-addh" aria-describedby="s-addhelp">
-     <button class="chip mono" data-n="2">2</button><button class="chip mono" data-n="3">3</button><button class="chip mono" data-n="4">4</button><button class="chip mono" data-n="5">5</button><button class="chip mono" data-n="6">6</button><button class="chip mono" data-n="7">7</button><button class="chip mono" data-n="8">8</button><button class="chip mono" data-n="9">9</button><button class="chip mono" data-n="10">10</button><button class="chip mono" data-n="12">12</button><button class="chip mono" data-n="16">16</button>
+     <button class="chip mono" data-n="1">1</button><button class="chip mono" data-n="2">2</button><button class="chip mono" data-n="3">3</button><button class="chip mono" data-n="4">4</button><button class="chip mono" data-n="5">5</button><button class="chip mono" data-n="6">6</button><button class="chip mono" data-n="7">7</button><button class="chip mono" data-n="8">8</button><button class="chip mono" data-n="9">9</button><button class="chip mono" data-n="10">10</button><button class="chip mono" data-n="11">11</button><button class="chip mono" data-n="12">12</button><button class="chip mono" data-n="13">13</button><button class="chip mono" data-n="14">14</button><button class="chip mono" data-n="15">15</button><button class="chip mono" data-n="16">16</button><button class="chip mono" data-n="17">17</button><button class="chip mono" data-n="18">18</button><button class="chip mono" data-n="19">19</button><button class="chip mono" data-n="20">20</button><button class="chip mono" data-n="21">21</button>
     </div>
-    <p id="s-addhelp" class="small">Tap a number to add it on top, or drag it into the stack where you want it. Up to 6 layers.</p>
+    <p id="s-addhelp" class="small">Tap a number of notes, 1 to 21, to add it on top, or drag it into the stack where you want it. Up to 6 layers.</p>
     <div class="chips sorts" role="group" aria-label="Arrange the stack">
      <button class="chip" id="s-hi">High on top <span aria-hidden="true">↗</span></button>
      <button class="chip" id="s-lo">Low on top <span aria-hidden="true">↘</span></button>
@@ -284,7 +284,7 @@
    <div class="now">
     <h3 id="sh-h">How it works</h3>
     <dl>
-     <dt>Hear</dt><dd>Each layer of n notes sounds harmonic n of a low A (55 Hz, harmonic n is n times that): 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 is B. So 9:6:4:8 is heard as B, E, A and A, and 4:5:6 is a just major triad.</dd>
+     <dt>Hear</dt><dd>Each layer of n notes sounds harmonic n of a low A (55 Hz, harmonic n is n times that). 1 is that low A itself, which small speakers may barely play; 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 and 18 are B, 15 is G♯, 17 is A♯ (5 cents sharp) and 19 is C (2 cents flat). 7 and 14, 11, 13 and 21 fall between the piano’s keys: 7 is a G about 31 cents flat, 11 a D♯ about 49 cents flat, 13 an F about 41 cents sharp and 21 a D about 29 cents flat, and the labels say so. So 9:6:4:8 is heard as B, E, A and A, and 4:5:6 is a just major triad.</dd>
      <dt>Why 9:6:4:8</dt><dd>9:8 is a major tone. Spelled out, 9:6 and 6:4 are both 3:2, perfect fifths, and 4:8 is an octave down: two fifths up, one octave down.</dd>
      <dt>See</dt><dd>Arrange the stack high on top or low on top, and the notation slopes up or down with it. The beat layer is marked, and its count is under the drawing.</dd>
      <dt>Feel</dt><dd>With Vibrate on, one short buzz when every layer starts together.</dd>

@@ -1,7 +1,7 @@
 {
   "name": "Drum Studio",
   "short_name": "Drum Studio",
-  "description": "A drummer's metronome and drum tuning guide. Works offline.",
+  "description": "A drummer's metronome, drum tuning guide and practice lab for polyrhythms, harmonic stacks and phrases. Works offline.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
