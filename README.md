@@ -76,6 +76,11 @@ credit David Petry; commercial use needs permission. Details in
   beat (such as every &) in one go, and undo the last change. Templates include clave
   and a conga tumbao (sourced from Wikipedia), and a phrase is kept as a short
   copyable code; nothing is saved on the device
+- Save MIDI: the Polyrhythm lab, Harmonic stack and Phrase builder each save
+  a Standard MIDI File (four times through) to open in GarageBand, Logic or
+  any music app, made on the device with nothing uploaded. Drums use the
+  General MIDI drum map; each stack layer is its own track, tuned with pitch
+  bend so harmonics between the keys stay in tune
 - The design notes behind it: senses, focus order, contrast, safety
 
 ## How it's built
@@ -100,6 +105,7 @@ committed, so GitHub Pages just publishes the folder.
 | `SECURITY.md` | How the microphone is protected, and how to report a vulnerability |
 | `docs/BOOKMARK.md` | Where the project stands, decisions made, and what's next. Start here when resuming |
 | `docs/ux-ui-audit-2026-11-20.md` | UX & UI audit with prioritised fixes |
+| `docs/recording-samples.md` | How to record your own sounds for the app |
 
 ### Rebuilding after a Dart change
 

@@ -217,9 +217,10 @@
      <p id="p-notehelp" class="small">The same pattern in notes, lined up under the dots. The top line is each block’s first number and the bottom line its second. A bracket with a 3 marks triplets, and a dot after a note adds half its value (Wikipedia’s Tuplet and Dotted note articles). The list below says each block in words.</p>
     </div>
     <ol id="p-desc" class="small desc"></ol>
+    <p id="p-midihelp" class="small">Save MIDI saves this pattern as a .mid file, four times through, to open in GarageBand, Logic or any music app, where its own instruments play it. It is made on your device; nothing is uploaded. Drums follow the General MIDI drum map: the top line is the high woodblock, the beat line the low woodblock, and subdivision ticks a closed hi-hat.</p>
     <p id="p-pos" class="mono small">Not playing</p>
    </div>
-   <div class="transport"><button class="primary" id="p-play" aria-pressed="false">Play pattern</button></div>
+   <div class="transport"><button class="primary" id="p-play" aria-pressed="false">Play pattern</button><button class="b" id="p-midi" aria-describedby="p-midihelp">Save MIDI</button></div>
   </section>
   <aside class="inspect" aria-labelledby="ph-h">
    <div class="now">
@@ -280,9 +281,10 @@
     <svg id="s-viz" viewBox="0 0 360 200" role="img" aria-labelledby="s-h" aria-describedby="s-vizhelp" focusable="false"></svg>
     <p id="s-vizhelp" class="small">Each line is one layer in notes, lined up in time; the beats are numbered underneath. A bracket with two numbers, like 9:8, means 9 notes in the time of 8 of that note (a tuplet); a bracket with a 3 is a triplet; a dot after a note adds half its value. Muted layers are faded and say so. The list below says it in words.</p>
     <ol id="s-desc" class="small desc"></ol>
+    <p id="s-midihelp" class="small">Save MIDI saves the stack as a .mid file, four cycles long: one track per layer, at the pitch you hear, tuned with pitch bend so harmonics between the piano’s keys stay in tune. Muted layers are included and say “muted” in their names, so mute them in your music app. Made on your device; nothing is uploaded.</p>
     <p id="s-pos" class="mono small">Not playing</p>
    </div>
-   <div class="transport"><button class="primary" id="s-play" aria-pressed="false">Play stack</button></div>
+   <div class="transport"><button class="primary" id="s-play" aria-pressed="false">Play stack</button><button class="b" id="s-midi" aria-describedby="s-midihelp">Save MIDI</button></div>
   </section>
   <aside class="inspect" aria-labelledby="sh-h">
    <div class="now">
@@ -347,9 +349,10 @@
       <button class="b" id="f-load">Load code</button>
      </div>
     </div>
+    <p id="f-midihelp" class="small">Save MIDI saves the phrase as a .mid file, four times through, on the General MIDI drum channel: cells left on the kit sound become snare (accents loud, ghost notes soft), kick, rim, hi-hats, woodblock and cowbell map to their own drums, and shaker becomes maracas. General MIDI has no tabla and fewer conga strokes, so Na and Ge use the high and low bongo, Dha both, Ka the side stick, and slap, heel and tip the nearest conga. Made on your device; nothing is uploaded.</p>
     <p id="f-pos-now" class="mono small">Not playing</p>
    </div>
-   <div class="transport"><button class="primary" id="f-play" aria-pressed="false">Play phrase</button></div>
+   <div class="transport"><button class="primary" id="f-play" aria-pressed="false">Play phrase</button><button class="b" id="f-midi" aria-describedby="f-midihelp">Save MIDI</button></div>
   </section>
   <aside class="inspect" aria-labelledby="fh-h">
    <div class="now">

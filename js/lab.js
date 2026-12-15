@@ -615,4 +615,39 @@ function sEnd(e,cancel){if(!sDrag||e.pointerId!==sDrag.id)return;const d=sDrag;s
 document.addEventListener('pointerup',e=>sEnd(e,false));document.addEventListener('pointercancel',e=>sEnd(e,true));
 $('s-add').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||sSkipClick||c.getAttribute('aria-disabled')==='true')return;sAdd(+c.dataset.n,0)});
 sBuild();sRows();
+
+/* ---------- MIDI export: a Standard MIDI File (format 1, 480 ticks a quarter) made on the device and handed
+   to the browser as a download; nothing is uploaded. Drum notes follow the General MIDI percussion map on
+   channel 10, and programs the General MIDI instrument list (Wikipedia's General MIDI article). ---------- */
+const PPQ=480,VEL={a:112,n:84,g:40};
+const vlq=n=>{const b=[n&127];while((n>>=7))b.unshift((n&127)|128);return b};
+const ascii=t=>[...String(t).replace(/−/g,'-').replace(/¢/g,' cents').replace(/♯/g,'#')].map(c=>c.charCodeAt(0)).filter(c=>c>=32&&c<127).slice(0,60);
+function mTrack(name,evs){/* evs: [tick, order, bytes] */evs.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);const nm=ascii(name),out=[0,0xFF,0x03,nm.length,...nm];let t=0;
+ for(const[tick,,bytes]of evs){out.push(...vlq(Math.max(0,Math.round(tick)-t)),...bytes);t=Math.max(t,Math.round(tick))}
+ out.push(0,0xFF,0x2F,0);return[0x4D,0x54,0x72,0x6B,(out.length>>>24)&255,(out.length>>>16)&255,(out.length>>>8)&255,out.length&255,...out]}
+function mFile(name,beatsPerBar,tracks){const us=Math.round(6e7/st.bpm),num=Number.isInteger(beatsPerBar)&&beatsPerBar>=1&&beatsPerBar<=32?beatsPerBar:4;
+ const meta=mTrack(name,[[0,0,[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]],[0,0,[0xFF,0x58,4,num,2,24,8]]]);
+ const all=[meta,...tracks.map(t=>mTrack(t.name,t.evs))],n=all.length,head=[0x4D,0x54,0x68,0x64,0,0,0,6,0,1,(n>>8)&255,n&255,(PPQ>>8)&255,PPQ&255];
+ return new Uint8Array([...head,...all.flat()])}
+const note=(evs,tick,len,ch,key,vel)=>{evs.push([tick,1,[0x90|ch,key,vel]],[tick+len,0,[0x80|ch,key,0]])};
+function mSave(bytes,base){const name=('drum-studio-'+base).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'').slice(0,60)+'.mid';
+ const url=URL.createObjectURL(new Blob([bytes],{type:'audio/midi'})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);say(`Saved ${name}. Open it in GarageBand or another music app.`)}
+const REPS=4;
+$('p-midi').addEventListener('click',()=>{if(!pBuild())return say('Fix the chain first.');const ev=pRun&&pNext?pNext.ev:pEv,cyc=pRun&&pNext?pNext.cyc:pCyc,evs=[];
+ for(let r=0;r<REPS;r++)for(const e of ev){const t=(r*cyc+e.b)*PPQ;
+  if(e.pulse){note(evs,t,PPQ/8,9,42,VEL.g);continue}
+  const v=e.start?VEL.a:VEL.n;if(e.lane!=='beat')note(evs,t,PPQ/8,9,76,v);if(e.lane!=='top')note(evs,t,PPQ/8,9,77,v)}
+ const tag=pMode()==='linear'?$('p-groups').value:(pInfo.text||'');mSave(mFile('Drum Studio polyrhythm '+tag,cyc,[{name:'Polyrhythm (woodblocks)',evs}]),'polyrhythm '+tag)});
+const GMPROG={mallet:11,felt:0,marimba:12,strings:45,pad:89,pure:79};
+$('s-midi').addEventListener('click',()=>{if(!sBuild())return say('Fix the stack code first.');const L=sL,B=sCyc,prog=GMPROG[$('s-patch').value]??11;
+ const tracks=L.map((l,k)=>{const ch=k,evs=[],f=sFreq(l.n),m=69+12*Math.log2(f/440),key=Math.round(m),bend=Math.max(0,Math.min(16383,Math.round(8192+(m-key)*100/200*8192)));
+  evs.push([0,0,[0xC0|ch,prog]],[0,0,[0xE0|ch,bend&127,bend>>7]]);const gap=B/l.n*PPQ,len=Math.max(30,Math.min(gap*.5,PPQ));
+  for(let r=0;r<REPS;r++)for(let j=0;j<l.n;j++)note(evs,r*B*PPQ+j*gap,len,ch,key,j===0?VEL.a:VEL.n);
+  return{name:`Layer ${k+1}: ${l.n} notes, ${HNAME(l.n)||'harmonic '+l.n}${l.b?', beat':''}${l.m?', muted':''}`,evs}});
+ mSave(mFile('Drum Studio harmonic stack '+sInfo.text,B,tracks),'stack '+sInfo.text)});
+const GMDRUM={'':[38],o:[63],s:[62],b:[64],h:[64],p:[62],n:[60],e:[61],d:[60,61],k:[37],l:[36],r:[37],c:[42],w:[46],f:[44],y:[76],v:[56],z:[70]};
+$('f-midi').addEventListener('click',()=>{const n=fTotal();if(!n)return;const step=PPQ/f.sub,evs=[];
+ for(let r=0;r<REPS;r++)for(let i=0;i<n;i++){const l=fLvl(i);if(l==='m'||!VEL[l])continue;for(const key of(GMDRUM[f.inst[i]||'']||GMDRUM['']))note(evs,(r*n+i)*step,Math.max(30,step/2),9,key,VEL[l])}
+ mSave(mFile('Drum Studio phrase',f.beats,[{name:'Phrase (drums)',evs}]),`phrase ${f.bars} bars`)});
 }
