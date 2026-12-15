@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-15 (Phrase builder instruments live; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-15 (later: destination tabs, faster painting and new polyrhythm blocks live; next up is music notation in the Polyrhythm lab) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -80,6 +80,35 @@ changed).
 ## Start here next time (2026-12-15)
 
 Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
+
+**Next up, David's request (2026-12-15): music notation in the Polyrhythm lab.** Not started. Suggested plan:
+1. **Mockup first** (the look is David's call), at phone and laptop width, on the real Lab page. Two directions:
+   (A) a notation strip under the existing dot drawing, same beats lined up above and below; (B) a
+   *Dots | Notation* switch that swaps the drawing for a two-line staff view.
+2. **What it shows:** the steady quarters on one line and the counter-rhythm on the other, for each block in
+   the chain: quarter-note triplets, dotted eighths, half-note triplets and dotted quarters, with tuplet
+   brackets and numbers and a dot after dotted notes. Bar lines at each block's 1.
+3. **How to draw it:** hand-built inline SVG (noteheads, stems, flags, dots, brackets), like the current
+   drawing. No music font and no library, so no new third-party code (the policy is `script-src 'self'`,
+   `style-src 'self'`, `connect-src 'none'`). If a font such as Bravura is ever wanted, record its licence
+   in `THIRD-PARTY-NOTICES.md` and self-host it.
+4. **Sources:** cite Wikipedia's Tuplet and Dotted note articles (already on the page) for the tuplet and dot
+   rules, and check any notation convention against a source before the page states it; say where sources differ.
+5. **Accessibility:** a text description of the notation for screen readers (the block notes already say the
+   rhythm in words), nothing shown by colour alone, high-contrast mode, reduced motion, 44px targets for any
+   new switch, and no sideways scroll at 320px. Run the accessibility and security reviews before merging.
+6. **Files:** `js/lab.js` (the polyrhythm drawing is `pBuild`, block data is `BI`), `css/lab.css`, `lab.html`;
+   bump `VERSION` in `sw.js` (now `ds-v15`).
+7. **Model:** Opus at high effort (new feature with drawing and sources).
+
+**Done 2026-12-15, later (PRs #47–#49):**
+- **#47 Destination tabs:** the Metronome, Tuning and Lab tabs are larger tiles with icons and, on wide
+  screens, an invitation line (Lock in the groove; Find your drum's voice; Experiments await). Cache `ds-v12`.
+- **#48 Faster painting + clearer blocks:** the Phrase builder has instrument chips, drag to paint, "Paint it
+  on" fill buttons (every beat, e, &, a, or every cell) and Undo. Each polyrhythm block button says what it
+  is, and 4:3h (4 quarters : 3 half-note triplets) and 3h:4 were added. Cache `ds-v14`.
+- **#49:** 3:2d (3 quarters : 2 dotted quarters) and 2d:3; the block buttons sit in mirror pairs with the 2:3
+  family first. Block names: a trailing `h` means half-note triplets, `d` means dotted quarters. Cache `ds-v15`.
 
 **Done 2026-12-15 (PR #45):**
 - **Lab, Phrase builder instrument brush** (David chose this look from two mockups): *Tap a cell to*
