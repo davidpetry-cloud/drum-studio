@@ -493,9 +493,23 @@ function sWords(n,B){const w=sWrite(n,B);if(w.hold)return`one note held for all 
  if(w.t[1]===null)return`${n} ${VAL[w.v]} spread evenly over ${B} beats`;
  const g=gcd(w.t[0],w.t[1]);return`${VAL[w.v]}, ${n} in the time of ${w.t[1]}${w.t[0]===3&&w.t[1]===2?' (triplets)':` (${/^(8|11|18)$/.test(String(w.t[0]))?'an':'a'} ${w.t[0]}:${w.t[1]} tuplet${g>1&&w.t[0]/g===3&&w.t[1]/g===2?', which are triplets':''})`}`}
 let sL=[],hBus=null;
+/* Sound patches for the stack: every one is synthesised, starts softly (10 ms or more), dies away
+   gently, and runs through its own low-pass plus the shared comfort filter, so nothing is harsh.
+   Each layer's harmonic is folded by octaves into one calm range, A2 to A3 (110 to 220 Hz): note
+   names and cents stay the same, but 2, 4 and 8 all sound the same A. */
+const PATCH={mallet:{p:[[1,1,'sine'],[2,.22,'sine'],[3,.05,'sine']],a:.012,d:.11,lp:1300},
+ felt:{p:[[1,1,'triangle'],[2,.12,'sine']],a:.012,d:.15,lp:900},
+ marimba:{p:[[1,1,'sine'],[4,.09,'sine']],a:.01,d:.09,lp:1200},
+ strings:{p:[[1,1,'sawtooth']],a:.035,d:.13,lp:620},
+ pad:{p:[[1,.7,'triangle'],[1.004,.5,'sine'],[2,.18,'sine']],a:.08,d:.32,lp:850},
+ pure:{p:[[1,1,'sine']],a:.015,d:.12,lp:1600}};
+const PNAME={mallet:'Warm mallet',felt:'Felt keys',marimba:'Soft marimba',strings:'Soft strings',pad:'Warm pad',pure:'Pure tone'};
+function sFreq(n){let f=55*n;while(f>=220)f/=2;while(f<110)f*=2;return f}
 function harm(hs,acc,t){if(!hBus){hBus=ctx.createGain();const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='lowpass';f2.type='lowpass';f1.frequency.value=1200;f2.frequency.value=1200;hBus.connect(f1);f1.connect(f2);f2.connect(ctx.destination)}
- const peak=(acc?.34:.24)/Math.sqrt(hs.length);
- for(const m of hs){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=55*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+.34);o.connect(g);g.connect(hBus);o.start(t);o.stop(t+.38)}}
+ const P=PATCH[$('s-patch').value]||PATCH.mallet,fs=[...new Set(hs.map(sFreq))],sum=P.p.reduce((a,q)=>a+q[1],0),peak=(acc?.3:.24)/Math.sqrt(fs.length)/sum,end=t+P.a+P.d*7;
+ const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=P.lp;lp.Q.value=.5;lp.connect(hBus);
+ for(const f of fs)for(const[r,g,type]of P.p){const o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=f*r;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(peak*g,t+P.a);v.gain.setTargetAtTime(0,t+P.a,P.d);o.connect(v);v.connect(lp);o.start(t);o.stop(end)}}
 let sRun=false,sEv=[],sCyc=0,sI=0,sT=0,sTimer=0,sFrame=0,sQ=[],sNext=null,sOn=null,sInfo={},sBuzz=0,sCount=0,sCountN=0;
 function sCinBeats(){const v=+$('s-cin').value;return v===-1?sCyc:[0,2,4].includes(v)?v:0}
 function sLane(l){return l.n+(HNAME(l.n)?' · '+HNAME(l.n):'')+(l.b?' · beat':'')+(l.m?' · muted':'')}
