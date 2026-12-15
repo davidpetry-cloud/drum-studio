@@ -110,7 +110,7 @@ Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull req
   is quiet on small speakers).
 
 **Ideas for next time (none started):**
-- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`).
+- Subdivision ticks for the Harmonic stack (its count-in is done: off, 2 or 4 beats, or one cycle; cache `ds-v19`). Its notes now sit in one calm octave (A2 to A3) with a Sound menu of six soft patches (David found the first version too high and harsh; cache `ds-v20`).
 - Save or share stacks and phrases as links (would need a privacy check: nothing is stored today).
 - Move the Lab's hand-written script into Dart so the automated checks cover it.
 

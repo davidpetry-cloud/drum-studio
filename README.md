@@ -54,9 +54,11 @@ credit David Petry; commercial use needs permission. Details in
   The first number plays on the amber top line, the second on the green line
   Layered mode plays one rhythm against a steady beat (such as 3 against 2)
 - Harmonic stack: 2 to 6 layers of 1 to 21 notes that all start together.
-  Each layer sounds its harmonic of a low A (55 Hz), so 9:6:4:8 is heard as
-  B, E, A, A: two perfect fifths and an octave, spelling out the 9:8 major
-  tone. Harmonics between the piano's keys say how far off they are
+  Each layer plays the note of its harmonic of A, folded by octaves into one
+  calm range (A2 to A3), so 9:6:4:8 is heard as B, E and A: two perfect
+  fifths and an octave, spelling out the 9:8 major tone. Six soft,
+  synthesised sounds (warm mallet, felt keys, soft marimba, soft strings,
+  warm pad, pure tone), each with a gentle start and fade. Harmonics between the piano's keys say how far off they are
   (7 is G −31 cents, 11 D♯ −49, 13 F +41, 21 D −29). Drag layers to reorder
   them (or use their arrow buttons or keys), add a layer by tapping or
   dragging a number, mute any layer (it stays in the drawing, faded and

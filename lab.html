@@ -247,6 +247,8 @@
       <button class="b mono" id="s-up" aria-label="Faster by 1 BPM">+</button>
      </div>
      <label class="plab">Count-in<select id="s-cin" aria-describedby="s-cinhelp"><option value="0">Off</option><option value="2">2 beats</option><option value="4" selected>4 beats</option><option value="-1" id="s-cincyc">One cycle</option></select></label>
+     <label class="plab">Sound<select id="s-patch" aria-describedby="s-patchhelp"><option value="mallet" selected>Warm mallet</option><option value="felt">Felt keys</option><option value="marimba">Soft marimba</option><option value="strings">Soft strings</option><option value="pad">Warm pad</option><option value="pure">Pure tone</option></select></label>
+     <p id="s-patchhelp" class="small">Every sound is made in the browser with a soft start and a gentle fade, kept warm by a filter. The notes sit in one calm octave, A2 to A3.</p>
      <p id="s-cinhelp" class="small">Count-in clicks on the beat, with the kit’s count-in sound, before the stack starts, so you can come in together. It plays once, not every loop.</p>
     </div>
     <h3 class="lab mt8" id="s-listh">Your stack, top to bottom</h3>
@@ -286,7 +288,7 @@
    <div class="now">
     <h3 id="sh-h">How it works</h3>
     <dl>
-     <dt>Hear</dt><dd>Each layer of n notes sounds harmonic n of a low A (55 Hz, harmonic n is n times that). 1 is that low A itself, which small speakers may barely play; 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 and 18 are B, 15 is G♯, 17 is A♯ (5 cents sharp) and 19 is C (2 cents flat). 7 and 14, 11, 13 and 21 fall between the piano’s keys: 7 is a G about 31 cents flat, 11 a D♯ about 49 cents flat, 13 an F about 41 cents sharp and 21 a D about 29 cents flat, and the labels say so. So 9:6:4:8 is heard as B, E, A and A, and 4:5:6 is a just major triad.</dd>
+     <dt>Hear</dt><dd>Each layer of n notes plays the note of harmonic n of A (harmonic n is n times the lowest frequency), moved up or down by octaves into one calm range, A2 to A3 (110 to 220 Hz), so octaves sound the same and nothing is shrill. 1, 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 and 18 are B, 15 is G♯, 17 is A♯ (5 cents sharp) and 19 is C (2 cents flat). 7 and 14, 11, 13 and 21 fall between the piano’s keys: 7 is a G about 31 cents flat, 11 a D♯ about 49 cents flat, 13 an F about 41 cents sharp and 21 a D about 29 cents flat, and the labels say so. So 9:6:4:8 is heard as B, E and A, and 4:5:6 is a just major triad. Choose the sound under Tempo: warm mallet, felt keys, soft marimba, soft strings, a warm pad or a pure tone.</dd>
      <dt>Why 9:6:4:8</dt><dd>9:8 is a major tone. Spelled out, 9:6 and 6:4 are both 3:2, perfect fifths, and 4:8 is an octave down: two fifths up, one octave down.</dd>
      <dt>See</dt><dd>Arrange the stack high on top or low on top, and the notation slopes up or down with it. The beat layer is marked, and its count is under the drawing.</dd>
      <dt>Feel</dt><dd>With Vibrate on, one short buzz when every layer starts together.</dd>
