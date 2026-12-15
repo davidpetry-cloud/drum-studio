@@ -31,6 +31,7 @@ void near(String what, double got, double want, [double tol = 1e-6]) {
 }
 
 void main() {
+  checkPagePolicies();
   rhythm();
   trainers();
   sequencer();
@@ -957,4 +958,51 @@ void soundKits() {
     })!.sound,
     const SoundFeel(pitch: 12),
   );
+}
+
+/// Every page keeps the strict security policy, so a protection can't
+/// silently disappear (David's Security Standard, layer 2).
+void checkPagePolicies() {
+  const need = [
+    "default-src 'none'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "connect-src 'none'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+    'upgrade-insecure-requests',
+  ];
+  for (final page in ['index.html', 'tuning.html', 'lab.html']) {
+    final html = File('../$page').readAsStringSync();
+    final csp = RegExp(
+      r'http-equiv="Content-Security-Policy" content="([^"]*)"',
+    ).allMatches(html).map((m) => m.group(1)!).toList();
+    check('$page has one security policy', csp.length, 1);
+    if (csp.isEmpty) continue;
+    for (final d in need) {
+      check('$page policy has $d', csp.single.contains(d), true);
+    }
+    check(
+      "$page allows no 'unsafe-' sources",
+      csp.single.contains('unsafe-'),
+      false,
+    );
+    check(
+      '$page has no inline style attributes',
+      html.contains(' style="'),
+      false,
+    );
+    check('$page has no <style> blocks', html.contains('<style'), false);
+    check(
+      '$page has no inline scripts',
+      RegExp(r'<script(?![^>]*\bsrc=)[^>]*>').hasMatch(html),
+      false,
+    );
+    check(
+      '$page has no inline event handlers',
+      RegExp(r'\son[a-z]+="').hasMatch(html),
+      false,
+    );
+  }
 }

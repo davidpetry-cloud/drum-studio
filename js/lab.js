@@ -474,22 +474,22 @@ const S_MAX=6,S_MIN=2;
 function parseStack(s){const t=s.trim();if(!/^\d{1,2}[mb]{0,2}(\s*:\s*\d{1,2}[mb]{0,2}){1,5}$/i.test(t))return{err:'Write 2 to 6 layers joined with :, like 9:6:4:8.'};
  const L=[];for(const part of t.split(':')){const m=/^(\d{1,2})([mb]{0,2})$/i.exec(part.trim());const f=m[2].toLowerCase();
   if(f==='mm'||f==='bb')return{err:'Use m and b at most once on each layer.'};L.push({n:+m[1],m:f.includes('m'),b:f.includes('b')})}
- if(L.some(l=>l.n<2||l.n>16))return{err:'Each layer needs 2 to 16 notes.'};
+ if(L.some(l=>l.n<1||l.n>21))return{err:'Each layer needs 1 to 21 notes.'};
  const nb=L.filter(l=>l.b).length;if(nb>1)return{err:'Mark only one layer with b, the beat.'};if(!nb)L[L.length-1].b=true;
- if(L.reduce((a,l)=>a*l.n/gcd(a,l.n),1)>5040)return{err:'Those layers take too long to line up. Try smaller or more related numbers.'};
  return{L}}
 function sCode(L){const last=L.length-1;return L.map((l,k)=>l.n+(l.m?'m':'')+(l.b&&k!==last?'b':'')).join(':')}
-function HNAME(m){let o=m;while(o%2===0)o/=2;return{1:'A',3:'E',5:'C♯',9:'B',15:'G♯'}[o]||''}
+function HNAME(m){let o=m;while(o%2===0)o/=2;return{1:'A',3:'E',5:'C♯',7:'G−31¢',9:'B',11:'D♯−49¢',13:'F+41¢',15:'G♯',17:'A♯+5¢',19:'C−2¢',21:'D−29¢'}[o]||''}
 function IVL(a,b){const g=gcd(a,b),p=Math.max(a,b)/g,q=Math.min(a,b)/g;
- const nm={'1:1':'unison','2:1':'an octave','3:2':'a perfect fifth','4:3':'a perfect fourth','5:4':'a major third','9:8':'a major tone'}[p+':'+q];
+ const nm={'1:1':'unison','2:1':'an octave','3:1':'an octave and a fifth','4:1':'two octaves','8:1':'three octaves','16:1':'four octaves','3:2':'a perfect fifth','4:3':'a perfect fourth','5:4':'a major third','9:8':'a major tone'}[p+':'+q];
  return (g>1?` = ${a/g}:${b/g}`:'')+(nm?`, ${nm}.`:'.')}
 /* How a layer of n notes in B beats is written: a plain or dotted note, or a tuplet n:m of a power-of-two
    note value (the first number is the notes in the bracket, the second the normal notes they last as long as). */
 const VAL={4:'whole notes',2:'half notes',1:'quarter notes',.5:'eighth notes',.25:'16th notes',.125:'32nd notes'};
 function sWrite(n,B){const d=B/n;for(const v of[4,2,1,.5,.25,.125]){if(Math.abs(d-v)<1e-9)return{v,dot:false,t:null};if(Math.abs(d-1.5*v)<1e-9)return{v,dot:true,t:null}}
+ if(n===1)return{v:4,dot:false,t:null,hold:true};
  let v=.125;while(v<d-1e-9&&v<4)v*=2;if(Number.isInteger(B/v))return{v,dot:false,t:[n,B/v]};
  const lo=v/2;if(lo>=d/2&&Number.isInteger(B/lo))return{v:lo,dot:false,t:[n,B/lo]};return{v,dot:false,t:[n,null]}}
-function sWords(n,B){const w=sWrite(n,B);if(!w.t)return(w.dot?'dotted ':'')+VAL[w.v];
+function sWords(n,B){const w=sWrite(n,B);if(w.hold)return`one note held for all ${B} beats`;if(!w.t){const nm=(w.dot?'dotted ':'')+VAL[w.v];return n===1?(/^[ae]/.test(nm)?'an ':'a ')+nm.replace(/s$/,''):nm}
  if(w.t[1]===null)return`${n} ${VAL[w.v]} spread evenly over ${B} beats`;
  const g=gcd(w.t[0],w.t[1]);return`${VAL[w.v]}, ${n} in the time of ${w.t[1]}${w.t[0]===3&&w.t[1]===2?' (triplets)':` (${/^(8|11|18)$/.test(String(w.t[0]))?'an':'a'} ${w.t[0]}:${w.t[1]} tuplet${g>1&&w.t[0]/g===3&&w.t[1]/g===2?', which are triplets':''})`}`}
 let sL=[],hBus=null;
@@ -517,8 +517,8 @@ function sBuild(){const viz=$('s-viz'),desc=$('s-desc');viz.replaceChildren();de
  if(r.err){$('s-sum').textContent='Fix the stack code to see the pattern.';viz.setAttribute('viewBox','0 0 360 60');return false}
  sL=r.L;const L=sL,n=L.length,bk=L.findIndex(l=>l.b),B=L[bk].n,N=L.reduce((a,l)=>a*l.n/gcd(a,l.n),1);
  const W=320,X0=30,LH=66,TOP=46,LY=k=>TOP+k*LH,H=LY(n-1)+46,x=u=>X0+W*u/N;viz.setAttribute('viewBox',`0 0 360 ${H}`);
- const ev=[];for(let u=0;u<N;u++){const on=[];L.forEach((l,k)=>{if(u%(N/l.n)===0)on.push(k)});if(!on.length)continue;
-  ev.push({u,b:u*B/N,on,hs:on.filter(k=>!L[k].m).map(k=>L[k].n),start:u===0,id:ev.length})}
+ const at=new Map();L.forEach((l,k)=>{for(let j=0;j<l.n;j++){const u=j*(N/l.n);if(!at.has(u))at.set(u,[]);at.get(u).push(k)}});
+ const ev=[...at.keys()].sort((a,c)=>a-c).map((u,id)=>{const on=at.get(u);return{u,b:u*B/N,on,hs:on.filter(k=>!L[k].m).map(k=>L[k].n),start:u===0,id}});
  const idAt=new Map(ev.map(e=>[e.u,e.id]));
  const add=(p,t,a)=>{const e=svgEl(t,a);p.append(e);return e};
  L.forEach((l,k)=>{const y=LY(k),g=add(viz,'g',{class:'lane'+(l.m?' mu':'')+(l.b?' bt':'')});
@@ -536,7 +536,7 @@ function sBuild(){const viz=$('s-viz'),desc=$('s-desc');viz.replaceChildren();de
  sInfo={text:L.map(l=>l.n).join(':')};
  $('s-sum').textContent=`${sInfo.text}: ${B} beats a cycle, counted on layer ${bk+1}`+(live<n?`, ${n-live} muted`:'')+(live===0?' (all silent)':'');
  const li=t=>{const e=document.createElement('li');e.textContent=t;desc.append(e)};
- L.forEach((l,k)=>li(`Layer ${k+1}: ${l.n} notes, one every ${frac(B,l.n)} ${frac(B,l.n)==='1'?'beat':'beats'}, written as ${sWords(l.n,B)}, sounding harmonic ${l.n}${HNAME(l.n)?' ('+HNAME(l.n)+')':''}${l.b?'. This is the beat':''}${l.m?'. Muted':''}.`));
+ L.forEach((l,k)=>li(`Layer ${k+1}: ${l.n===1?`1 note, once a cycle`:`${l.n} notes, one every ${frac(B,l.n)} ${frac(B,l.n)==='1'?'beat':'beats'}`}, written as ${sWords(l.n,B)}, sounding harmonic ${l.n}${HNAME(l.n)?' ('+HNAME(l.n)+')':''}${l.b?'. This is the beat':''}${l.m?'. Muted':''}.`));
  for(let k=0;k+1<n;k++)li(`Layers ${k+1} and ${k+2}: ${L[k].n}:${L[k+1].n}${IVL(L[k].n,L[k+1].n)}`);
  li(gg>1?`Every layer lands together ${gg} times a cycle.`:'Every layer lands together once a cycle, on beat 1.');
  if(sRun)sNext={ev,cyc:B,info:sInfo};else{sEv=ev;sCyc=B}
