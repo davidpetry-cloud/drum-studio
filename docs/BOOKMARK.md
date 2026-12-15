@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-15, evening (count-in, calmer struck stack sounds and Save MIDI live; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-15, night (Phrase builder removed, Space from anywhere, ivory and clay light theme live; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v22` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v23` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -79,7 +79,18 @@ changed).
 
 ## Start here next time (2026-12-15, later)
 
-Everything is merged and published to GitHub Pages (cache `ds-v22`); no pull requests are open.
+Everything is merged and published to GitHub Pages (cache `ds-v23`); no pull requests are open.
+
+**Done at night (#58):**
+- **Phrase builder removed** from the Lab (below).
+- **Metronome keys:** Space starts and stops from anywhere on the Metronome page, except while typing in a
+  menu or box or on a tick box (Space ticks it); buttons still press with Enter; holding Space doesn't
+  flutter; Esc stops. The Lab's Space is unchanged (only when no button has focus), so it doesn't start
+  the Lab metronome while you work in the Harmonic stack.
+- **Light theme** on all three pages now matches the Lydian Chromatic Explorer: ivory page (`#faf9f5`),
+  white cards, near-black text and a deep clay accent `#8f4129` (one shade deeper than Lydian's
+  `#9e4a30` so it keeps 5:1 on the darkest band). Panels and cards have firmer edges (`--edge-panel`
+  in `css/studio.css`, `--pedge` in `css/lab.css`). Dark theme unchanged.
 
 **Phrase builder removed (cache `ds-v23`):** David asked to do away with it for now; the Metronome's
 beat levels are enough for phrasing. It can come back from git history (last in `b81e7d8`). Its stroke
@@ -128,6 +139,7 @@ as samples), but they can play these files. Next: David records his own samples;
   polyrhythm, music-theory, harmonic-series, music-practice, accessibility, pwa, offline-first, dart.
 - Listen to the new struck stack sounds on the phone and through the PA, and say if any is still
   too long or harsh.
+- Look at the new ivory and clay light theme (sun/moon button) on the phone and in daylight.
 - Decide on real recordings: the free CC0 VCSL library (congas, bongos, cajón, woodblocks,
   shakers, marimba; no tabla) or David's own recordings, then a sample player can replace the
   synthesised sounds. GarageBand sounds can't be shipped (licence).
