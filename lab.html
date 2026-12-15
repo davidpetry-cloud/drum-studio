@@ -10,7 +10,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lab: Hear, See and Feel · Drum Studio</title>
-<meta name="description" content="A drummer's lab: a metronome you can hear, see and feel, a polyrhythm lab with music notation, a harmonic stack that turns rhythms like 9:8 into chords, and a phrase builder with conga, tabla and kit sounds. Works offline, by keyboard and screen reader.">
+<meta name="description" content="A drummer's lab: a metronome you can hear, see and feel, a polyrhythm lab with music notation, and a harmonic stack that turns rhythms like 9:8 into chords. Works offline, by keyboard and screen reader.">
 <meta name="author" content="David Petry">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#080a0e">
@@ -92,7 +92,7 @@
       <button class="chip" id="f-vib" aria-pressed="false" aria-describedby="vibnote"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 9v6M20 9v6M1.5 10.5v3M22.5 10.5v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Vibrate</button>
      </div>
      <label class="plab kitpick">Sound kit<select id="kit" aria-describedby="kitnote"><option value="soft">Soft tones</option></select></label>
-     <p id="kitnote" class="small">Used by the Metronome, Polyrhythm lab and Phrase builder. Picking one plays a short preview.</p>
+     <p id="kitnote" class="small">Used by the Metronome and Polyrhythm lab. Picking one plays a short preview.</p>
      <p id="vibnote" class="small" hidden></p>
      <label class="check"><input type="checkbox" id="big" aria-describedby="flashnote"><span>Flash the whole screen<br><span id="flashnote" class="small">Safe flash: never more than 3 flashes a second.</span></span></label>
     </fieldset>
@@ -301,76 +301,6 @@
  </div>
 </section>
 
-<section class="band pt0" aria-labelledby="f-h">
- <div class="wrap main">
-  <section id="phrase" class="device" aria-labelledby="f-h">
-   <div class="inner">
-    <div class="head"><h2 id="f-h">Phrase builder</h2><p class="small">Compose a 1 to 4 bar phrase, one cell per subdivision. Tempo, Sound, Light and Vibrate are shared with the Metronome above.</p></div>
-    <div class="row3">
-     <label>Bars<select id="f-bars"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-     <label>Beats per bar<select id="f-beats"></select></label>
-     <label>Cells per beat<select id="f-sub"><option value="1">Quarters</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4" selected>16ths</option></select></label>
-    </div>
-    <fieldset>
-     <legend class="lab">Play these parts of every beat</legend>
-     <div id="f-pos" class="chips fpos" role="group" aria-describedby="f-poshelp"></div>
-     <p id="f-poshelp" class="small mt8">Switch one off to mute it in every beat, without losing what you wrote there.</p>
-    </fieldset>
-    <fieldset>
-     <legend class="lab">Tap a cell to</legend>
-     <div id="f-mode" class="fmode" role="group" aria-describedby="f-modehelp">
-      <button class="b" data-m="level" aria-pressed="true">Change level</button>
-      <button class="b" data-m="paint" aria-pressed="false">Paint instrument</button>
-     </div>
-     <p class="lab mt8" id="f-brushh">Instrument to paint</p>
-     <div id="f-brush" class="inspick" role="radiogroup" aria-labelledby="f-brushh"></div>
-     <p class="lab mt8" id="f-fillh">Paint it on</p>
-     <div id="f-fill" class="ffill" role="group" aria-labelledby="f-fillh"></div>
-     <p id="f-modehelp" class="small">Tap an instrument to hear it and start painting, then tap a cell or drag across several. On a phone, slide sideways along a row to paint and up or down to scroll. Every cell starts on the kit sound, so a phrase sounds as before until you paint it. Painting a rest turns it into a normal hit, and Undo takes back the last change.</p>
-    </fieldset>
-    <div>
-     <div class="beats-head"><h3 class="lab" id="f-gh">Phrase</h3><span class="fclears"><button class="link" id="f-undo" aria-disabled="true">Undo</button><button class="link" id="f-clearins">Clear instruments</button><button class="link" id="f-clear">Clear phrase</button></span></div>
-     <div id="f-grid" class="fgrid" role="group" aria-labelledby="f-gh" aria-describedby="f-ghint"></div>
-     <p id="f-ghint" class="small mt8">Each cell shows its count on top and its instrument below. With Change level, a tap cycles Accent, Normal, Ghost, Mute, and a drag gives every cell it crosses that same level; with Paint instrument, a tap or drag paints. Arrows move, up and down jump a bar; A, N, G or M sets the level; Enter does what a tap does.</p>
-    </div>
-    <fieldset>
-     <legend class="lab">Start from a template</legend>
-     <div class="chips presets" id="f-tpl" role="group" aria-describedby="f-tplhelp"></div>
-     <p id="f-tplhelp" class="small mt8">A template replaces the bars, beats, cells and phrase. Sources are listed beside the builder.</p>
-    </fieldset>
-    <div>
-     <label for="f-code" class="lab">Phrase code</label>
-     <input id="f-code" class="txt mono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="400" aria-describedby="f-codehelp f-err">
-     <p id="f-codehelp" class="small">A is accent, x normal, g ghost, - mute. An instrument letter can follow a level: As is an accented conga slap. Spaces split beats and | splits bars. Copy it to keep a phrase, paste one back and press Load. Nothing is saved on this device.</p>
-     <details class="small flegend"><summary>Instrument letters</summary><ul id="f-legend"></ul></details>
-     <p id="f-err" class="err" hidden></p>
-     <div class="two">
-      <button class="b" id="f-copy">Copy code</button>
-      <button class="b" id="f-load">Load code</button>
-     </div>
-    </div>
-    <p id="f-midihelp" class="small">Save MIDI saves the phrase as a .mid file, four times through, on the General MIDI drum channel: cells left on the kit sound become snare (accents loud, ghost notes soft), kick, rim, hi-hats, woodblock and cowbell map to their own drums, and shaker becomes maracas. General MIDI has no tabla and fewer conga strokes, so Na and Ge use the high and low bongo, Dha both, Ka the side stick, and slap, heel and tip the nearest conga. Made on your device; nothing is uploaded.</p>
-    <p id="f-pos-now" class="mono small">Not playing</p>
-   </div>
-   <div class="transport"><button class="primary" id="f-play" aria-pressed="false">Play phrase</button><button class="b" id="f-midi" aria-describedby="f-midihelp">Save MIDI</button></div>
-  </section>
-  <aside class="inspect" aria-labelledby="fh-h">
-   <div class="now">
-    <h3 id="fh-h">How it plays</h3>
-    <dl>
-     <dt>Hear</dt><dd>Accent, Normal and Ghost play the chosen Sound kit, or the instrument painted on the cell, from loud to quiet. Mute is a rest. Instruments are synthesised approximations, kept soft like every Lab sound.</dd>
-     <dt>See</dt><dd>The cell that is sounding lights up. The screen flash stays off here, so fast 16ths never strobe.</dd>
-     <dt>Feel</dt><dd>With Vibrate on, a short buzz on accents only, at most 4 a second.</dd>
-     <dt>Spoken</dt><dd>The phrase is described once when it starts, never cell by cell.</dd>
-    </dl>
-   </div>
-   <div class="now">
-    <h3>Template sources</h3>
-    <ul class="small srcs" id="f-src"></ul>
-   </div>
-  </aside>
- </div>
-</section>
 <section class="band notes" aria-labelledby="spec-h">
  <div class="wrap">
   <div class="note">

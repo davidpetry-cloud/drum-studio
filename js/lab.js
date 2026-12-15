@@ -70,7 +70,7 @@ $('beats').addEventListener('change',e=>{const n=+e.target.value;st.levels=Array
 $('sub').addEventListener('change',e=>{st.sub=+e.target.value;subi=0;drawTicks(-1)});
 $('cin').addEventListener('change',e=>{st.cin=+e.target.value});
 $('kit').addEventListener('change',async e=>{kit=KITS[e.target.value]?e.target.value:'soft';showKitNote();say('Sound kit: '+KITS[kit]+'.');
- if(running||pRun||fRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}
+ if(running||pRun||sRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}
  const t=ctx.currentTime+.05;['a','n','g','n'].forEach((v,i)=>click(v,t+i*.3))});
 
 /* ring + ticks */
@@ -121,10 +121,6 @@ function trainerBar(){const t=st.tr;if(!t.on||t.hold||st.bpm>=t.stop||bar===0||b
 
 /* audio */
 function click(v,t){if(window.dsKits&&KITS[kit])dsKits.play(ctx,ctx.destination,kit,v,t)}
-/* Phrase-builder strokes: a fixed table from js/kits.js, each a single lowercase letter that is never a level letter */
-const STROKES=(window.dsKits&&Array.isArray(dsKits.strokes))?dsKits.strokes.filter(x=>/^[a-z]$/.test(x.letter)&&!'xg'.includes(x.letter)):[];
-const STK=Object.fromEntries(STROKES.map(x=>[x.letter,x]));
-function strike(ins,v,t){if(ins&&STK[ins])dsKits.stroke(ctx,ctx.destination,ins,v,t);else click(v,t)}
 function makeClick(){if(counting)return{v:'c',beat,sub:0,count:true};if(subi===0){const l=st.levels[beat];return{v:l,beat,sub:0}}return{v:st.levels[beat]==='m'?'m':'s',beat,sub:subi}}
 function advance(){const spb=60/st.bpm;
  if(counting){next+=spb;beat++;if(beat>=st.beats){beat=0;counting=0}return}
@@ -147,7 +143,7 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  let pat=null;if(c.count)pat=[20,40,20];else pat={a:50,n:25,g:10,m:null}[c.v];if(pendingStep&&c.beat===0&&!c.count){pat=80;pendingStep=false}
  if(st.vib&&canVib&&pat){navigator.vibrate(pat);$('i-feel').textContent=Array.isArray(pat)?'Double pulse':pat+' ms buzz'}else $('i-feel').textContent=!canVib?'No vibration in this browser':!st.vib?'Vibrate off':'Nothing (rest)';
  if(c.beat===0&&!c.count)trainerText()}
-async function start(){if(pRun)pStop(true);if(sRun)sStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
+async function start(){if(pRun)pStop(true);if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
  if(!ctx)return;running=true;queue=[];beat=0;subi=0;bar=0;counting=st.cin?st.beats:0;next=ctx.currentTime+.08;
  timer=setInterval(schedule,25);schedule();frame=requestAnimationFrame(draw);
  for(const b of[$('start')]){b.textContent='Stop';b.setAttribute('aria-pressed','true')}
@@ -277,7 +273,7 @@ function pDraw(){if(!pRun)return;let last=null;
  pFrame=requestAnimationFrame(pDraw)}
 async function pStart(){if(!pBuild())return say('Fix the chain first.');
  if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo, use fewer notes or a lighter subdivision.');
- if(running)stop();if(fRun)fStop(true);if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ if(running)stop();if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  pRun=true;pI=0;pQ=[];pNext=null;pT=ctx.currentTime+.08;pTimer=setInterval(pSched,25);pSched();pFrame=requestAnimationFrame(pDraw);
  const b=$('p-play');b.textContent='Stop pattern';b.setAttribute('aria-pressed','true');
  say(`Playing ${pInfo.text}, at ${st.bpm} BPM${st.psub>1?', with '+SUBN[st.psub]:''}, looping.`)}
@@ -298,159 +294,6 @@ for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('cl
 $('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(b=>b[2]).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
 $('p-clear').addEventListener('click',()=>pSet('3:4',()=>'Chain cleared to one 3:4 block.'));
 pBuild();
-
-/* phrase builder: cells are levels from a fixed list, the code is parsed strictly, nothing is saved */
-let fRun=false,fI=0,fT=0,fTimer=0,fFrame=0,fQ=[],fLit=-1,fBuzz=0;
-const f={bars:0,beats:0,sub:0,cells:[],inst:[],off:new Set(),focus:0,mode:'level',brush:''};
-const SYL={1:[''],2:['','&'],3:['','trip','let'],4:['','e','&','a']};
-const SYLN={'':'beat','&':'and',e:'e',a:'a',trip:'trip',let:'let'};
-const CH={a:'A',n:'x',g:'g',m:'-'},FROM={A:'a',x:'n',X:'n',g:'g',G:'g','-':'m'};
-const TPL=[
- {name:'Quarters, accent on 1',code:'A x x x'},
- {name:'Offbeat eighths',code:'-x -x -x -x'},
- {name:'8th + two 16ths',code:'x-xx x-xx x-xx x-xx'},
- {name:'Two 16ths + 8th',code:'xxx- xxx- xxx- xxx-'},
- {name:'Tresillo',code:'x--x --x-',src:0},
- {name:'Son clave 3-2',code:'x--x --x- --x- x---',src:0},
- {name:'Son clave 2-3',code:'--x- x--- x--x --x-',src:0},
- {name:'Rumba clave 3-2',code:'x--x ---x --x- x---',src:0},
- {name:'Tumbao (congas)',code:'ghgpAsgp ghgpxoxo ghgpAsgp ghgpxoxo',src:1}];
-const SRC=[{t:'Clave (rhythm), Wikipedia: son clave on 1, 1a, 2&, 3&, 4; rumba clave on 1, 1a, 2a, 3&, 4; tresillo is the first three strokes of son clave; 2-3 swaps the halves. It cites Peñalosa, The Clave Matrix (2009), and notes some debate over writing rumba clave in 4/4.',h:'https://en.wikipedia.org/wiki/Clave_(rhythm)'},
- {t:'Conga, Wikipedia: the basic tumbao over 1 e & a 2 e & a is heel, tip, slap, tip, heel, tip, open, open (citing Mauleón, Salsa Guidebook, 1993). The article calls heel and tip touch tones, made by just touching the head, so the template plays them as ghost notes. It also names the open, slap and bass tones.',h:'https://en.wikipedia.org/wiki/Conga'},
- {t:'Tabla, Wikipedia: Na is struck on the dayan, Ge (Ghe) is the resonant bayan stroke, Ka is the bayan’s flat, non-resonant stroke, and Dha is Na with Ge together. The strokes here are synthesised approximations.',h:'https://en.wikipedia.org/wiki/Tabla'}];
-const fTotal=()=>f.bars*f.beats*f.sub;
-const fLvl=i=>f.off.has(i%f.sub)?'m':f.cells[i];
-function fDefault(bar,bt,k){return k?'g':bt?'n':'a'}
-function fResize(bars,beats,sub){const old=f,cells=[],inst=[];
- for(let b=0;b<bars;b++)for(let t=0;t<beats;t++)for(let k=0;k<sub;k++){const keep=b<old.bars&&t<old.beats&&k<old.sub,j=(b*old.beats+t)*old.sub+k;cells.push(keep?old.cells[j]:fDefault(b,t,k));inst.push(keep?old.inst[j]||'':'')}
- if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.inst=inst;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
- $('f-bars').value=bars;$('f-beats').value=beats;$('f-sub').value=sub;fDraw()}
-const insName=i=>STK[f.inst[i]]?STK[f.inst[i]].name.toLowerCase():'kit sound';
-const fSh=i=>f.cells[i]==='m'?'':(STK[f.inst[i]]?STK[f.inst[i]].short:'Kit');
-const fLab=i=>`${fName(i)}: ${LV[f.cells[i]]}${f.cells[i]==='m'?'':', '+insName(i)}${f.off.has(i%f.sub)?', part switched off':''}`;
-const bName=()=>f.brush&&STK[f.brush]?STK[f.brush].name:'Kit sound';
-function fName(i){const k=i%f.sub,t=Math.floor(i/f.sub)%f.beats,b=Math.floor(i/f.sub/f.beats),sy=SYL[f.sub][k];return`Bar ${b+1}, beat ${t+1}${sy?', '+sy:''}`}
-function fDraw(){let h='';
- for(let b=0;b<f.bars;b++){h+=`<div class="fbar"><span class="fbl">Bar ${b+1}</span>`;
-  for(let t=0;t<f.beats;t++){h+='<div class="fbeat">';
-   for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=f.cells[i],off=f.off.has(k);
-    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fLab(i)}"><span>${SYL[f.sub][k]||t+1}</span><span class="ins">${fSh(i)}</span></button>`}
-   h+='</div>'}
-  h+='</div>'}
- $('f-grid').innerHTML=h;
- $('f-pos').innerHTML=SYL[f.sub].map((sy,k)=>`<button class="chip mono" data-k="${k}" aria-pressed="${!f.off.has(k)}" aria-label="The ${SYLN[sy]} of every beat">${sy||'Beat'}</button>`).join('');
- const fl=SYL[f.sub].map((sy,k)=>`<button class="chip" data-k="${k}"${sy==='&'?' aria-label="Every &amp;, the and of each beat"':''}>Every ${sy==='&'?'&amp;':sy||'beat'}</button>`);
- if(f.sub>1)fl.push('<button class="chip" data-k="all">Every cell</button>');
- $('f-fill').innerHTML=fl.join('');
- if(document.activeElement!==$('f-code'))$('f-code').value=fCode()}
-function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=fLvl(i);g+=CH[l]+(l!=='m'&&STK[f.inst[i]]?f.inst[i]:'')};bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
-function fParse(str){if(str.length>400)return{err:'That code is too long. Use up to 4 bars.'};
- const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
- if(!bars.length||!bars[0].length)return{err:'Type a phrase, like A x x x.'};
- if([...str].some(c=>!(c in FROM)&&!STK[c]&&!/[\s|]/.test(c)))return{err:'Use A, x, g and - for levels, an instrument letter after a level, spaces between beats and | between bars.'};
- if(bars.length>4)return{err:'Use up to 4 bars.'};
- const split=g=>{const out=[];for(const c of g){if(c in FROM)out.push([FROM[c],'']);else if(STK[c]&&out.length&&!out[out.length-1][1])out[out.length-1][1]=c;else return null}return out};
- const first=split(bars[0][0]),beats=bars[0].length;
- if(!first)return{err:'Bar 1, beat 1: each instrument letter goes straight after a level, like As for an accented slap.'};
- const sub=first.length;
- if(beats<2||beats>9)return{err:'Use 2 to 9 beats in a bar.'};
- if(sub<1||sub>4)return{err:'Use 1 to 4 cells per beat.'};
- const cells=[],inst=[];for(let b=0;b<bars.length;b++){if(bars[b].length!==beats)return{err:`Bar ${b+1} needs ${beats} beats, like bar 1.`};
-  for(let t=0;t<beats;t++){const g=split(bars[b][t]);
-   if(!g)return{err:`Bar ${b+1}, beat ${t+1}: each instrument letter goes straight after a level, like As for an accented slap.`};
-   if(g.length!==sub)return{err:`Bar ${b+1}, beat ${t+1} needs ${sub} cells, like the first beat.`};
-   for(const[l,ins]of g){if(l==='m'&&ins)return{err:`Bar ${b+1}, beat ${t+1}: a rest (-) can't have an instrument.`};cells.push(l);inst.push(ins)}}}
- return{bars:bars.length,beats,sub,cells,inst}}
-function fLoad(str,msg){const r=fParse(str),inp=$('f-code');$('f-err').hidden=!r.err;$('f-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
- if(r.err){say(r.err);return}
- fSnap();f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.inst=r.inst;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
-const fs$=i=>$('f-grid').querySelector(`[data-i="${i}"]`);
-/* Undo: up to 30 earlier states of the phrase, kept in memory only */
-const fHist=[];
-function fSnap(){if(!fTotal())return;fHist.push({bars:f.bars,beats:f.beats,sub:f.sub,cells:f.cells.slice(),inst:f.inst.slice(),off:[...f.off]});if(fHist.length>30)fHist.shift();$('f-undo').setAttribute('aria-disabled','false')}
-$('f-undo').addEventListener('click',()=>{const s=fHist.pop();if(!s){say('Nothing to undo.');return}
- Object.assign(f,{bars:s.bars,beats:s.beats,sub:s.sub,cells:s.cells,inst:s.inst,off:new Set(s.off)});f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
- $('f-bars').value=s.bars;$('f-beats').value=s.beats;$('f-sub').value=s.sub;fDraw();$('f-undo').setAttribute('aria-disabled',String(!fHist.length));say('Undone.')});
-function fRefresh(i){const c=fs$(i);if(!c)return;c.className=`step ${f.cells[i]}${f.off.has(i%f.sub)?' off':''}${i===fLit?' lit':''}`;c.setAttribute('aria-label',fLab(i));c.lastElementChild.textContent=fSh(i)}
-function fSet(i,l){fSnap();f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
-function fPaint(i){fSnap();f.inst[i]=f.brush;const wasRest=f.cells[i]==='m';if(wasRest)f.cells[i]='n';f.focus=i;fDraw();fs$(i).focus();
- say(fName(i)+': '+insName(i)+(wasRest?', now a normal hit':'')+(f.off.has(i%f.sub)?', but this part is switched off':''))}
-/* Drag to paint: a stroke paints (or sets one level on) every cell it crosses. Touch strokes start
-   only once the finger moves sideways onto another cell or lifts, so a vertical swipe still scrolls. */
-let fDrag=null,fPtrAt=0;
-function fApply(d,i){if(d.done.has(i))return;d.done.add(i);
- if(d.paint){if(f.cells[i]==='m'){f.cells[i]='n';d.woke++}f.inst[i]=f.brush}else f.cells[i]=d.l;f.focus=i;fRefresh(i)}
-function fBegin(d){if(d.live)return;d.live=true;fSnap();if(!d.paint)d.l=ORDER[(ORDER.indexOf(f.cells[d.start])+1)%4];fApply(d,d.start)}
-function fStepAt(x,y){const el=document.elementFromPoint(x,y),c=el&&el.closest?el.closest('.step'):null;return c&&$('f-grid').contains(c)?+c.dataset.i:null}
-function fFinish(d){fPtrAt=performance.now();if(!d.live)return;fDraw();const s=fs$(f.focus);if(s)s.focus({preventScroll:true});const n=d.done.size,i=d.start;
- if(n===1)say(fName(i)+': '+(d.paint?insName(i)+(d.woke?', now a normal hit':''):LV[d.l])+(f.off.has(i%f.sub)?', but this part is switched off':''));
- else say(d.paint?`${bName()} on ${n} cells${d.woke?`; ${d.woke} rests became normal hits`:''}.`:`${n} cells set to ${LV[d.l]}.`)}
-$('f-grid').addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button!==0||fDrag)return;const c=e.target.closest('.step');if(!c)return;
- const d=fDrag={start:+c.dataset.i,done:new Set(),paint:f.mode==='paint',l:null,live:false,woke:0,id:e.pointerId};
- try{$('f-grid').setPointerCapture(e.pointerId)}catch(err){}
- if(e.pointerType!=='touch'){e.preventDefault();fBegin(d)}});
-$('f-grid').addEventListener('pointermove',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;const i=fStepAt(e.clientX,e.clientY);if(i===null||(!d.live&&i===d.start))return;fBegin(d);fApply(d,i)});
-$('f-grid').addEventListener('pointerup',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;fDrag=null;fBegin(d);fFinish(d)});
-$('f-grid').addEventListener('pointercancel',e=>{const d=fDrag;if(!d||e.pointerId!==d.id)return;fDrag=null;fFinish(d)});
-$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c||(e.detail&&performance.now()-fPtrAt<700))return;const i=+c.dataset.i;if(f.mode==='paint')fPaint(i);else fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
-$('f-grid').addEventListener('keydown',e=>{const c=e.target.closest('.step');if(!c||e.ctrlKey||e.metaKey||e.altKey)return;const i=+c.dataset.i,n=fTotal(),row=f.beats*f.sub;let j=null;
- if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i-1+n)%n;else if(e.key==='ArrowDown')j=(i+row)%n;else if(e.key==='ArrowUp')j=(i-row+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
- if(j!==null){e.preventDefault();e.stopPropagation();f.focus=j;fDraw();fs$(j).focus();return}
- const k=e.key.toLowerCase();if(ORDER.includes(k)){e.preventDefault();e.stopPropagation();fSet(i,k)}});
-$('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;fSnap();const k=+c.dataset.k,on=f.off.has(k);on?f.off.delete(k):f.off.add(k);fDraw();
- $('f-pos').querySelector(`[data-k="${k}"]`).focus();say(`The ${SYLN[SYL[f.sub][k]]} of every beat ${on?'plays':'is muted'}.`)});
-for(let i=2;i<=9;i++)$('f-beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
-for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>{fSnap();fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value)});
-$('f-clear').addEventListener('click',()=>{fSnap();f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.inst=f.inst.map(()=>'');f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes, all on the kit sound.')});
-$('f-clearins').addEventListener('click',()=>{fSnap();f.inst=f.inst.map(()=>'');fDraw();say('Every cell is back on the kit sound.')});
-function fMode(m,quiet){f.mode=m;for(const b of $('f-mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);if(!quiet)say(m==='paint'?`Tapping or dragging now paints ${f.brush?STK[f.brush].name:'the kit sound'}.`:'Tapping a cell now changes its level.')}
-$('f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fMode(b.dataset.m)});
-/* Instrument chips: a radio group (arrows move and pick; a tap or Enter also previews the sound) */
-const BRUSH=[{letter:'',name:'Kit sound',label:'Kit',group:''},...STROKES.map(x=>({letter:x.letter,name:x.name,label:x.name.replace(/^(Conga|Tabla) /,'').replace(/^./,m=>m.toUpperCase()),group:x.group}))];
-(function fillBrush(){const box=$('f-brush');let row=null,g=null;
- for(const x of BRUSH){if(row===null||x.group!==g){g=x.group;const w=document.createElement('div');w.className='insgrp';
-   if(g){const h=document.createElement('span');h.className='insg';h.setAttribute('aria-hidden','true');h.textContent=g;w.append(h)}
-   row=document.createElement('div');row.className='insrow';w.append(row);box.append(w)}
-  const b=document.createElement('button');b.type='button';b.className='chip inschip';b.setAttribute('role','radio');b.dataset.l=x.letter;b.textContent=x.label;
-  if(x.label!==x.name)b.setAttribute('aria-label',x.name);row.append(b)}
- const leg=$('f-legend');for(const x of STROKES){const li=document.createElement('li'),c=document.createElement('code');c.textContent=x.letter;li.append(c,' '+x.name);leg.append(li)}})();
-const fChips=()=>[...$('f-brush').querySelectorAll('.inschip')];
-function fBrushSync(){for(const b of fChips()){const on=b.dataset.l===f.brush;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}}
-function fPick(l){f.brush=STK[l]?l:'';fBrushSync();fMode('paint',true)}
-$('f-brush').addEventListener('click',async e=>{const b=e.target.closest('.inschip');if(!b)return;fPick(b.dataset.l);say(`Painting ${bName()}. Tap or drag across cells.`);
- if(running||pRun||fRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}strike(f.brush,'n',ctx.currentTime+.03)});
-$('f-brush').addEventListener('keydown',e=>{const all=fChips(),i=all.indexOf(e.target);if(i<0||e.ctrlKey||e.metaKey||e.altKey)return;let j=null;
- if(e.key==='ArrowRight'||e.key==='ArrowDown')j=(i+1)%all.length;else if(e.key==='ArrowLeft'||e.key==='ArrowUp')j=(i-1+all.length)%all.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=all.length-1;
- if(j===null)return;e.preventDefault();e.stopPropagation();fPick(all[j].dataset.l);all[j].focus()});
-fBrushSync();
-/* Fill a part: paint the brush on one position of every beat, or on every cell */
-$('f-fill').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.k;fSnap();let n=0,woke=0;
- for(let i=0;i<fTotal();i++)if(k==='all'||i%f.sub===+k){if(f.cells[i]==='m'){f.cells[i]='n';woke++}f.inst[i]=f.brush;n++}
- fDraw();const again=$('f-fill').querySelector(`[data-k="${k}"]`);if(again)again.focus();
- const sy=k==='all'?null:SYL[f.sub][+k],where=k==='all'?'every cell':sy?`the ${SYLN[sy]} of every beat`:'every beat';
- say(`${bName()} on ${where}, ${n} cells${woke?`; ${woke} rests became normal hits`:''}${k!=='all'&&f.off.has(+k)?'. That part is switched off, so switch it back on to hear it':''}.`)});
-$('f-tpl').innerHTML=TPL.map((t,i)=>`<button class="chip" data-t="${i}">${t.name}</button>`).join('');
-$('f-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=TPL[+c.dataset.t];fLoad(t.code,t.name+' loaded.')});
-for(const s of SRC){const li=document.createElement('li'),a=document.createElement('a');a.href=s.h;a.textContent=s.t;li.append(a);$('f-src').append(li)}
-$('f-load').addEventListener('click',()=>fLoad($('f-code').value));
-$('f-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fLoad($('f-code').value)}});
-$('f-copy').addEventListener('click',async()=>{const v=fCode();$('f-code').value=v;try{await navigator.clipboard.writeText(v);say('Phrase code copied.')}catch(e){$('f-code').focus();$('f-code').select();say('Copy blocked here. The code is selected, so copy it yourself.')}});
-function fSched(){const step=60/st.bpm/f.sub;while(fT<ctx.currentTime+.12){const i=fI,l=fLvl(i);if(st.sound&&l!=='m')strike(f.inst[i],l,fT);fQ.push({t:fT,i,l});fT+=step;fI=(fI+1)%fTotal()}}
-function fShow(i){const old=fs$(fLit);if(old)old.classList.remove('lit');fLit=st.light?i:-1;const c=fs$(fLit);if(c)c.classList.add('lit')}
-function fDrawLoop(){if(!fRun)return;let last=null;while(fQ.length&&fQ[0].t<=ctx.currentTime)last=fQ.shift();
- if(last){if(last.i<fTotal())fShow(last.i);
-  if(last.l==='a'&&st.vib&&canVib&&ctx.currentTime-fBuzz>=.25){navigator.vibrate(30);fBuzz=ctx.currentTime}
-  const k=last.i%f.sub,t=Math.floor(last.i/f.sub)%f.beats,b=Math.floor(last.i/f.sub/f.beats),sy=SYL[f.sub][k];
-  $('f-pos-now').textContent=`BAR ${b+1} · BEAT ${t+1}${sy?' · '+sy:''}`}
- fFrame=requestAnimationFrame(fDrawLoop)}
-async function fStart(){if(running)stop();if(pRun)pStop(true);if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
- fRun=true;fI=0;fQ=[];fT=ctx.currentTime+.08;fTimer=setInterval(fSched,25);fSched();fFrame=requestAnimationFrame(fDrawLoop);
- const b=$('f-play');b.textContent='Stop phrase';b.setAttribute('aria-pressed','true');
- say(`Playing the phrase: ${f.bars} bar${f.bars>1?'s':''} of ${f.beats}, ${f.sub} cell${f.sub>1?'s':''} a beat, at ${st.bpm} BPM, looping.`)}
-function fStop(quiet){fRun=false;clearInterval(fTimer);cancelAnimationFrame(fFrame);fQ=[];fShow(-1);fLit=-1;
- $('f-pos-now').textContent='Not playing';const b=$('f-play');b.textContent='Play phrase';b.setAttribute('aria-pressed','false');if(!quiet)say('Phrase stopped.')}
-$('f-play').addEventListener('click',()=>fRun?fStop():fStart());
-fResize(2,4,4);
 
 /* annotations: Tab order drawn from the real page */
 let annOn=false;
@@ -577,7 +420,7 @@ function sDraw(){if(!sRun)return;let last=null;
  sFrame=requestAnimationFrame(sDraw)}
 async function sStart(){if(!sBuild())return say('Fix the stack code first.');
  if(sMinGap(sEv,sCyc)<.04)return say('Too many notes for this tempo. Slow the tempo or use fewer notes.');
- if(running)stop();if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ if(running)stop();if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  sRun=true;sI=0;sQ=[];sNext=null;sT=ctx.currentTime+.08;sCountN=sCount=sCinBeats();sTimer=setInterval(sSched,25);sSched();sFrame=requestAnimationFrame(sDraw);
  const b=$('s-play');b.textContent='Stop stack';b.setAttribute('aria-pressed','true');
  say((sCountN?`Counting in ${sCountN} beats, then playing`:'Playing')+` the stack ${sInfo.text} at ${st.bpm} BPM, looping.`+(sL.every(l=>l.m)?' Every layer is muted, so it is silent.':''))}
@@ -622,8 +465,9 @@ $('s-add').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c|
 sBuild();sRows();
 
 /* ---------- MIDI export: a Standard MIDI File (format 1, 480 ticks a quarter) made on the device and handed
-   to the browser as a download; nothing is uploaded. Drum notes follow the General MIDI percussion map on
-   channel 10, and programs the General MIDI instrument list (Wikipedia's General MIDI article). ---------- */
+   to the browser as a download; nothing is uploaded. Polyrhythm drums follow the General MIDI percussion map
+   on channel 10; stack layers get one channel each, with programs from the General MIDI instrument list
+   (Wikipedia's General MIDI article). ---------- */
 const PPQ=480,VEL={a:112,n:84,g:40};
 const vlq=n=>{const b=[n&127];while((n>>=7))b.unshift((n&127)|128);return b};
 const ascii=t=>[...String(t).replace(/−/g,'-').replace(/¢/g,' cents').replace(/♯/g,'#')].map(c=>c.charCodeAt(0)).filter(c=>c>=32&&c<127).slice(0,60);
@@ -651,8 +495,4 @@ $('s-midi').addEventListener('click',()=>{if(!sBuild())return say('Fix the stack
   for(let r=0;r<REPS;r++)for(let j=0;j<l.n;j++)note(evs,r*B*PPQ+j*gap,len,ch,key,j===0?VEL.a:VEL.n);
   return{name:`Layer ${k+1}: ${l.n} notes, ${HNAME(l.n)||'harmonic '+l.n}${l.b?', beat':''}${l.m?', muted':''}`,evs}});
  mSave(mFile('Drum Studio harmonic stack '+sInfo.text,B,tracks),'stack '+sInfo.text)});
-const GMDRUM={'':[38],o:[63],s:[62],b:[64],h:[64],p:[62],n:[60],e:[61],d:[60,61],k:[37],l:[36],r:[37],c:[42],w:[46],f:[44],y:[76],v:[56],z:[70]};
-$('f-midi').addEventListener('click',()=>{const n=fTotal();if(!n)return;const step=PPQ/f.sub,evs=[];
- for(let r=0;r<REPS;r++)for(let i=0;i<n;i++){const l=fLvl(i);if(l==='m'||!VEL[l])continue;for(const key of(GMDRUM[f.inst[i]||'']||GMDRUM['']))note(evs,(r*n+i)*step,Math.max(30,step/2),9,key,VEL[l])}
- mSave(mFile('Drum Studio phrase',f.beats,[{name:'Phrase (drums)',evs}]),`phrase ${f.bars} bars`)});
 }

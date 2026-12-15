@@ -68,19 +68,11 @@ credit David Petry; commercial use needs permission. Details in
   A count-in (off, 2 or 4 beats, or one cycle) clicks before it starts.
   Sources: Wikipedia's Harmonic series (music), Major second, Major chord
   and Tuplet
-- Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
-  rest), mute a part of every beat, and paint an instrument on any cell:
-  conga open, slap, bass, heel and tip; tabla Na, Ge, Dha and Ka; kick, rim
-  and three hi-hats; woodblock, cowbell and shaker. Pick an instrument with
-  one tap, drag across cells to paint several at once, fill a part of every
-  beat (such as every &) in one go, and undo the last change. Templates include clave
-  and a conga tumbao (sourced from Wikipedia), and a phrase is kept as a short
-  copyable code; nothing is saved on the device
-- Save MIDI: the Polyrhythm lab, Harmonic stack and Phrase builder each save
-  a Standard MIDI File (four times through) to open in GarageBand, Logic or
-  any music app, made on the device with nothing uploaded. Drums use the
-  General MIDI drum map; each stack layer is its own track, tuned with pitch
-  bend so harmonics between the keys stay in tune
+- Save MIDI: the Polyrhythm lab and Harmonic stack each save a Standard MIDI
+  File (four times through) to open in GarageBand, Logic or any music app,
+  made on the device with nothing uploaded. Polyrhythm drums use the General
+  MIDI drum map; each stack layer is its own track, tuned with pitch bend so
+  harmonics between the keys stay in tune
 - The design notes behind it: senses, focus order, contrast, safety
 
 ## How it's built
