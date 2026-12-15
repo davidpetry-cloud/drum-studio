@@ -121,6 +121,10 @@ function trainerBar(){const t=st.tr;if(!t.on||t.hold||st.bpm>=t.stop||bar===0||b
 
 /* audio */
 function click(v,t){if(window.dsKits&&KITS[kit])dsKits.play(ctx,ctx.destination,kit,v,t)}
+/* Phrase-builder strokes: a fixed table from js/kits.js, each a single lowercase letter that is never a level letter */
+const STROKES=(window.dsKits&&Array.isArray(dsKits.strokes))?dsKits.strokes.filter(x=>/^[a-z]$/.test(x.letter)&&!'xg'.includes(x.letter)):[];
+const STK=Object.fromEntries(STROKES.map(x=>[x.letter,x]));
+function strike(ins,v,t){if(ins&&STK[ins])dsKits.stroke(ctx,ctx.destination,ins,v,t);else click(v,t)}
 function makeClick(){if(counting)return{v:'c',beat,sub:0,count:true};if(subi===0){const l=st.levels[beat];return{v:l,beat,sub:0}}return{v:st.levels[beat]==='m'?'m':'s',beat,sub:subi}}
 function advance(){const spb=60/st.bpm;
  if(counting){next+=spb;beat++;if(beat>=st.beats){beat=0;counting=0}return}
@@ -266,7 +270,7 @@ pBuild();
 
 /* phrase builder: cells are levels from a fixed list, the code is parsed strictly, nothing is saved */
 let fRun=false,fI=0,fT=0,fTimer=0,fFrame=0,fQ=[],fLit=-1,fBuzz=0;
-const f={bars:0,beats:0,sub:0,cells:[],off:new Set(),focus:0};
+const f={bars:0,beats:0,sub:0,cells:[],inst:[],off:new Set(),focus:0,mode:'level',brush:''};
 const SYL={1:[''],2:['','&'],3:['','trip','let'],4:['','e','&','a']};
 const SYLN={'':'beat','&':'and',e:'e',a:'a',trip:'trip',let:'let'};
 const CH={a:'A',n:'x',g:'g',m:'-'},FROM={A:'a',x:'n',X:'n',g:'g',G:'g','-':'m'};
@@ -278,44 +282,57 @@ const TPL=[
  {name:'Tresillo',code:'x--x --x-',src:0},
  {name:'Son clave 3-2',code:'x--x --x- --x- x---',src:0},
  {name:'Son clave 2-3',code:'--x- x--- x--x --x-',src:0},
- {name:'Rumba clave 3-2',code:'x--x ---x --x- x---',src:0}];
-const SRC=[{t:'Clave (rhythm), Wikipedia: son clave on 1, 1a, 2&, 3&, 4; rumba clave on 1, 1a, 2a, 3&, 4; tresillo is the first three strokes of son clave; 2-3 swaps the halves. It cites Peñalosa, The Clave Matrix (2009), and notes some debate over writing rumba clave in 4/4.',h:'https://en.wikipedia.org/wiki/Clave_(rhythm)'}];
+ {name:'Rumba clave 3-2',code:'x--x ---x --x- x---',src:0},
+ {name:'Tumbao (congas)',code:'ghgpAsgp ghgpxoxo ghgpAsgp ghgpxoxo',src:1}];
+const SRC=[{t:'Clave (rhythm), Wikipedia: son clave on 1, 1a, 2&, 3&, 4; rumba clave on 1, 1a, 2a, 3&, 4; tresillo is the first three strokes of son clave; 2-3 swaps the halves. It cites Peñalosa, The Clave Matrix (2009), and notes some debate over writing rumba clave in 4/4.',h:'https://en.wikipedia.org/wiki/Clave_(rhythm)'},
+ {t:'Conga, Wikipedia: the basic tumbao over 1 e & a 2 e & a is heel, tip, slap, tip, heel, tip, open, open (citing Mauleón, Salsa Guidebook, 1993). The article calls heel and tip touch tones, made by just touching the head, so the template plays them as ghost notes. It also names the open, slap and bass tones.',h:'https://en.wikipedia.org/wiki/Conga'},
+ {t:'Tabla, Wikipedia: Na is struck on the dayan, Ge (Ghe) is the resonant bayan stroke, Ka is the bayan’s flat, non-resonant stroke, and Dha is Na with Ge together. The strokes here are synthesised approximations.',h:'https://en.wikipedia.org/wiki/Tabla'}];
 const fTotal=()=>f.bars*f.beats*f.sub;
 const fLvl=i=>f.off.has(i%f.sub)?'m':f.cells[i];
 function fDefault(bar,bt,k){return k?'g':bt?'n':'a'}
-function fResize(bars,beats,sub){const old=f,cells=[];
- for(let b=0;b<bars;b++)for(let t=0;t<beats;t++)for(let k=0;k<sub;k++){const keep=b<old.bars&&t<old.beats&&k<old.sub;cells.push(keep?old.cells[(b*old.beats+t)*old.sub+k]:fDefault(b,t,k))}
- if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
+function fResize(bars,beats,sub){const old=f,cells=[],inst=[];
+ for(let b=0;b<bars;b++)for(let t=0;t<beats;t++)for(let k=0;k<sub;k++){const keep=b<old.bars&&t<old.beats&&k<old.sub,j=(b*old.beats+t)*old.sub+k;cells.push(keep?old.cells[j]:fDefault(b,t,k));inst.push(keep?old.inst[j]||'':'')}
+ if(sub!==f.sub)f.off=new Set();f.bars=bars;f.beats=beats;f.sub=sub;f.cells=cells;f.inst=inst;f.focus=Math.min(f.focus,fTotal()-1);if(fRun)fI%=fTotal();
  $('f-bars').value=bars;$('f-beats').value=beats;$('f-sub').value=sub;fDraw()}
+const insName=i=>STK[f.inst[i]]?STK[f.inst[i]].name.toLowerCase():'kit sound';
 function fName(i){const k=i%f.sub,t=Math.floor(i/f.sub)%f.beats,b=Math.floor(i/f.sub/f.beats),sy=SYL[f.sub][k];return`Bar ${b+1}, beat ${t+1}${sy?', '+sy:''}`}
 function fDraw(){let h='';
  for(let b=0;b<f.bars;b++){h+=`<div class="fbar"><span class="fbl">Bar ${b+1}</span>`;
   for(let t=0;t<f.beats;t++){h+='<div class="fbeat">';
    for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=f.cells[i],off=f.off.has(k);
-    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fName(i)}: ${LV[l]}${off?', part switched off':''}">${SYL[f.sub][k]||t+1}</button>`}
+    const sh=l==='m'?'':(STK[f.inst[i]]?STK[f.inst[i]].short:'Kit');
+    h+=`<button class="step ${l}${off?' off':''}${i===fLit?' lit':''}" data-i="${i}" tabindex="${i===f.focus?0:-1}" aria-label="${fName(i)}: ${LV[l]}${l==='m'?'':', '+insName(i)}${off?', part switched off':''}"><span>${SYL[f.sub][k]||t+1}</span><span class="ins">${sh}</span></button>`}
    h+='</div>'}
   h+='</div>'}
  $('f-grid').innerHTML=h;
  $('f-pos').innerHTML=SYL[f.sub].map((sy,k)=>`<button class="chip mono" data-k="${k}" aria-pressed="${!f.off.has(k)}" aria-label="The ${SYLN[sy]} of every beat">${sy||'Beat'}</button>`).join('');
  if(document.activeElement!==$('f-code'))$('f-code').value=fCode()}
-function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++)g+=CH[fLvl((b*f.beats+t)*f.sub+k)];bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
-function fParse(str){const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
+function fCode(){const out=[];for(let b=0;b<f.bars;b++){const bt=[];for(let t=0;t<f.beats;t++){let g='';for(let k=0;k<f.sub;k++){const i=(b*f.beats+t)*f.sub+k,l=fLvl(i);g+=CH[l]+(l!=='m'&&STK[f.inst[i]]?f.inst[i]:'')};bt.push(g)}out.push(bt.join(' '))}return out.join(' | ')}
+function fParse(str){if(str.length>400)return{err:'That code is too long. Use up to 4 bars.'};
+ const bars=str.trim().split('|').map(x=>x.trim().split(/\s+/).filter(Boolean));
  if(!bars.length||!bars[0].length)return{err:'Type a phrase, like A x x x.'};
- if(/[^AxXgG\-\s|]/.test(str))return{err:'Only A, x, g and - can be used, with spaces between beats and | between bars.'};
+ if([...str].some(c=>!(c in FROM)&&!STK[c]&&!/[\s|]/.test(c)))return{err:'Use A, x, g and - for levels, an instrument letter after a level, spaces between beats and | between bars.'};
  if(bars.length>4)return{err:'Use up to 4 bars.'};
- const beats=bars[0].length,sub=bars[0][0].length;
+ const split=g=>{const out=[];for(const c of g){if(c in FROM)out.push([FROM[c],'']);else if(STK[c]&&out.length&&!out[out.length-1][1])out[out.length-1][1]=c;else return null}return out};
+ const first=split(bars[0][0]),beats=bars[0].length;
+ if(!first)return{err:'Bar 1, beat 1: each instrument letter goes straight after a level, like As for an accented slap.'};
+ const sub=first.length;
  if(beats<2||beats>9)return{err:'Use 2 to 9 beats in a bar.'};
  if(sub<1||sub>4)return{err:'Use 1 to 4 cells per beat.'};
- const cells=[];for(let b=0;b<bars.length;b++){if(bars[b].length!==beats)return{err:`Bar ${b+1} needs ${beats} beats, like bar 1.`};
-  for(let t=0;t<beats;t++){const g=bars[b][t];if(g.length!==sub)return{err:`Bar ${b+1}, beat ${t+1} needs ${sub} cells, like the first beat.`};
-   for(const c of g){if(!(c in FROM))return{err:`Only A, x, g and - can be used. Bar ${b+1}, beat ${t+1} has something else.`};cells.push(FROM[c])}}}
- return{bars:bars.length,beats,sub,cells}}
+ const cells=[],inst=[];for(let b=0;b<bars.length;b++){if(bars[b].length!==beats)return{err:`Bar ${b+1} needs ${beats} beats, like bar 1.`};
+  for(let t=0;t<beats;t++){const g=split(bars[b][t]);
+   if(!g)return{err:`Bar ${b+1}, beat ${t+1}: each instrument letter goes straight after a level, like As for an accented slap.`};
+   if(g.length!==sub)return{err:`Bar ${b+1}, beat ${t+1} needs ${sub} cells, like the first beat.`};
+   for(const[l,ins]of g){if(l==='m'&&ins)return{err:`Bar ${b+1}, beat ${t+1}: a rest (-) can't have an instrument.`};cells.push(l);inst.push(ins)}}}
+ return{bars:bars.length,beats,sub,cells,inst}}
 function fLoad(str,msg){const r=fParse(str),inp=$('f-code');$('f-err').hidden=!r.err;$('f-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
  if(r.err){say(r.err);return}
- f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
+ f.off=new Set();f.sub=r.sub;f.bars=r.bars;f.beats=r.beats;f.cells=r.cells;f.inst=r.inst;f.focus=0;if(fRun)fI%=fTotal();fResize(r.bars,r.beats,r.sub);$('f-code').value=fCode();say(msg||'Phrase loaded.')}
 const fs$=i=>$('f-grid').querySelector(`[data-i="${i}"]`);
 function fSet(i,l){f.cells[i]=l;f.focus=i;fDraw();fs$(i).focus();say(fName(i)+': '+LV[l]+(f.off.has(i%f.sub)?', but this part is switched off':''))}
-$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c)return;const i=+c.dataset.i;fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
+function fPaint(i){f.inst[i]=f.brush;const wasRest=f.cells[i]==='m';if(wasRest)f.cells[i]='n';f.focus=i;fDraw();fs$(i).focus();
+ say(fName(i)+': '+insName(i)+(wasRest?', now a normal hit':'')+(f.off.has(i%f.sub)?', but this part is switched off':''))}
+$('f-grid').addEventListener('click',e=>{const c=e.target.closest('.step');if(!c)return;const i=+c.dataset.i;if(f.mode==='paint')fPaint(i);else fSet(i,ORDER[(ORDER.indexOf(f.cells[i])+1)%4])});
 $('f-grid').addEventListener('keydown',e=>{const c=e.target.closest('.step');if(!c||e.ctrlKey||e.metaKey||e.altKey)return;const i=+c.dataset.i,n=fTotal(),row=f.beats*f.sub;let j=null;
  if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i-1+n)%n;else if(e.key==='ArrowDown')j=(i+row)%n;else if(e.key==='ArrowUp')j=(i-row+n)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
  if(j!==null){e.preventDefault();e.stopPropagation();f.focus=j;fDraw();fs$(j).focus();return}
@@ -324,14 +341,22 @@ $('f-pos').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)
  $('f-pos').querySelector(`[data-k="${k}"]`).focus();say(`The ${SYLN[SYL[f.sub][k]]} of every beat ${on?'plays':'is muted'}.`)});
 for(let i=2;i<=9;i++)$('f-beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
 for(const id of['f-bars','f-beats','f-sub'])$(id).addEventListener('change',()=>fResize(+$('f-bars').value,+$('f-beats').value,+$('f-sub').value));
-$('f-clear').addEventListener('click',()=>{f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes.')});
+$('f-clear').addEventListener('click',()=>{f.cells=f.cells.map((_,i)=>fDefault(0,Math.floor(i/f.sub)%f.beats,i%f.sub));f.inst=f.inst.map(()=>'');f.off=new Set();fDraw();say('Phrase cleared to beats and ghost notes, all on the kit sound.')});
+$('f-clearins').addEventListener('click',()=>{f.inst=f.inst.map(()=>'');fDraw();say('Every cell is back on the kit sound.')});
+function fMode(m,quiet){f.mode=m;for(const b of $('f-mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===m);if(!quiet)say(m==='paint'?`Tapping a cell now paints ${f.brush?STK[f.brush].name:'the kit sound'}.`:'Tapping a cell now changes its level.')}
+$('f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fMode(b.dataset.m)});
+(function fillBrush(){const sel=$('f-brush'),kitOpt=document.createElement('option');kitOpt.value='';kitOpt.textContent='Kit sound (the Sound kit above)';sel.append(kitOpt);const groups=new Map();
+ for(const x of STROKES){if(!groups.has(x.group)){const g=document.createElement('optgroup');g.label=x.group;groups.set(x.group,g);sel.append(g)}const o=document.createElement('option');o.value=x.letter;o.textContent=`${x.name} (${x.short})`;groups.get(x.group).append(o)}
+ const leg=$('f-legend');for(const x of STROKES){const li=document.createElement('li'),c=document.createElement('code');c.textContent=x.letter;li.append(c,' '+x.name);leg.append(li)}})();
+$('f-brush').addEventListener('change',e=>{f.brush=STK[e.target.value]?e.target.value:'';fMode('paint')});
+$('f-hear').addEventListener('click',async()=>{try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}strike(f.brush,'n',ctx.currentTime+.03)});
 $('f-tpl').innerHTML=TPL.map((t,i)=>`<button class="chip" data-t="${i}">${t.name}</button>`).join('');
 $('f-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const t=TPL[+c.dataset.t];fLoad(t.code,t.name+' loaded.')});
 for(const s of SRC){const li=document.createElement('li'),a=document.createElement('a');a.href=s.h;a.textContent=s.t;li.append(a);$('f-src').append(li)}
 $('f-load').addEventListener('click',()=>fLoad($('f-code').value));
 $('f-code').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fLoad($('f-code').value)}});
 $('f-copy').addEventListener('click',async()=>{const v=fCode();$('f-code').value=v;try{await navigator.clipboard.writeText(v);say('Phrase code copied.')}catch(e){$('f-code').focus();$('f-code').select();say('Copy blocked here. The code is selected, so copy it yourself.')}});
-function fSched(){const step=60/st.bpm/f.sub;while(fT<ctx.currentTime+.12){const i=fI,l=fLvl(i);if(st.sound&&l!=='m')click(l,fT);fQ.push({t:fT,i,l});fT+=step;fI=(fI+1)%fTotal()}}
+function fSched(){const step=60/st.bpm/f.sub;while(fT<ctx.currentTime+.12){const i=fI,l=fLvl(i);if(st.sound&&l!=='m')strike(f.inst[i],l,fT);fQ.push({t:fT,i,l});fT+=step;fI=(fI+1)%fTotal()}}
 function fShow(i){const old=fs$(fLit);if(old)old.classList.remove('lit');fLit=st.light?i:-1;const c=fs$(fLit);if(c)c.classList.add('lit')}
 function fDrawLoop(){if(!fRun)return;let last=null;while(fQ.length&&fQ[0].t<=ctx.currentTime)last=fQ.shift();
  if(last){if(last.i<fTotal())fShow(last.i);
