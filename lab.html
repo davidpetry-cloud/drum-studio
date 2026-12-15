@@ -246,16 +246,16 @@
       <button class="b" data-m="level" aria-pressed="true">Change level</button>
       <button class="b" data-m="paint" aria-pressed="false">Paint instrument</button>
      </div>
-     <div class="brushrow">
-      <label>Instrument to paint<select id="f-brush"></select></label>
-      <button class="b" id="f-hear">Hear it</button>
-     </div>
-     <p id="f-modehelp" class="small">Pick an instrument, then tap cells to paint it on. Every cell starts on the kit sound, so a phrase sounds as before until you paint it. Painting a rest turns it into a normal hit.</p>
+     <p class="lab mt8" id="f-brushh">Instrument to paint</p>
+     <div id="f-brush" class="inspick" role="radiogroup" aria-labelledby="f-brushh"></div>
+     <p class="lab mt8" id="f-fillh">Paint it on</p>
+     <div id="f-fill" class="ffill" role="group" aria-labelledby="f-fillh"></div>
+     <p id="f-modehelp" class="small">Tap an instrument to hear it and start painting, then tap a cell or drag across several. On a phone, slide sideways along a row to paint and up or down to scroll. Every cell starts on the kit sound, so a phrase sounds as before until you paint it. Painting a rest turns it into a normal hit, and Undo takes back the last change.</p>
     </fieldset>
     <div>
-     <div class="beats-head"><h3 class="lab" id="f-gh">Phrase</h3><span class="fclears"><button class="link" id="f-clearins">Clear instruments</button><button class="link" id="f-clear">Clear phrase</button></span></div>
+     <div class="beats-head"><h3 class="lab" id="f-gh">Phrase</h3><span class="fclears"><button class="link" id="f-undo" aria-disabled="true">Undo</button><button class="link" id="f-clearins">Clear instruments</button><button class="link" id="f-clear">Clear phrase</button></span></div>
      <div id="f-grid" class="fgrid" role="group" aria-labelledby="f-gh" aria-describedby="f-ghint"></div>
-     <p id="f-ghint" class="small mt8">Each cell shows its count on top and its instrument below. With Change level, a tap cycles Accent, Normal, Ghost, Mute; with Paint instrument, a tap paints. Arrows move, up and down jump a bar; A, N, G or M sets the level; Enter does what a tap does.</p>
+     <p id="f-ghint" class="small mt8">Each cell shows its count on top and its instrument below. With Change level, a tap cycles Accent, Normal, Ghost, Mute, and a drag gives every cell it crosses that same level; with Paint instrument, a tap or drag paints. Arrows move, up and down jump a bar; A, N, G or M sets the level; Enter does what a tap does.</p>
     </div>
     <fieldset>
      <legend class="lab">Start from a template</legend>
