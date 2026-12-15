@@ -1,6 +1,6 @@
 # Bookmark: where Drum Studio stands
 
-**Saved:** 2026-12-15 (Phrase builder instruments live; nothing open) · **Owner:** David Petry
+**Saved:** 2026-12-15, later (Harmonic stack, notation and stricter policy live; nothing open) · **Owner:** David Petry
 **To resume:** open a new Claude Code session on this repo and say
 *"Read docs/BOOKMARK.md, then continue."*
 
@@ -28,7 +28,7 @@
   How to Tune): 16px semibold Outfit, 52px tall, the selected one filled amber, 2×2 on phones.
 - **Everywhere:** installable and offline, light/dark themes, title-case headings, "by David Petry"
   byline, WCAG 2.2 AA (0 axe violations). Each page looks the same on every visit (PR #14 fixed
-  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v11` (bump `VERSION` in `sw.js` every patch).
+  the Metronome jumping about 115px on phones after a trip to Tuning). Offline cache: `ds-v18` (bump `VERSION` in `sw.js` every patch).
 
 ## Decisions made (and why)
 
@@ -77,9 +77,44 @@ changed).
   and live sound. David wants the copy **simple: state roles, no years, don't over-explain**.
 - The website is on Cloudflare Workers (free; every merge to `main` goes live). Its old Netlify address forwards to it, so website merges no longer need batching for credits.
 
-## Start here next time (2026-12-15)
+## Start here next time (2026-12-15, later)
 
-Everything is merged and published to GitHub Pages; no pull requests are open in either repo.
+Everything is merged and published to GitHub Pages (cache `ds-v18`); no pull requests are open.
+
+**Done later on 2026-12-15:**
+- **Destination tabs (#47):** bigger Metronome, Tuning and Lab tabs with icons and a one-line
+  invitation on wide screens.
+- **Phrase builder, faster painting (#48):** instrument chips, drag across cells to paint, "Paint it
+  on" (every e, &, a or beat), Undo. Polyrhythm blocks now say what they are (2 quarters : 3
+  quarter-note triplets...), plus **4:3h / 3h:4** (4 quarters : 3 half-note triplets).
+- **3:2d / 2d:3 (#49):** 3 quarters : 2 dotted quarters; the 2:3 family is grouped first.
+- **Polyrhythm notation (#50):** the chain drawn in notes under the dots (triplet brackets, dots, a
+  bar line at each block's 1, room kept after every bar line), lit in time while it plays.
+- **Harmonic stack (#51, #52):** its own Lab section (David's choice). 2 to 6 layers of **1 to 21**
+  notes that start together; each sounds harmonic n of a low A (55 Hz), so 9:6:4:8 is B, E, A, A.
+  Drag rows by the grip (↑/↓ buttons and arrow keys too), tap or drag number chips to add, Mute
+  (stays drawn, faded and labelled), Beat (the layer the tempo counts on), High on top / Low on
+  top (the notation slopes down or up). Each layer is drawn in notes with tuplet brackets (9:8,
+  6:4, 3). Stack code like `9:6m:4:8b`. Harmonics between the piano's keys show cents from
+  Wikipedia's Harmonic series table, moved to A (7 G −31, 11 D♯ −49, 13 F +41, 17 A♯ +5,
+  19 C −2, 21 D −29). Very dense stacks refuse to play at fast tempos and say to slow down.
+- **Security (#52):** all three pages start from `default-src 'none'` and `base-uri 'none'`;
+  `dart/test/checks.dart` now fails the publish if any page loses a policy protection or gains
+  inline scripts, styles or handlers.
+- **README, search descriptions and app description** refreshed (#52).
+
+**For David:**
+- Add GitHub topics (gear next to About; Claude can't set them): drums, metronome, drum-tuning,
+  polyrhythm, music-theory, harmonic-series, music-practice, accessibility, pwa, offline-first, dart.
+- Listen to the Harmonic stack on the phone and through the PA (sine tones; harmonic 1 at 55 Hz
+  is quiet on small speakers).
+
+**Ideas for next time (none started):**
+- Subdivision ticks and a count-in for the Harmonic stack.
+- Save or share stacks and phrases as links (would need a privacy check: nothing is stored today).
+- Move the Lab's hand-written script into Dart so the automated checks cover it.
+
+**Earlier on 2026-12-15:**
 
 **Done 2026-12-15 (PR #45):**
 - **Lab, Phrase builder instrument brush** (David chose this look from two mockups): *Tap a cell to*
