@@ -177,14 +177,15 @@ function frac(p,q){const d=gcd(p,q);p/=d;q/=d;if(q===1)return String(p);const w=
 /* Blocks: q steady quarters against c counter notes; fc = the first number counts the counter-rhythm */
 const BI={'2:3':{q:2,c:3,fc:0,d:'2 quarters against 3 quarter-note triplets'},'3:2':{q:2,c:3,fc:1,d:'3 quarter-note triplets against 2 quarters'},
  '3:4':{q:3,c:4,fc:0,d:'3 quarters against 4 dotted eighths'},'4:3':{q:3,c:4,fc:1,d:'4 dotted eighths against 3 quarters'},
- '4:3h':{q:4,c:3,fc:0,d:'4 quarters against 3 half-note triplets'},'3h:4':{q:4,c:3,fc:1,d:'3 half-note triplets against 4 quarters'}};
+ '4:3h':{q:4,c:3,fc:0,d:'4 quarters against 3 half-note triplets'},'3h:4':{q:4,c:3,fc:1,d:'3 half-note triplets against 4 quarters'},
+ '3:2d':{q:3,c:2,fc:0,d:'3 quarters against 2 dotted quarters'},'2d:3':{q:3,c:2,fc:1,d:'2 dotted quarters against 3 quarters'}};
 function pMode(){return document.querySelector('input[name=pmode]:checked').value}
 function parseGroups(s){const parts=s.split('+').map(x=>x.trim()).filter(Boolean);
  if(!parts.length)return{err:'Add at least one block, like 3:4.'};
  if(parts.length>8)return{err:'Use up to 8 blocks.'};
- const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})(h?)\s*[:\/]\s*(\d{1,2})(h?)$/i.exec(parts[k]);
+ const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})([hd]?)\s*[:\/]\s*(\d{1,2})([hd]?)$/i.exec(parts[k]);
   if(!m)return{err:`Block ${k+1} needs two numbers, like 2:3.`};const n=+m[1],b=+m[3],tok=`${n}${m[2].toLowerCase()}:${b}${m[4].toLowerCase()}`;
-  if(!BI[tok])return{err:`Block ${k+1} isn't one of 2:3, 3:2, 3:4, 4:3, 4:3h or 3h:4.`};g.push([n,b,tok])}
+  if(!BI[tok])return{err:`Block ${k+1} isn't one of 2:3, 3:2, 3:4, 4:3, 4:3h, 3h:4, 3:2d or 2d:3.`};g.push([n,b,tok])}
  return{g}}
 function intIn(id,lo,hi,d){const v=Math.round(+$(id).value);return Number.isFinite(v)&&v>=lo&&v<=hi?v:d}
 function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-desc');desc.replaceChildren();

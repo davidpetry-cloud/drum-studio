@@ -47,7 +47,7 @@ credit David Petry; commercial use needs permission. Details in
 - A metronome you can hear, see and feel: sound, light and vibration fire from
   one audio clock, every control works by keyboard and screen reader, and a
   safe flash limit keeps full-screen flashes under 3 a second
-- Polyrhythm lab: chain 2:3, 3:2, 3:4, 4:3, 4:3h and 3h:4 blocks over steady quarter
+- Polyrhythm lab: chain 2:3, 3:2, 3:4, 4:3, 4:3h, 3h:4, 3:2d and 2d:3 blocks over steady quarter
   notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
   The first number plays on the amber top line, the second on the green line
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
