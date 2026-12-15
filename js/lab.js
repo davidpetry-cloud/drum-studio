@@ -179,6 +179,28 @@ const BI={'2:3':{q:2,c:3,fc:0,d:'2 quarters against 3 quarter-note triplets'},'3
  '3:4':{q:3,c:4,fc:0,d:'3 quarters against 4 dotted eighths'},'4:3':{q:3,c:4,fc:1,d:'4 dotted eighths against 3 quarters'},
  '4:3h':{q:4,c:3,fc:0,d:'4 quarters against 3 half-note triplets'},'3h:4':{q:4,c:3,fc:1,d:'3 half-note triplets against 4 quarters'},
  '3:2d':{q:3,c:2,fc:0,d:'3 quarters against 2 dotted quarters'},'2d:3':{q:3,c:2,fc:1,d:'2 dotted quarters against 3 quarters'}};
+/* Music notation for the chain, drawn as plain SVG shapes under the dots (no font, no library).
+   Kinds: t quarter-note triplets, e dotted eighths, h half-note triplets, d dotted quarters. */
+const NK={'2:3':'t','3:2':'t','3:4':'e','4:3':'e','4:3h':'h','3h:4':'h','3:2d':'d','2d:3':'d'};
+let pX=null;
+function pNotes(g,beats,ev,x){const sv=$('p-notes');sv.replaceChildren();const W=344,X0=8,TOP=44,BOT=70;
+ const at=new Map(ev.map(e=>[Math.round(e.u*1e6),e.id]));const add=(n,a,p)=>{const e=svgEl(n,a);(p||sv).append(e);return e};
+ add('line',{class:'nl',x1:1,x2:X0+W,y1:TOP,y2:TOP});add('line',{class:'nl lb',x1:1,x2:X0+W,y1:BOT,y2:BOT});
+ const note=(u,y,up,kind)=>{const cx=x(u),id=at.get(Math.round(u*1e6)),gr=add('g',id==null?{class:'nn'}:{class:'nn','data-e':id});
+  add('ellipse',{class:'nh'+(kind==='h'?' o':''),cx,cy:y,rx:5.2,ry:3.9,transform:`rotate(-20 ${cx} ${y})`},gr);
+  const sx=up?cx+4.8:cx-4.8,y2=up?y-24:y+24;add('line',{class:'ns',x1:sx,x2:sx,y1:y,y2},gr);
+  if(kind==='e')add('path',{class:'nf',d:up?`M${sx} ${y2} q1 9 9 13`:`M${sx} ${y2} q1 -9 9 -13`},gr);
+  if(kind==='e'||kind==='d')add('circle',{class:'nd',cx:cx+9.5,cy:y-3,r:1.7},gr)};
+ let off=0;
+ g.forEach((blk,k)=>{const b=BI[blk[2]],kind=NK[blk[2]],qTop=!b.fc,qy=qTop?TOP:BOT,cy=qTop?BOT:TOP;
+  add('line',{class:'bar',x1:x(off)-13,x2:x(off)-13,y1:TOP-8,y2:BOT+8});
+  for(let i=0;i<b.q;i++)note(off+i,qy,qTop,'q');
+  const xs=[];for(let j=0;j<b.c;j++){const u=off+j*b.q/b.c;xs.push(x(u));note(u,cy,!qTop,kind)}
+  if(kind==='t'||kind==='h'){const up=!qTop,yy=up?TOP-34:BOT+34,e=up?5:-5,x1=xs[0]-6,x2=xs[xs.length-1]+(up?10:2),m=(x1+x2)/2;
+   add('path',{class:'nb',d:`M${x1} ${yy+e} V${yy} H${m-8} M${m+8} ${yy} H${x2} V${yy+e}`});
+   const t=add('text',{class:'nt',x:m,y:yy+4,'text-anchor':'middle'});t.textContent='3'}
+  off+=b.q});
+ add('line',{class:'bar end',x1:X0+W-1,x2:X0+W-1,y1:TOP-8,y2:BOT+8});add('line',{class:'bar',x1:X0+W-5,x2:X0+W-5,y1:TOP-8,y2:BOT+8})}
 function pMode(){return document.querySelector('input[name=pmode]:checked').value}
 function parseGroups(s){const parts=s.split('+').map(x=>x.trim()).filter(Boolean);
  if(!parts.length)return{err:'Add at least one block, like 3:4.'};
@@ -192,7 +214,7 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
  const W=344,X0=8;let ev=[],cyc=0,info={};
  if(pMode()==='linear'){const r=parseGroups($('p-groups').value),inp=$('p-groups');
   $('p-err').hidden=!r.err;$('p-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
-  if(r.err){$('p-sum').textContent='Fix the chain to see the pattern.';return false}
+  if(r.err){$('p-sum').textContent='Fix the chain to see the pattern.';$('p-notewrap').hidden=true;return false}
   const KQ=blk=>[BI[blk[2]].q,BI[blk[2]].c];const beats=r.g.reduce((a,b)=>a+KQ(b)[0],0),counts=r.g.reduce((a,b)=>a+KQ(b)[1],0),sumN=r.g.reduce((a,[n])=>a+n,0),sumM=r.g.reduce((a,[,m])=>a+m,0),quarters=$('p-pulse').checked;cyc=beats;
   let off=0;const spans=[];
   r.g.forEach((blk,k)=>{const[n,m]=KQ(blk);for(let w=0;w<n*m;w++){const isB=w%m===0,isC=w%n===0;if(!isB&&!isC)continue;const both=isB&&isC;
@@ -204,17 +226,22 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
    spans.push([off,n]);off+=n});
   info={text:r.g.map(([n,m])=>n+' against '+m).join(', then ')+`: ${sumN} against ${sumM}, on ${beats} steady quarter notes`,groups:r.g.length};
   $('p-sum').textContent=`${sumN} against ${sumM}: tempo held by the ${beats} quarter notes, every block’s 1 on a beat`;
-  const x=u=>X0+W*u/beats;
-  r.g.forEach(([n,m,tok],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o),y:18,width:W*w/beats,height:62,rx:6}));
-   const t=svgEl('text',{class:'vt',x:x(o)+4,y:13});t.textContent=tok;viz.append(t)});
+  /* Room for bar lines: a lead-in, a gap at every block's 1 and a tail, wider when notes are close together.
+     The dots and the notation share this spacing, so they stay lined up. */
+  const nb=r.g.length,L=17,S0=(W-L-15*(nb-1)-10)/beats,G=Math.max(15,31-.67*S0),T=Math.max(10,24-.67*S0),S=(W-L-T-G*(nb-1))/beats;
+  const bk=u=>{let k=0;for(let i=1;i<nb;i++)if(u>=spans[i][0]-1e-9)k=i;return k};
+  const x=u=>X0+L+S*u+G*bk(u);pX=x;
+  r.g.forEach(([n,m,tok],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o)-6,y:18,width:S*w+12,height:62,rx:6}));
+   const t=svgEl('text',{class:'vt',x:x(o)-3,y:13});t.textContent=tok;viz.append(t)});
   [['Counter',36],['Quarters',68]].forEach(([l,y])=>{viz.append(svgEl('line',{class:'ln',x1:X0,x2:X0+W,y1:y,y2:y}))});
   const starts=new Set(spans.map(([o])=>o));
   for(let q=0;q<=beats;q++){const one=starts.has(q)||q===beats;viz.append(svgEl('line',{class:'tk'+(one?' one':''),x1:x(q),x2:x(q),y1:one?16:76,y2:82}));
    if(q<beats){const t=svgEl('text',{class:'vt',x:x(q)+2,y:93});t.textContent=q+1;viz.append(t)}}
   ev.sort((a,b)=>a.b-b.b);ev.forEach((e,id)=>{e.id=id;
    if(e.lane!=='beat')viz.append(svgEl('circle',{class:'pd'+(e.start?' st':''),cx:x(e.u),cy:36,r:e.start?7:5,'data-e':id}));
-   if(e.lane!=='top')viz.append(svgEl('circle',{class:'pd lb'+(e.start?' st':''),cx:x(e.u),cy:68,r:e.start?7:5,'data-e':id}))})
- }else{const A=intIn('p-a',2,9,3),B=intIn('p-b',2,9,2),N=A*B,g=gcd(A,B);cyc=B;
+   if(e.lane!=='top')viz.append(svgEl('circle',{class:'pd lb'+(e.start?' st':''),cx:x(e.u),cy:68,r:e.start?7:5,'data-e':id}))});
+  $('p-notewrap').hidden=false;pNotes(r.g,beats,ev,x)
+ }else{$('p-notewrap').hidden=true;pX=null;const A=intIn('p-a',2,9,3),B=intIn('p-b',2,9,2),N=A*B,g=gcd(A,B);cyc=B;
   for(let u=0;u<N;u++){const top=u%B===0,beat=u%A===0;if(!top&&!beat)continue;
    ev.push({u,b:u/A,v:top&&beat?'a':top?'n':'p',lane:top&&beat?'both':top?'top':'beat',start:top&&beat,i:top?u/B:-1,j:beat?u/A:-1})}
   info={text:`${A} against ${B}`,A,B};
@@ -231,7 +258,7 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
 const SUBN={2:'eighths',3:'triplets',4:'16ths'};
 function pSubs(ev,cyc,viz,W,X0){const s=st.psub;if(s<2)return;const y=pMode()==='linear'?68:66;let n=0;
  for(let q=0;q<cyc;q++)for(let k=1;k<s;k++){const b=q+k/s;if(ev.some(e=>Math.abs(e.b-b)<1e-6))continue;ev.push({b,v:'q',pulse:true,lane:'sub'});n++;
-  const x=X0+W*b/cyc;viz.append(svgEl('line',{class:'sb',x1:x,x2:x,y1:y-6,y2:y+6}))}
+  const x=pX?pX(b):X0+W*b/cyc;viz.append(svgEl('line',{class:'sb',x1:x,x2:x,y1:y-6,y2:y+6}))}
  ev.sort((a,c)=>a.b-c.b);
  const li=document.createElement('li');li.textContent=`Subdivision: each quarter split into ${SUBN[s]}, ${n} soft ticks a cycle. Ticks that would land on a pattern note are left out.`;$('p-desc').append(li)}
 function pMinGap(ev,cyc){let m=Infinity;for(let k=0;k<ev.length;k++){const nb=k+1<ev.length?ev[k+1].b:cyc+ev[0].b;m=Math.min(m,nb-ev[k].b)}return m*60/st.bpm}
@@ -239,8 +266,9 @@ function pSched(){while(pT<ctx.currentTime+.12){const e=pEv[pI];if(st.sound)clic
   const nb=pI+1<pEv.length?pEv[pI+1].b:pCyc+pEv[0].b,gap=(nb-e.b)*60/st.bpm;
   if(gap<.04){pStop(true);say('Too many notes for this tempo, so the pattern stopped. Slow the tempo, use fewer notes or a lighter subdivision.');return}
   pT+=gap;pI++;if(pI>=pEv.length){pI=0;if(pNext){pEv=pNext.ev;pCyc=pNext.cyc;pInfo=pNext.info;pNext=null}}}}
-function pLight(id){if(pOn!==null)for(const c of $('p-viz').querySelectorAll(`[data-e="${pOn}"]`))c.classList.remove('on');pOn=null;
- if(id===null||!st.light)return;for(const c of $('p-viz').querySelectorAll(`[data-e="${id}"]`))c.classList.add('on');pOn=id}
+const pLit=id=>document.querySelectorAll(`#p-viz [data-e="${id}"],#p-notes [data-e="${id}"]`);
+function pLight(id){if(pOn!==null)for(const c of pLit(pOn))c.classList.remove('on');pOn=null;
+ if(id===null||!st.light)return;for(const c of pLit(id))c.classList.add('on');pOn=id}
 function pDraw(){if(!pRun)return;let last=null;
  while(pQ.length&&pQ[0].t<=ctx.currentTime){const e=pQ.shift().e;
   if(e.start&&st.vib&&canVib&&ctx.currentTime-pLastBuzz>.25){navigator.vibrate(30);pLastBuzz=ctx.currentTime}
