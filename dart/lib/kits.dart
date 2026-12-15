@@ -304,6 +304,80 @@ Kit? kitById(String id) {
 /// The kits the Lab offers: everything except the classic clicks.
 Iterable<Kit> get labKits => kits.where((k) => !k.classic);
 
+// ---- Strokes (the Lab's Phrase builder) --------------------------------------
+
+/// One instrument stroke that the Lab's Phrase builder can put on a single
+/// step, whatever kit is chosen. [letter] is its one-letter mark in a phrase
+/// code; [short] is the label shown in the step's cell. The layers are a
+/// normal hit; [strokeLayers] scales them for an accent or a ghost note.
+/// Like the kits, these are synthesised approximations, not recordings.
+class Stroke {
+  const Stroke(this.letter, this.name, this.short, this.group, this.layers);
+
+  final String letter;
+  final String name;
+  final String short;
+  final String group;
+  final List<Layer> layers;
+}
+
+/// How loud each level plays a stroke, compared with a normal hit.
+const strokeLevels = {Role.accent: 1.35, Role.normal: 1.0, Role.ghost: 0.32};
+
+/// The level letters a phrase code uses; no stroke letter may be one of
+/// them, so a code always reads the same way.
+const phraseLevelLetters = 'AxXgG-';
+
+/// Every stroke, in menu order. Stroke names follow Wikipedia's Conga article
+/// (open, slap, bass, heel and tip tones) and Tabla article (Na and the
+/// resonant Ge, the bayan's flat Ka, and Dha as Na with Ge together).
+final strokes = <Stroke>[
+  const Stroke('o', 'Conga open tone', 'Op', 'Congas', [
+    Tone(330, gain: 0.42, decay: 0.28, from: 380, sweep: 0.02),
+  ]),
+  const Stroke('s', 'Conga slap', 'Sl', 'Congas', [
+    Noise(900, gain: 0.32, decay: 0.05),
+    Tone(330, gain: 0.3, decay: 0.08),
+  ]),
+  const Stroke('b', 'Conga bass tone', 'Bs', 'Congas', [
+    Tone(110, gain: 0.5, decay: 0.16, from: 150, sweep: 0.02),
+  ]),
+  Stroke('h', 'Conga heel', 'Hl', 'Congas', _heel(0.3)),
+  const Stroke('p', 'Conga tip', 'Tp', 'Congas', [
+    Tone(330, gain: 0.2, decay: 0.05),
+    Noise(500, gain: 0.1, decay: 0.02),
+  ]),
+  Stroke('n', 'Tabla Na', 'Na', 'Tabla', _na(0.34)),
+  Stroke('e', 'Tabla Ge', 'Ge', 'Tabla', _ge(0.38)),
+  Stroke('d', 'Tabla Dha', 'Dha', 'Tabla', [..._na(0.22), ..._ge(0.24)]),
+  Stroke('k', 'Tabla Ka', 'Ka', 'Tabla', _ka(0.22)),
+  Stroke('l', 'Kick', 'Kik', 'Drum kit', _kick(0.6)),
+  const Stroke('r', 'Rim (cross-stick)', 'Rim', 'Drum kit', [
+    Tone(500, gain: 0.3, decay: 0.04, from: 600, wave: 'triangle'),
+    Noise(1800, gain: 0.24, decay: 0.03, q: 2),
+  ]),
+  Stroke('c', 'Closed hi-hat', 'Hat', 'Drum kit', [_hatClosed(0.35)]),
+  Stroke('w', 'Open hi-hat', 'OHt', 'Drum kit', [_hat(0.4, 0.18)]),
+  Stroke('f', 'Pedal hi-hat', 'Ped', 'Drum kit', [_hatPedal(0.3)]),
+  Stroke('y', 'Woodblock', 'Wd', 'Wood and bells', _woodSoft[Role.normal]!),
+  Stroke('v', 'Cowbell', 'Cb', 'Wood and bells', _cowbell[Role.normal]!),
+  Stroke('z', 'Shaker', 'Sh', 'Wood and bells', _shake(0.12)),
+];
+
+Stroke? strokeByLetter(String letter) {
+  for (final s in strokes) {
+    if (s.letter == letter) return s;
+  }
+  return null;
+}
+
+/// The layers of [stroke] played at [level] (accent, normal or ghost only).
+List<Layer>? strokeLayers(Stroke stroke, Role level) {
+  final k = strokeLevels[level];
+  if (k == null) return null;
+  return [for (final l in stroke.layers) _scaled(l, k)];
+}
+
 // ---- Recipes --------------------------------------------------------------------
 
 typedef _Pitched = Map<Role, (double, double)>;

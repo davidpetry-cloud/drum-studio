@@ -26,8 +26,54 @@ class KitPlayer {
     double gain = 1,
   }) {
     final level = gain * (role == Role.accent ? feel.accentRatio : 1);
+    _play(
+      ctx,
+      out,
+      kit.layersFor(role),
+      at,
+      feel,
+      level: level,
+      comfort: feel.comfort && !kit.classic,
+      selfFiltered: kit.selfFiltered,
+    );
+  }
+
+  /// Plays one Phrase-builder [stroke] at [level] (accent, normal or ghost).
+  /// Strokes are never classic clicks, so the comfort filter applies when
+  /// [feel] asks for it.
+  void stroke(
+    AudioContext ctx,
+    AudioNode out,
+    Stroke stroke,
+    Role level,
+    double at,
+    SoundFeel feel,
+  ) {
+    final layers = strokeLayers(stroke, level);
+    if (layers == null) return;
+    _play(
+      ctx,
+      out,
+      layers,
+      at,
+      feel,
+      level: 1,
+      comfort: feel.comfort,
+      selfFiltered: false,
+    );
+  }
+
+  void _play(
+    AudioContext ctx,
+    AudioNode out,
+    List<Layer> layers,
+    double at,
+    SoundFeel feel, {
+    required double level,
+    required bool comfort,
+    required bool selfFiltered,
+  }) {
     if (level < 0.005) return;
-    final comfort = feel.comfort && !kit.classic;
     final input = ctx.createGain();
     input.gain.value = level;
     AudioNode tail = input;
@@ -37,7 +83,7 @@ class KitPlayer {
       shelf.gain.value = feel.shelfDb;
       tail = tail.connect(shelf);
     }
-    if (comfort && !kit.selfFiltered) {
+    if (comfort && !selfFiltered) {
       for (var i = 0; i < 2; i++) {
         final lp = ctx.createBiquadFilter()..type = 'lowpass';
         lp.frequency.value = 1200;
@@ -49,7 +95,7 @@ class KitPlayer {
     final p = feel.pitchRatio, len = feel.lengthRatio;
     final nyquist = ctx.sampleRate / 2 - 100;
     double hz(double f) => math.min(f * p, nyquist);
-    for (final layer in kit.layersFor(role)) {
+    for (final layer in layers) {
       switch (layer) {
         case final Tone t:
           _tone(ctx, input, comfort ? (t.soft ?? t) : t, at, hz, len);

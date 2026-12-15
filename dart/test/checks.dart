@@ -857,6 +857,47 @@ void soundKits() {
   );
   check('unknown role letter', Role.byLetter('x'), null);
 
+  // Phrase-builder strokes: one plain letter each, never a level letter, and
+  // each level keeps its place (accent louder than normal, ghost quieter).
+  final letters = strokes.map((s) => s.letter).toList();
+  check('stroke letters unique', letters.toSet().length, letters.length);
+  check(
+    'stroke letters are single lowercase letters, not level letters',
+    letters.every(
+      (l) => RegExp(r'^[a-z]$').hasMatch(l) && !phraseLevelLetters.contains(l),
+    ),
+    true,
+  );
+  check(
+    'stroke labels are short',
+    strokes.every((s) => s.short.isNotEmpty && s.short.length <= 3),
+    true,
+  );
+  check('unknown stroke letter', strokeByLetter('q'), null);
+  check('level letter is not a stroke', strokeByLetter('x'), null);
+  for (final s in strokes) {
+    check('${s.letter} has layers', s.layers.isNotEmpty, true);
+    check('${s.letter} plays no sub role', strokeLayers(s, Role.sub), null);
+    double peak(Role r) =>
+        strokeLayers(s, r)!.map((l) => l.gain).reduce(math.max);
+    check(
+      '${s.letter} levels in order',
+      peak(Role.ghost) < peak(Role.normal) &&
+          peak(Role.normal) < peak(Role.accent),
+      true,
+    );
+    check('${s.letter} accent stays in range', peak(Role.accent) <= 1, true);
+    for (final l in s.layers) {
+      if (l is Noise && l.filter == 'highpass') {
+        check(
+          '${s.letter} bright noise has a soft version',
+          l.soft != null,
+          true,
+        );
+      }
+    }
+  }
+
   // Feel: anything read back from storage is checked and clamped.
   check(
     'feel default kit is the classic woodblock',

@@ -50,6 +50,12 @@ credit David Petry; commercial use needs permission. Details in
 - Polyrhythm lab: chain 2:3, 3:4, 4:3 and 3:2 blocks over steady quarter
   notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
   The first number plays on the amber top line, the second on the green line
+- Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
+  rest), mute a part of every beat, and paint an instrument on any cell:
+  conga open, slap, bass, heel and tip; tabla Na, Ge, Dha and Ka; kick, rim
+  and three hi-hats; woodblock, cowbell and shaker. Templates include clave
+  and a conga tumbao (sourced from Wikipedia), and a phrase is kept as a short
+  copyable code; nothing is saved on the device
 - The design notes behind it: senses, focus order, contrast, safety
 
 ## How it's built

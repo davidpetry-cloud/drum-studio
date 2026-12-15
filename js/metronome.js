@@ -1407,10 +1407,10 @@ d_(a){var s
 if(t.C.b(a)){s=a.gau()
 if(s!=null)return s}return B.F},
 kN(a,b){var s=$.D
-if(s===B.w)return null
+if(s===B.v)return null
 s.cz(s,a,b)
 return null},
-kO(a,b){if($.D!==B.w)A.kN(a,b)
+kO(a,b){if($.D!==B.v)A.kN(a,b)
 if(b==null)if(t.C.b(a)){b=a.gau()
 if(b==null){A.hO(a,B.F)
 b=B.F}}else b=B.F
@@ -1514,7 +1514,7 @@ if(q==null)$.c7=s}},
 lQ(a,b){A.hi(a,"stream",t.K)
 return new A.cU(b.h("cU<0>"))},
 l3(a,b){A.l5(new A.fb(a,b))},
-l4(a,b){if(B.w!==a)b=a.d1(b,t.H)
+l4(a,b){if(B.v!==a)b=a.d2(b,t.H)
 A.iu(b)},
 eC:function eC(a){this.a=a},
 eB:function eB(a,b,c){this.a=a
@@ -2051,7 +2051,7 @@ if((a&1)===1){s=t.S
 s=A.b1(A.aN(B.b.J(a-3,2),2,!1,s),s)
 s.push(3)
 return s}return A.aN(B.b.J(a,2),2,!1,t.S)},
-bG(a){var s,r,q,p,o,n,m,l,k,j,i=A.eg("^\\s*(\\d+)\\s*/\\s*(\\d+)\\s*(?::\\s*([\\d+\\s]+))?$").dq(a)
+bG(a){var s,r,q,p,o,n,m,l,k,j,i=A.eg("^\\s*(\\d+)\\s*/\\s*(\\d+)\\s*(?::\\s*([\\d+\\s]+))?$").dr(a)
 if(i==null)return null
 p=i.b
 if(1>=p.length)return A.k(p,1)
@@ -2162,7 +2162,7 @@ m=A.fy(s,t.X)
 r=new A.fB()
 q=m.$ti
 p=$.D
-if(p!==B.w)r=A.is(r,p)
+if(p!==B.v)r=A.is(r,p)
 m.av(new A.aw(new A.K(p,q),2,null,r,q.h("aw<1,1>")))}catch(o){}},
 lL(){var s=v.G,r=A.a7(A.a(s.document).getElementById("themeToggle")),q=A.a(A.a(s.document).documentElement)
 if(r==null)return
@@ -2278,17 +2278,17 @@ _.x2=c3
 _.xr=c4
 _.y1=c5
 _.y2=c6
-_.dd=c7
-_.de=c8
-_.df=c9
-_.dg=d0
-_.dh=d1
-_.di=d2
+_.de=c7
+_.df=c8
+_.dg=c9
+_.dh=d0
+_.di=d1
+_.dj=d2
 _.c1=d3
-_.dj=d4
+_.dk=d4
 _.ba=d5
-_.dk=d6
-_.dl=d7
+_.dl=d6
+_.dm=d7
 _.c2=d8
 _.j=d9
 _.a1=0.8
@@ -2296,7 +2296,7 @@ _.am=0.6
 _.ao=_.an=!1
 _.X=0
 _.Y=_.M=null
-_.dm=e0
+_.dn=e0
 _.E=!1
 _.aJ=0
 _.c3=_.aq=_.aK=_.ap=null
@@ -2305,7 +2305,7 @@ _.aL=e2
 _.c4=e3
 _.aM=null
 _.c5=-1
-_.dn=e4
+_.dq=e4
 _.c7=_.c6=null
 _.af=e5
 _.I=e6
@@ -2459,7 +2459,7 @@ return new A.aq(a,s.p(c).h("1(2)").a(b),s.h("@<1>").p(c).h("aq<1,2>"))},
 N(a,b){var s,r=A.aN(a.length,"",!1,t.N)
 for(s=0;s<a.length;++s)this.l(r,s,A.v(a[s]))
 return r.join(b)},
-dr(a,b,c,d){var s,r,q
+ds(a,b,c,d){var s,r,q
 d.a(b)
 A.Q(a).p(d).h("1(1,2)").a(c)
 s=a.length
@@ -2906,7 +2906,7 @@ gcI(){var s=this,r=s.c
 if(r!=null)return r
 r=s.b
 return s.c=A.hI(s.a,r.multiline,!r.ignoreCase,r.unicode,r.dotAll,"g")},
-dq(a){var s=this.b.exec(a)
+dr(a){var s=this.b.exec(a)
 if(s==null)return null
 return new A.eV(s)},
 $ief:1,
@@ -3044,7 +3044,7 @@ dC(a){var s
 if((this.c&15)!==6)return!0
 s=this.b.b
 return s.b3(s,t.bN.a(this.d),a.a,t.y,t.K)},
-dt(a){var s,r=this,q=r.e,p=null,o=t.z,n=t.K,m=a.a,l=r.b.b
+du(a){var s,r=this,q=r.e,p=null,o=t.z,n=t.K,m=a.a,l=r.b.b
 if(t.Q.b(q))p=l.cO(l,q,m,a.b,o,n,t.l)
 else p=l.b3(l,t.v.a(q),m,o,n)
 try{o=r.$ti.h("2/").a(p)
@@ -3054,7 +3054,7 @@ A.K.prototype={
 cd(a,b,c){var s,r,q,p=this.$ti
 p.p(c).h("1/(2)").a(a)
 s=$.D
-if(s===B.w){if(b!=null&&!t.Q.b(b)&&!t.v.b(b))throw A.e(A.cc(b,"onError",u.c))}else{r=p.c
+if(s===B.v){if(b!=null&&!t.Q.b(b)&&!t.v.b(b))throw A.e(A.cc(b,"onError",u.c))}else{r=p.c
 a=s.bH(s,c.h("@<0/>").p(r).h("1(2)").a(a),c.h("0/"),r)
 if(b!=null)b=A.is(b,s)}q=new A.K(s,c.h("K<0>"))
 r=b==null?1:3
@@ -3188,7 +3188,7 @@ A.eM.prototype={
 $0(){var s,r,q,p,o,n,m,l=this
 try{s=t.n.a(l.a.a.c)
 p=l.b
-if(p.a.dC(s)&&p.a.e!=null){p.c=p.a.dt(s)
+if(p.a.dC(s)&&p.a.e!=null){p.c=p.a.du(s)
 p.b=!1}}catch(o){r=A.al(o)
 q=A.bm(o)
 p=t.n.a(l.a.a.c)
@@ -3204,7 +3204,7 @@ $S:0}
 A.cN.prototype={}
 A.cU.prototype={}
 A.ez.prototype={
-d1(a,b){return new A.eA(this,this.cM(this,b.h("0()").a(a),b),b)},
+d2(a,b){return new A.eA(this,this.cM(this,b.h("0()").a(a),b),b)},
 bz(a,b,c){var s,r,q,p,o,n,m,l
 t.l.a(c)
 s=null
@@ -3213,7 +3213,7 @@ return}r=s.gbl()
 q=r.gdR()
 p=$.D
 try{$.D=q
-s.ds(r,r.gb1(),a,b,c)
+s.dt(r,r.gb1(),a,b,c)
 $.D=p}catch(m){o=A.al(m)
 n=A.bm(m)
 $.D=p
@@ -3237,7 +3237,7 @@ s=r
 $.D=a
 try{r=b.$1(c)
 return r}finally{$.D=s}q=null.gbl()
-return null.ds(q,q.gb1(),a,b,c)},
+return null.dt(q,q.gb1(),a,b,c)},
 cO(a,b,c,d,e,f,g){var s,r,q
 e.h("@<0>").p(f).p(g).h("1(2,3)").a(b)
 f.a(c)
@@ -3486,12 +3486,12 @@ return(this.b!=null?"Converting object to an encodable object failed:":"Converti
 A.cu.prototype={
 i(a){return"Cyclic error in JSON stringify"}}
 A.d9.prototype={
-c_(a,b){var s=A.l1(a,this.gda().a)
+c_(a,b){var s=A.l1(a,this.gdc().a)
 return s},
-c0(a,b){var s=A.ka(a,this.gdc().b,null)
+c0(a,b){var s=A.ka(a,this.gdd().b,null)
 return s},
-gdc(){return B.aa},
-gda(){return B.a9}}
+gdd(){return B.aa},
+gdc(){return B.a9}}
 A.db.prototype={}
 A.da.prototype={}
 A.eT.prototype={
@@ -3839,19 +3839,19 @@ if(e!=null)r.l(0,"pitch",e)
 if(d!=null)r.l(0,"length",d)
 if(b!=null)r.l(0,"comfort",b)
 return A.ej(r)},
-d4(a){var s=null
-return this.a_(s,a,s,s,s,s,s)},
-d6(a){var s=null
-return this.a_(s,s,s,a,s,s,s)},
-d7(a){var s=null
-return this.a_(s,s,s,s,a,s,s)},
-d9(a){var s=null
-return this.a_(s,s,s,s,s,s,a)},
-d3(a){var s=null
-return this.a_(a,s,s,s,s,s,s)},
-d8(a){var s=null
-return this.a_(s,s,s,s,s,a,s)},
 d5(a){var s=null
+return this.a_(s,a,s,s,s,s,s)},
+d7(a){var s=null
+return this.a_(s,s,s,a,s,s,s)},
+d8(a){var s=null
+return this.a_(s,s,s,s,a,s,s)},
+da(a){var s=null
+return this.a_(s,s,s,s,s,s,a)},
+d4(a){var s=null
+return this.a_(a,s,s,s,s,s,s)},
+d9(a){var s=null
+return this.a_(s,s,s,s,s,a,s)},
+d6(a){var s=null
 return this.a_(s,s,a,s,s,s,s)},
 V(){var s=this
 return A.N(["kit",s.a,"subKit",s.b,"accent",s.c,"tone",s.d,"pitch",s.e,"length",s.f,"comfort",s.r],t.N,t.K)},
@@ -3953,7 +3953,7 @@ if(r<1||r>32)throw A.e(A.cc(r,"beats","must be 1 to 32"))
 s=this.b
 if(!B.a.ab(B.K,s))throw A.e(A.cc(s,"unit","must be one of "+A.v(B.K)))
 s=this.c
-if(B.a.bV(s,new A.di())||B.a.dr(s,0,new A.dj(),t.S)!==r)throw A.e(A.cc(c,"groups","must add up to "+r))},
+if(B.a.bV(s,new A.di())||B.a.ds(s,0,new A.dj(),t.S)!==r)throw A.e(A.cc(c,"groups","must add up to "+r))},
 ga2(){if(this.b>=8){var s=this.a
 s=B.b.aj(s,3)===0&&s>3&&B.a.ad(this.c,new A.dm())}else s=!1
 return s},
@@ -3995,7 +3995,7 @@ $S:1}
 A.d3.prototype={
 gbX(){var s=60/this.a
 return this.f&&this.b.ga2()?s/3:s},
-d2(a){var s,r,q=this,p=q.gbX(),o=q.d.c,n=p/o
+d3(a){var s,r,q=this,p=q.gbX(),o=q.d.c,n=p/o
 if((o&1)!==0||q.e===50)return n
 s=n*2
 r=B.b.C(q.e,50,75)/100
@@ -4026,7 +4026,7 @@ s=B.b.C(B.b.F(p.d),20,300)
 r=p.b
 q=a+r*B.b.bo(b,p.c)
 return B.b.C(B.n.F(r>0?Math.min(q,s):Math.max(q,s)),20,300)},
-d0(a,b){var s,r=this
+d1(a,b){var s,r=this
 if(!r.bh(a)||r.bj(a,b)===B.b.C(B.b.F(r.d),20,300))return null
 s=r.c
 return s-B.b.aj(b,s)},
@@ -4037,7 +4037,7 @@ if(s===0)s="Speed trainer: set a change other than 0 BPM."
 else{r=m.d
 s=s>0?"not above":"not below"
 s="Speed trainer: the target ("+r+" BPM) is "+s+" the current tempo, so the tempo will stay put."}return s}q=m.bj(a,b)
-p=m.d0(a,b)
+p=m.d1(a,b)
 if(p==null)return"Speed trainer: reached "+m.d+" BPM. Holding here."
 s=m.b
 o=s>0?"+":"\u2212"
@@ -4085,7 +4085,7 @@ o=g.x
 m=g.y
 l=g.z
 k=r.a
-g.Q=s+r.d2(l)
+g.Q=s+r.d3(l)
 if(++g.z>=r.d.c){g.z=0
 if(++g.y>=r.b.a){g.y=0;++g.x}}return new A.bq(s,h,o,m,l,k,!1,0,0)}}
 A.ep.prototype={
@@ -4215,7 +4215,7 @@ A.m(A.d("bpm-prev",s),j,new A.e0(m))
 A.m(A.d("bpm-next",s),j,new A.e6(m))
 r=m.gdI()
 A.m(m.x,j,r)
-q=m.gcV()
+q=m.gcW()
 A.m(A.d("tap",s),j,q)
 A.m(m.z,j,r)
 A.m(A.d("q-tap",s),j,q)
@@ -4252,9 +4252,9 @@ A.m(m.to,l,new A.e1(m))
 if("vibrate" in A.a(q.navigator)){m.x1.hidden=!1
 A.m(m.x2,k,new A.e2(m))}A.m(m.y1,k,new A.e3(m))
 A.m(m.xr,k,new A.e4(m))
+m.d0()
 m.d_()
 m.cZ()
-m.cY()
 A.a(q.document).addEventListener("visibilitychange",A.a8(new A.e5(m)))
 m.bL()},
 cC(){var s,r,q,p,o,n,m="option"
@@ -4306,7 +4306,7 @@ l.w.textContent=B.p[s].a[1]
 s=A.hf(j)
 if(!(s<10))return A.k(B.p,s)
 s=B.p[s].a
-l.dd.textContent=s[2]+" (literally \u201c"+s[3]+"\u201d)"
+l.de.textContent=s[2]+" (literally \u201c"+s[3]+"\u201d)"
 r=A.hf(j)
 s=r+1
 q=s<10?B.p[s].a[0]-1:300
@@ -4314,12 +4314,12 @@ if(!(r<10))return A.k(B.p,r)
 l.y2.textContent=""+B.p[r].a[0]+"\u2013"+q+" BPM"
 p=A.hu(j)
 o=A.hs(j)
-s=l.de
+s=l.df
 n=""+p
 s.textContent="\u2039 "+n
 s.setAttribute("aria-label","Previous classic metronome mark: "+n+" BPM")
 s.disabled=p===j
-s=l.df
+s=l.dg
 n=""+o
 s.textContent=n+" \u203a"
 s.setAttribute("aria-label","Next classic metronome mark: "+n+" BPM")
@@ -4335,7 +4335,7 @@ break
 default:k="sixteenth note"
 break}m=k}l.r.textContent="Beats per minute, counting each "+m},
 a9(){return this.bO(!1)},
-bQ(){var s=this,r=v.G,q=s.dn.dG(A.S(A.a(r.performance).now())),p=s.c6
+bQ(){var s=this,r=v.G,q=s.dq.dG(A.S(A.a(r.performance).now())),p=s.c6
 if(p!=null)r.clearTimeout(p)
 if(q==null){s.B("Tap again in time with the beat.")
 return}s.H(q)
@@ -4425,20 +4425,20 @@ break A}if(s>=66&&s<=68){q="Triplet swing ("+s+"%)"
 break A}if(75===s){q="Dotted feel (75%)"
 break A}q=""+s+"%"
 break A}r.fy.textContent=q},
-d_(){var s,r,q=t.m,p=A.d("speed-on",q),o=A.d("speed-step",q),n=A.d("speed-every",q),m=A.d("speed-target",q),l=A.d("gap-on",q),k=A.d("gap-play",q),j=A.d("gap-mute",q),i=new A.dN(this,p,o,n,m,l,k,j)
+d0(){var s,r,q=t.m,p=A.d("speed-on",q),o=A.d("speed-step",q),n=A.d("speed-every",q),m=A.d("speed-target",q),l=A.d("gap-on",q),k=A.d("gap-play",q),j=A.d("gap-mute",q),i=new A.dN(this,p,o,n,m,l,k,j)
 for(q=[p,o,n,m,l,k,j],s=q.length,r=0;r<s;++r)A.m(q[r],"change",i)
 i.$0()},
-bN(a){var s,r,q=this,p=q.dk,o=q.b
+bN(a){var s,r,q=this,p=q.dl,o=q.b
 p.hidden=!o.a
 if(!o.a)return
 s=a==null
 r=s?0:Math.max(0,a.c-q.gK().e)
 p.textContent=o.dF(s?q.a.a:q.gK().d,r)},
 aI(){return this.bN(null)},
-cZ(){var s=this
+d_(){var s=this
 s.I=A.iA(A.hq("ds-presets"))
 A.d("preset-form",t.m).addEventListener("submit",A.a8(new A.dM(s)))
-A.m(s.ba,"click",s.gcW())
+A.m(s.ba,"click",s.gcX())
 s.cR()
 s.aG()},
 cP(){var s,r,q=this,p={},o=q.c2,n=A.fY(A.r(o.value))
@@ -4452,10 +4452,10 @@ o.value=""
 q.aG()
 p=p.a
 q.B(r?"Updated \u201c"+p+"\u201d.":"Saved \u201c"+p+"\u201d.")},
-aG(){var s,r,q,p=this,o=p.dh
+aG(){var s,r,q,p=this,o=p.di
 o.replaceChildren()
 for(s=p.I,r=s.length,q=0;q<s.length;s.length===r||(0,A.V)(s),++q)o.appendChild(p.cJ(s[q]))
-p.di.hidden=p.I.length!==0},
+p.dj.hidden=p.I.length!==0},
 cu(a){var s,r,q=this,p=B.a.dv(q.I,new A.ds(a))
 if(p<0)return
 s=A.b1(q.I,t.b)
@@ -4465,14 +4465,14 @@ A.aa("ds-presets",A.ak(s))
 q.aG()
 q.bb=new A.o(p,a)
 s="Deleted \u201c"+a.a
-q.dj.textContent=s+"\u201d."
+q.dk.textContent=s+"\u201d."
 q.c1.hidden=!1
 q.ba.focus()
 q.B(s+"\u201d. Press Undo to bring it back.")
 r=q.aN
 if(r!=null)v.G.clearTimeout(r)
 q.aN=A.t(v.G.setTimeout(A.aS(q.gcF()),1e4))},
-cX(){var s,r,q,p,o=this,n=o.bb
+cY(){var s,r,q,p,o=this,n=o.bb
 if(n==null)return
 s=n.a
 r=n.b
@@ -4495,7 +4495,7 @@ r.aN=null
 if(A.a7(A.a(v.G.document).activeElement)===r.ba)r.c2.focus()
 r.c1.hidden=!0},
 cR(){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4=null,a5="spot-group"
-for(s=this.dl,r=t.aP,q=t.gN,p=t.s,o=0;o<4;++o){n=B.V[o]
+for(s=this.dm,r=t.aP,q=t.gN,p=t.s,o=0;o<4;++o){n=B.V[o]
 m=A.y("details",a5,a4)
 if(n===B.a.gar(B.V))m.setAttribute("open","")
 m.appendChild(A.y("summary",a4,n.c))
@@ -4577,7 +4577,7 @@ s.to.value=""+B.n.F(s.am*100)
 s.x2.checked=s.an
 s.xr.checked=s.ao
 s.y1.value=""+s.X},
-cY(){A.a(v.G.document).addEventListener("keydown",A.a8(new A.dL(this)))},
+cZ(){A.a(v.G.document).addEventListener("keydown",A.a8(new A.dL(this)))},
 dJ(){var s,r,q,p,o,n,m,l,k,j=this
 if(j.E){j.E=!1
 s=j.aK
@@ -4635,7 +4635,7 @@ m=j.a
 m="Counting in "+q+" bar"+o+", then playing at "+m.a+" BPM, "+m.b.ga3()+"."
 q=m}else{q=j.a
 q="Playing at "+q.a+" BPM, "+q.b.ga3()+"."}j.B(q)}return null},
-cT(){var s,r,q,p,o,n=this,m=n.M
+cU(){var s,r,q,p,o,n=this,m=n.M
 if(m==null)m=n.M=A.a(new v.G.AudioContext())
 A.ht()
 A.a(m.resume())
@@ -4671,7 +4671,7 @@ q=n.a
 q="Counting in "+s+" bar"+r+", then playing at "+q.a+" BPM, "+q.b.ga3()+"."
 s=q}else{s=n.a
 s="Playing at "+s.a+" BPM, "+s.b.ga3()+"."}n.B(s)},
-cU(){var s,r,q,p,o,n=this
+cV(){var s,r,q,p,o,n=this
 n.E=!1
 s=n.aK
 if(s!=null)v.G.clearInterval(s)
@@ -4730,22 +4730,27 @@ q=A.S(s.currentTime)+0.05
 for(p=0;p<4;++p){n=q+p*0.3
 o.b2(s,r,B.av[p],n)
 o.b2(s,r,B.O,n+0.15)}},
-b2(a,b,c,d){var s,r,q,p=this,o=null
-switch(c.a){case 0:o=B.f
+b2(a,b,c,d){var s,r,q,p,o,n,m=this,l=null
+switch(c.a){case 0:l=B.f
 break
-case 1:o=B.d
+case 1:l=B.d
 break
-case 2:o=B.h
+case 2:l=B.h
 break
-case 3:o=B.e
+case 3:l=B.e
 break
-case 4:break}if(o==null)return
-s=o===B.e
-r=p.j
+case 4:break}if(l==null)return
+s=l===B.e
+r=m.j
 q=s?r.gbm():r.gU()
-s=s?p.am/0.6:1
-r=q.c===B.t?1:1.25
-p.dm.du(a,b,q,o,d,p.j,s*r)},
+s=s?m.am/0.6:1
+r=q.c===B.w
+p=r?1:1.25
+o=m.j
+n=l===B.f?0.5+o.c/100:1
+l=q.dB(l)
+r=o.r&&!r
+m.dn.cT(a,b,l,d,o,r,s*p*n,q.r)},
 cB(){var s,r,q,p,o,n,m,l,k,j,i,h="option",g=this.id
 g.replaceChildren()
 s=A.y(h,null,"Same as the beat")
@@ -4807,7 +4812,7 @@ q.a.setAttribute("aria-valuetext",A.r(q.b.textContent))}s=A.c([],t.s)
 if(h.j.gU().e.length!==0)s.push(h.j.gU().e)
 r=h.j
 if(r.r&&r.gU().f.length!==0)s.push(h.j.gU().f+" Turn the filter off to hear it full.")
-if(h.j.gU().c===B.t)s.push("Classic clicks are never changed by the comfort filter.")
+if(h.j.gU().c===B.w)s.push("Classic clicks are never changed by the comfort filter.")
 r=h.k1
 r.textContent=B.a.N(s," ")
 r.hidden=s.length===0},
@@ -4865,7 +4870,7 @@ if(o>=q.length)return
 o=q[o]
 A.a(o.classList).add("is-on")
 p.aM=o},
-B(a){this.dg.textContent=a
+B(a){this.dh.textContent=a
 return a},
 bJ(a){var s=this.c7
 if(s!=null)v.G.clearTimeout(s)
@@ -4925,7 +4930,7 @@ A.aa("ds-last",A.ak(A.c([A.aE("last",r,null)],t.e)))},
 $S:0}
 A.dR.prototype={
 $0(){var s=this.a
-s.j=s.j.d5(A.r(s.go.value))
+s.j=s.j.d6(A.r(s.go.value))
 s.L()
 s.G()
 s.B("Sound: "+s.j.gU().b+".")
@@ -4933,7 +4938,7 @@ if(!s.E)s.a8()},
 $S:0}
 A.dS.prototype={
 $0(){var s,r=this.a
-r.j=r.j.d8(A.r(r.id.value))
+r.j=r.j.d9(A.r(r.id.value))
 r.L()
 r.G()
 s=r.j
@@ -4942,28 +4947,28 @@ if(!r.E)r.a8()},
 $S:0}
 A.dT.prototype={
 $0(){var s=this.a
-s.j=s.j.d3(s.A(A.r(s.k2.value)))
+s.j=s.j.d4(s.A(A.r(s.k2.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dU.prototype={
 $0(){var s=this.a
-s.j=s.j.d9(s.A(A.r(s.k3.value)))
+s.j=s.j.da(s.A(A.r(s.k3.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dV.prototype={
 $0(){var s=this.a
-s.j=s.j.d7(s.A(A.r(s.k4.value)))
+s.j=s.j.d8(s.A(A.r(s.k4.value)))
 s.L()
 s.G()
 return null},
 $S:0}
 A.dW.prototype={
 $0(){var s=this.a
-s.j=s.j.d6(s.A(A.r(s.ok.value)))
+s.j=s.j.d7(s.A(A.r(s.ok.value)))
 s.L()
 s.G()
 return null},
@@ -4974,7 +4979,7 @@ if(!s.E)s.a8()},
 $S:0}
 A.dY.prototype={
 $0(){var s=this.a
-s.j=s.j.d4(A.H(s.R8.checked))
+s.j=s.j.d5(A.H(s.R8.checked))
 s.L()
 s.G()
 s.B(s.j.r?"Ear-comfort filter on: bright sounds are softened.":"Bright: the comfort filter is off, so bright sounds play full.")
@@ -5145,8 +5150,8 @@ q=!s||r==="BUTTON"||r==="A"||r==="SUMMARY"
 A:{p=A.r(a.key)
 if(" "===p&&!q){a.preventDefault()
 s=n.a
-if(s.E)s.cU()
-else s.cT()
+if(s.E)s.cV()
+else s.cU()
 break A}if("ArrowUp"===p&&s){a.preventDefault()
 s=n.a
 o=s.a
@@ -5187,71 +5192,71 @@ n.push(o)
 this.$2(a-o,n)}}},
 $S:33}
 A.dc.prototype={
-du(b0,b1,b2,b3,b4,b5,b6){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6,a7,a8,a9=b6*(b3===B.f?0.5+b5.c/100:1)
-if(a9<0.005)return
-s=b5.r&&b2.c!==B.t
-r=A.a(b0.createGain())
-A.a(r.gain).value=a9
-q=b5.d
-if(q!==0){p=A.a(b0.createBiquadFilter())
-p.type="highshelf"
-A.a(p.frequency).value=1000
-A.a(p.gain).value=q/100*9
-o=A.a(r.connect(p))}else o=r
-if(s&&!b2.r)for(n=0;n<2;++n){m=A.a(b0.createBiquadFilter())
-m.type="lowpass"
-A.a(m.frequency).value=1200
-A.a(m.Q).value=0.5
-o=A.a(o.connect(m))}A.a(o.connect(b1))
-l=b5.f/100
-k=new A.dd(Math.pow(2,b5.e/12),A.S(b0.sampleRate)/2-100)
-for(q=b2.dB(b3),j=q.length,i=t.r,h=t.ao,g=t.U,f=0;f<q.length;q.length===j||(0,A.V)(q),++f){e=q[f]
-d=e instanceof A.q
-c=d?e:null
-if(d){if(s){d=c.Q
-if(d==null)d=c}else d=c
-g.a(d)
-h.a(k)
-b=d.b*l
-a=b4+b
-a0=A.a(b0.createOscillator())
-a0.type=d.r
-a1=A.a(a0.frequency)
-A.a(a1.setValueAtTime(k.$1(d.e),b4))
-a2=d.d
-a3=b4+d.f
-A.a(a1.exponentialRampToValueAtTime(k.$1(a2),a3))
-a1=d.w
-if(a1>0)A.a(A.a(a0.frequency).exponentialRampToValueAtTime(k.$1(a2*a1),a3+b*0.7))
-a4=A.a(b0.createGain())
-this.by(A.a(a4.gain),d,b4,a)
-a5=d.x
-if(a5!=null){a6=A.a(b0.createBiquadFilter())
-a6.type=a5
-A.a(a6.frequency).value=k.$1(d.y)
-A.a(a6.Q).value=d.z
-a7=A.a(a0.connect(a6))}else a7=a0
-A.a(A.a(a7.connect(a4)).connect(r))
-a0.start(b4)
-a0.stop(a+0.02)
-continue}d=e instanceof A.u
-a8=d?e:null
-if(d){if(s){d=a8.r
-if(d==null)d=a8}else d=a8
-i.a(d)
-h.a(k)
-a=b4+d.b*l
-a7=A.a(b0.createBufferSource())
-a7.buffer=this.co(b0)
-a6=A.a(b0.createBiquadFilter())
-a6.type=d.f
-A.a(a6.frequency).value=k.$1(d.d)
-A.a(a6.Q).value=d.e
-a4=A.a(b0.createGain())
-this.by(A.a(a4.gain),d,b4,a)
-A.a(A.a(A.a(a7.connect(a6)).connect(a4)).connect(r))
-a7.start(b4)
-a7.stop(a+0.02)}}},
+cT(a7,a8,a9,b0,b1,b2,b3,b4){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1,a2,a3,a4,a5,a6
+t.k.a(a9)
+if(b3<0.005)return
+s=A.a(a7.createGain())
+A.a(s.gain).value=b3
+r=b1.d
+if(r!==0){q=A.a(a7.createBiquadFilter())
+q.type="highshelf"
+A.a(q.frequency).value=1000
+A.a(q.gain).value=r/100*9
+p=A.a(s.connect(q))}else p=s
+if(b2&&!b4)for(o=0;o<2;++o){n=A.a(a7.createBiquadFilter())
+n.type="lowpass"
+A.a(n.frequency).value=1200
+A.a(n.Q).value=0.5
+p=A.a(p.connect(n))}A.a(p.connect(a8))
+m=b1.f/100
+l=new A.dd(Math.pow(2,b1.e/12),A.S(a7.sampleRate)/2-100)
+for(r=a9.length,k=t.r,j=t.ao,i=t.U,h=0;h<a9.length;a9.length===r||(0,A.V)(a9),++h){g=a9[h]
+f=g instanceof A.q
+e=f?g:null
+if(f){if(b2){f=e.Q
+if(f==null)f=e}else f=e
+i.a(f)
+j.a(l)
+d=f.b*m
+c=b0+d
+b=A.a(a7.createOscillator())
+b.type=f.r
+a=A.a(b.frequency)
+A.a(a.setValueAtTime(l.$1(f.e),b0))
+a0=f.d
+a1=b0+f.f
+A.a(a.exponentialRampToValueAtTime(l.$1(a0),a1))
+a=f.w
+if(a>0)A.a(A.a(b.frequency).exponentialRampToValueAtTime(l.$1(a0*a),a1+d*0.7))
+a2=A.a(a7.createGain())
+this.by(A.a(a2.gain),f,b0,c)
+a3=f.x
+if(a3!=null){a4=A.a(a7.createBiquadFilter())
+a4.type=a3
+A.a(a4.frequency).value=l.$1(f.y)
+A.a(a4.Q).value=f.z
+a5=A.a(b.connect(a4))}else a5=b
+A.a(A.a(a5.connect(a2)).connect(s))
+b.start(b0)
+b.stop(c+0.02)
+continue}f=g instanceof A.u
+a6=f?g:null
+if(f){if(b2){f=a6.r
+if(f==null)f=a6}else f=a6
+k.a(f)
+j.a(l)
+c=b0+f.b*m
+a5=A.a(a7.createBufferSource())
+a5.buffer=this.co(a7)
+a4=A.a(a7.createBiquadFilter())
+a4.type=f.f
+A.a(a4.frequency).value=l.$1(f.d)
+A.a(a4.Q).value=f.e
+a2=A.a(a7.createGain())
+this.by(A.a(a2.gain),f,b0,c)
+A.a(A.a(A.a(a5.connect(a4)).connect(a2)).connect(s))
+a5.start(b0)
+a5.stop(c+0.02)}}},
 by(a,b,c,d){var s=b.c,r=b.a
 if(s>0){A.a(a.setValueAtTime(0,c))
 A.a(a.linearRampToValueAtTime(r,c+s))}else A.a(a.setValueAtTime(r,c))
@@ -5282,9 +5287,9 @@ s(A,"lk","kC",13)
 s(A,"lx","kJ",11)
 s(A,"ly","l6",11)
 var o
-q(o=A.cw.prototype,"gcV","bQ",0)
+q(o=A.cw.prototype,"gcW","bQ",0)
 q(o,"gcG","cH",0)
-q(o,"gcW","cX",0)
+q(o,"gcX","cY",0)
 q(o,"gcF","bA",0)
 q(o,"gdI","dJ",0)
 q(o,"gdL","bk",0)
@@ -5481,12 +5486,12 @@ B.Q=function(hooks) { return hooks; }
 
 B.E=new A.d9()
 B.r=new A.eh()
-B.w=new A.ez()
+B.v=new A.ez()
 B.F=new A.cV()
 B.J=new A.ay("Electronic",4,"electronic")
 B.A=new A.ay("Drum kit",2,"drumKit")
 B.o=new A.ay("Hand percussion",1,"hand")
-B.t=new A.ay("Classic clicks",0,"classic")
+B.w=new A.ay("Classic clicks",0,"classic")
 B.x=new A.ay("Bells and pitched",3,"bells")
 B.a9=new A.da(null)
 B.aa=new A.db(null)
@@ -5503,7 +5508,7 @@ B.at=s([B.aY],t._)
 B.b1=new A.u(1800,1.5,"bandpass",null,0.3024,0.03,0)
 B.aH=s([B.b1],t._)
 B.aM=new A.an([B.f,B.aw,B.d,B.ak,B.h,B.at,B.e,B.aH],t.W)
-B.ab=new A.a4("stick","Stick click",B.t,B.aM,"","",!1)
+B.ab=new A.a4("stick","Stick click",B.w,B.aM,"","",!1)
 B.k=new A.af(4,"countIn")
 B.i=new A.af(5,"pulse")
 B.l=new A.af(6,"tick")
@@ -5533,7 +5538,7 @@ B.ah=s([B.cp],t._)
 B.cl=new A.q(880,880,0.012,"sine",0,null,0,1,null,0.216,0.05,0)
 B.ag=s([B.cl],t._)
 B.aL=new A.an([B.f,B.ar,B.d,B.ai,B.h,B.ah,B.e,B.ag],t.W)
-B.ad=new A.a4("beep","Beep",B.t,B.aL,"","",!1)
+B.ad=new A.a4("beep","Beep",B.w,B.aL,"","",!1)
 B.cy=new A.q(95,160,0.03,"sine",0,null,0,1,null,0.6,0.2,0.004)
 B.aO=new A.u(300,1,"bandpass",null,0.12,0.04,0.002)
 B.aE=s([B.cy,B.aO],t._)
@@ -5584,8 +5589,8 @@ B.bV=new A.p(B.m,"Neo-soul","examples 70\u201380",75,B.B,B.c,"medium to slow","4
 B.c6=new A.p(B.m,"Gospel shout","about 150",150,B.B,B.c,"gospel overall: examples 75\u2013163","4/4",null)
 B.y=new A.O("Tempo and genre, Ableton Learning Music","https://learningmusic.ableton.com/make-beats/tempo-and-genre.html")
 B.bS=new A.p(B.m,"Hip-hop","60\u2013100",80,B.y,B.c,"","4/4",null)
-B.v=new A.O("Tempo, Wikipedia","https://en.wikipedia.org/wiki/Tempo")
-B.c2=new A.p(B.m,"Soul","75\u201390",82,B.v,B.c,"","4/4",null)
+B.u=new A.O("Tempo, Wikipedia","https://en.wikipedia.org/wiki/Tempo")
+B.c2=new A.p(B.m,"Soul","75\u201390",82,B.u,B.c,"","4/4",null)
 B.c9=new A.O("Northern soul, Wikipedia","https://en.wikipedia.org/wiki/Northern_soul")
 B.bZ=new A.p(B.m,"Northern soul","100 and up",104,B.c9,B.c,"","4/4",null)
 B.cb=new A.O("Trap music, Wikipedia","https://en.wikipedia.org/wiki/Trap_music")
@@ -5611,21 +5616,21 @@ B.bY=new A.p(B.q,"Drum and bass","160\u2013180",174,B.ca,B.c,"mostly 170\u201318
 B.c7=new A.p(B.q,"Dub","60\u201390",75,B.y,B.c,"","4/4",null)
 B.ce=new A.O("Downtempo, Wikipedia","https://en.wikipedia.org/wiki/Downtempo")
 B.bT=new A.p(B.q,"Downtempo","about 90",90,B.ce,B.c,"","4/4",null)
-B.u=new A.aO("Scoring: Italian tempo marks",3,"scoring")
-B.bW=new A.p(B.u,"Largo","40\u201366",53,B.v,B.c,"","4/4",null)
-B.c0=new A.p(B.u,"Adagio","44\u201376",60,B.v,B.c,"","4/4",null)
-B.bL=new A.p(B.u,"Andante","56\u2013108",82,B.v,B.c,"","4/4",null)
-B.c_=new A.p(B.u,"Moderato","108\u2013120",114,B.v,B.c,"","4/4",null)
-B.bQ=new A.p(B.u,"Allegro","120\u2013156",138,B.v,B.c,"","4/4",null)
-B.c5=new A.p(B.u,"Presto","168\u2013200",184,B.v,B.c,"","4/4",null)
+B.t=new A.aO("Scoring: Italian tempo marks",3,"scoring")
+B.bW=new A.p(B.t,"Largo","40\u201366",53,B.u,B.c,"","4/4",null)
+B.c0=new A.p(B.t,"Adagio","44\u201376",60,B.u,B.c,"","4/4",null)
+B.bL=new A.p(B.t,"Andante","56\u2013108",82,B.u,B.c,"","4/4",null)
+B.c_=new A.p(B.t,"Moderato","108\u2013120",114,B.u,B.c,"","4/4",null)
+B.bQ=new A.p(B.t,"Allegro","120\u2013156",138,B.u,B.c,"","4/4",null)
+B.c5=new A.p(B.t,"Presto","168\u2013200",184,B.u,B.c,"","4/4",null)
 B.U=s([B.bO,B.c3,B.bN,B.bM,B.c4,B.bV,B.c6,B.bS,B.c2,B.bZ,B.bI,B.bR,B.bX,B.c1,B.bK,B.bU,B.bJ,B.bP,B.bY,B.c7,B.bT,B.bW,B.c0,B.bL,B.c_,B.bQ,B.c5],A.a9("n<p>"))
 B.K=s([2,4,8,16],t.t)
-B.V=s([B.m,B.H,B.q,B.u],A.a9("n<aO>"))
+B.V=s([B.m,B.H,B.q,B.t],A.a9("n<aO>"))
 B.C=new A.aG(0,"accent")
 B.D=new A.aG(1,"normal")
 B.N=new A.aG(2,"ghost")
 B.av=s([B.C,B.D,B.N,B.D],A.a9("n<aG>"))
-B.ay=s([B.t,B.o,B.A,B.x,B.J],A.a9("n<ay>"))
+B.ay=s([B.w,B.o,B.A,B.x,B.J],A.a9("n<ay>"))
 B.bG=new A.R(2,"Eighth notes (2)",1,"eighths")
 B.bH=new A.R(3,"Triplets (3)",2,"triplets")
 B.bF=new A.R(5,"Quintuplets (5)",4,"quintuplets")
@@ -5712,7 +5717,7 @@ $.bi=null
 $.c7=null
 $.c8=null
 $.hc=!1
-$.D=B.w
+$.D=B.v
 $.il=A.c([B.cA],A.a9("n<q>"))
 $.im=A.c([B.cw,B.aR],t._)})();(function lazyInitializers(){var s=hunkHelpers.lazyFinal
 s($,"lN","iL",()=>A.fj("_$dart_dartClosure"))
@@ -5734,7 +5739,7 @@ s($,"m_","iV",()=>A.au(A.hT(void 0)))
 s($,"lZ","iU",()=>A.au(function(){try{(void 0).$method$}catch(r){return r.message}}()))
 s($,"m0","hw",()=>A.k5())
 s($,"m6","cZ",()=>A.cY(B.cR))
-s($,"mx","fJ",()=>{var r=A.a9("Y"),q=t.O,p=t.k,o=A.U("wood","Woodblock (classic)",B.t,A.N([B.f,A.B($.ji(),!0,r),B.d,A.B($.jk(),!0,r),B.h,A.B($.jj(),!0,r),B.e,A.B($.jl(),!0,r)],q,p),"","",!1),n=t._,m=A.U("soft","Soft tones",B.x,A.N([B.f,A.c([A.bj(880,0.9)],n),B.d,A.c([A.bj(659,0.6)],n),B.h,A.c([A.bj(659,0.2)],n),B.e,A.c([A.bj(440,0.3)],n),B.k,A.c([A.bj(554,0.5)],n),B.i,A.c([A.bj(440,0.45)],n),B.l,A.c([A.bj(440,0.18)],n)],q,p),"","",!0),l=A.U("woodsoft","Woodblock (soft)",B.o,$.jm(),"","",!1),k=A.U("conga","Congas",B.o,$.iY(),"","",!1),j=A.U("congash","Congas + shaker",B.o,$.iZ(),"","The shaker plays the subdivisions.",!1),i=A.U("tabla","Tabla",B.o,$.jh(),"","",!1),h=A.U("agogo","Agog\xf4 bells",B.o,$.iW(),"","High bell on accents, low bell on the other beats.",!1),g=A.U("hihat","Hi-hat",B.A,A.N([B.f,A.c([A.kI(0.45,0.18,0.002)],n),B.d,A.c([A.bg(0.35)],n),B.h,A.c([A.bg(0.12)],n),B.e,A.c([A.ha(0.2)],n),B.k,A.c([A.ha(0.3)],n),B.i,A.c([A.bg(0.35)],n),B.l,A.c([A.bg(0.08)],n)],q,p),"With the ear-comfort filter on it plays as a soft hiss.","Open on accents, closed on beats, pedal on subdivisions.",!1),f=A.U("ride","Ride bell",B.A,A.N([B.f,A.B($.jb(),!0,r),B.d,A.B($.jd(),!0,r),B.h,A.B($.jc(),!0,r),B.e,A.B($.jf(),!0,r),B.i,A.B($.je(),!0,r)],q,p),"","",!1),e=A.B($.j0(),!0,r)
+s($,"mx","fJ",()=>{var r=A.a9("Y"),q=t.O,p=t.k,o=A.U("wood","Woodblock (classic)",B.w,A.N([B.f,A.B($.ji(),!0,r),B.d,A.B($.jk(),!0,r),B.h,A.B($.jj(),!0,r),B.e,A.B($.jl(),!0,r)],q,p),"","",!1),n=t._,m=A.U("soft","Soft tones",B.x,A.N([B.f,A.c([A.bj(880,0.9)],n),B.d,A.c([A.bj(659,0.6)],n),B.h,A.c([A.bj(659,0.2)],n),B.e,A.c([A.bj(440,0.3)],n),B.k,A.c([A.bj(554,0.5)],n),B.i,A.c([A.bj(440,0.45)],n),B.l,A.c([A.bj(440,0.18)],n)],q,p),"","",!0),l=A.U("woodsoft","Woodblock (soft)",B.o,$.jm(),"","",!1),k=A.U("conga","Congas",B.o,$.iY(),"","",!1),j=A.U("congash","Congas + shaker",B.o,$.iZ(),"","The shaker plays the subdivisions.",!1),i=A.U("tabla","Tabla",B.o,$.jh(),"","",!1),h=A.U("agogo","Agog\xf4 bells",B.o,$.iW(),"","High bell on accents, low bell on the other beats.",!1),g=A.U("hihat","Hi-hat",B.A,A.N([B.f,A.c([A.kI(0.45,0.18,0.002)],n),B.d,A.c([A.bg(0.35)],n),B.h,A.c([A.bg(0.12)],n),B.e,A.c([A.ha(0.2)],n),B.k,A.c([A.ha(0.3)],n),B.i,A.c([A.bg(0.35)],n),B.l,A.c([A.bg(0.08)],n)],q,p),"With the ear-comfort filter on it plays as a soft hiss.","Open on accents, closed on beats, pedal on subdivisions.",!1),f=A.U("ride","Ride bell",B.A,A.N([B.f,A.B($.jb(),!0,r),B.d,A.B($.jd(),!0,r),B.h,A.B($.jc(),!0,r),B.e,A.B($.jf(),!0,r),B.i,A.B($.je(),!0,r)],q,p),"","",!1),e=A.B($.j0(),!0,r)
 e.push(A.bg(0.3))
 return A.c([o,B.ad,B.ab,m,l,k,j,B.ac,B.ae,i,h,B.af,g,f,A.U("kickhat","Kick and hat",B.A,A.N([B.f,e,B.d,A.B($.j2(),!0,r),B.h,A.B($.j1(),!0,r),B.e,A.c([A.bg(0.3)],n),B.k,A.c([A.ha(0.4)],n),B.i,A.B($.j3(),!0,r),B.l,A.c([A.bg(0.15)],n)],q,p),"","Kick on the beats, hat on the subdivisions.",!1),A.U("claves","Claves",B.x,$.iX(),"","Tuned down and softer than real claves, to stay easy on the ears.",!1),A.U("cowbell","Cowbell",B.x,$.j_(),"","Tuned down and softer than a real cowbell.",!1),A.U("triangle","Triangle",B.x,A.N([B.f,A.c([A.fd(0.25,0.8)],n),B.d,A.c([A.fd(0.17,0.7)],n),B.h,A.c([A.fd(0.06,0.3)],n),B.e,A.c([A.fd(0.08,0.25)],n)],q,p),"A triangle rings above 2 kHz, so with the ear-comfort filter on it plays a softer, lower bell.","",!1),A.U("marimba","Marimba",B.x,A.N([B.f,A.B($.j4(),!0,r),B.d,A.B($.j7(),!0,r),B.h,A.B($.j6(),!0,r),B.e,A.B($.ja(),!0,r),B.k,A.B($.j5(),!0,r),B.i,A.B($.j8(),!0,r),B.l,A.B($.j9(),!0,r)],q,p),"","Pitched: G on accents, C on beats, E on subdivisions.",!1),A.U("machine","Drum machine",B.J,A.N([B.f,A.B($.il,!0,r),B.d,A.B($.im,!0,r),B.h,A.c([A.h8(0.15)],n),B.e,A.c([A.h8(0.25)],n),B.k,A.B($.im,!0,r),B.i,A.B($.il,!0,r),B.l,A.c([A.h8(0.1)],n)],q,p),"","Kick on accents, rim on beats, hat on subdivisions.",!1),A.U("digital","Digital click",B.J,A.N([B.f,A.c([A.bf(1500,0.7)],n),B.d,A.c([A.bf(1000,0.5)],n),B.h,A.c([A.bf(1000,0.16)],n),B.e,A.c([A.bf(750,0.22)],n),B.k,A.c([A.bf(1250,0.4)],n),B.i,A.c([A.bf(500,0.45)],n),B.l,A.c([A.bf(750,0.1)],n)],q,p),"","",!1)],A.a9("n<a4>"))})
 s($,"mp","ji",()=>A.fe(1250,1))
