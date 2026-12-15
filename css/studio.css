@@ -89,52 +89,54 @@
 
 }
 /* Light theme: set on <html> by js/theme.js in each page's <head>, from the
-   saved choice or the system setting. Warm sandstone, never bright white (David's
-   design direction, 2026-10-16). Text and accent tokens are darkened so every
+   saved choice or the system setting. Ivory with a deep clay accent, matching the
+   Lydian Chromatic Explorer (David, 2026-12-15; was warm sandstone). Text and accent tokens are darkened so every
    pairing keeps at least 5:1 on the darkest band (--bg3); exercise category stops
    keep at least 5.5:1 where they sit. Hex values in comments are approximate. */
 :root[data-theme="light"] {
   color-scheme: light;
 
   /* Colour: page and surfaces */
-  --bg:         oklch(0.91 0.025 80);  /* #eae0cf page */
-  --bg2:        oklch(0.89 0.027 79);  /* #e5d9c7 alternate band */
-  --bg3:        oklch(0.865 0.03 78);  /* #ded1bd wells, timeline rail */
-  --surface:    oklch(0.937 0.022 81);  /* #f2e9da one step lighter */
-  --card:       oklch(0.94 0.021 81 / 0.92);  /* renders about #f2e9da */
-  --card-2:     oklch(0.945 0.02 82 / 0.95);  /* #f4ecde */
-  --card-hover: oklch(0.952 0.019 82 / 0.96);  /* #f6eee1 */
-  --nav-bg:     oklch(0.91 0.025 80 / 0.8);
+  --bg:         #faf9f5;  /* ivory page */
+  --bg2:        #f3f1ea;  /* alternate band */
+  --bg3:        #e8e6dc;  /* wells, timeline rail (darkest band) */
+  --surface:    #ffffff;  /* white cards lift off the ivory */
+  --card:       #ffffff;
+  --card-2:     #fdfcf9;
+  --card-hover: #fbfaf6;
+  --nav-bg:     rgba(250, 249, 245, 0.88);
 
   /* Colour: text, strongest first */
-  --white:  #14110e;
-  --text:   #2b2824;
-  --muted2: oklch(0.41 0.017 78);  /* #504940, was #554f46 */
-  --muted:  oklch(0.445 0.019 79);  /* #5a5348, was #665f54 */
+  --white:  #141413;
+  --text:   #2a2926;
+  --muted2: #4a4843;  /* 7.3:1 on --bg3 */
+  --muted:  #55534d;  /* 6.2:1 on --bg3 */
 
   /* Colour: accents */
-  --amber:         oklch(0.453 0.094 76);  /* #744e03, was #77510a */
-  --amber-dim:     oklch(0.453 0.094 76 / 0.08);
-  --teal:          oklch(0.432 0.093 171);  /* #006049, was #0d7159 */
-  --teal-dim:      oklch(0.432 0.093 171 / 0.10);
-  --on-accent:     oklch(0.955 0.02 85);  /* #f6efe1 cream on the amber */
-  --on-amber-soft: oklch(0.95 0.022 84 / 0.95);
+  --amber:         #8f4129;  /* deep clay: Lydian's #9e4a30 one shade deeper so it keeps 5.7:1 on --bg3 */
+  --amber-dim:     rgba(143, 65, 41, 0.10);
+  --teal:          #006049;  /* 6:1 on --bg3 */
+  --teal-dim:      rgba(0, 96, 73, 0.10);
+  --on-accent:     #faf9f5;  /* ivory on the clay, 6.7:1 */
+  --on-amber-soft: rgba(250, 249, 245, 0.95);
   --accent-top:    color-mix(in oklab, var(--amber) 92%, var(--on-accent));
 
   /* Colour: lines. --line/--line-2 are the current pair; --border/--border2 are the older, slightly fainter pair a few components still use */
-  --line:    rgba(20, 17, 14, 0.10);
-  --line-2:  rgba(20, 17, 14, 0.20);
+  --line:    rgba(20, 20, 19, 0.12);
+  --line-2:  rgba(20, 20, 19, 0.24);
   --border:  rgba(0,0,0,0.10);
   --border2: rgba(0,0,0,0.18);
 
   /* Colour: light effects */
-  --hi:        oklch(0.955 0.018 84 / 0.7);  /* warm cream tint, not white */
-  --glow-a:    rgba(232, 160, 48, 0.20);
-  --spot:      rgba(119, 81, 10, 0.05);
+  --hi:        rgba(255, 255, 255, 0.8);
+  --glow-a:    rgba(143, 65, 41, 0.12);
+  --spot:      rgba(143, 65, 41, 0.05);
   --sheen:     rgba(0, 0, 0, 0.22);
-  --btn-inset: oklch(0.96 0.03 85 / 0.3);
+  --btn-inset: rgba(255, 255, 255, 0.3);
   --shadow:    0 1px 2px rgba(20, 17, 14, 0.05), 0 24px 48px -32px rgba(20, 17, 14, 0.30);
-  --grain-op:  0.035;
+  --grain-op:  0;  /* ivory stays clean and flat */
+  /* Panel and card edges: firm enough to read each group at a glance (David, 2026-12-15) */
+  --edge-panel: rgba(20, 20, 19, 0.30);
 
 }
 
@@ -150,9 +152,10 @@
   --lv-mute:   var(--muted2);
   --ok:        var(--teal);
   --warn:      color-mix(in oklab, var(--amber) 70%, #ff6a4d);
+  --edge-panel: var(--line-2);
 }
 :root[data-theme="light"] {
-  --warn: oklch(0.47 0.15 35);
+  --warn: #762810;  /* 5.4:1 on --bg3 */
 }
 
 /* ============================================================
@@ -427,7 +430,7 @@ h1 {
   position: relative;
   isolation: isolate;
   padding: 28px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--edge-panel);
   border-radius: var(--r-lg);
   background: var(--card);
   backdrop-filter: blur(10px);
@@ -937,7 +940,7 @@ body.has-transport { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px
   padding: 20px;
   border-radius: var(--r);
   background: var(--bg2);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: inset 0 0 0 1px var(--edge-panel);
 }
 .range-stops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 4px; }
 .range-stops div { display: grid; gap: 2px; }
@@ -945,7 +948,7 @@ body.has-transport { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px
 .range-stops dd { color: var(--white); font-family: var(--display); font-size: var(--fs-xl); font-weight: 600; font-variant-numeric: tabular-nums; }
 .range-stops div:nth-child(2) dd { color: var(--amber); }
 .notes { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
-.note-card { padding: 16px 18px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--card-2); }
+.note-card { padding: 16px 18px; border: 1px solid var(--edge-panel); border-radius: var(--r-sm); background: var(--card-2); }
 .note-card h3 { font-size: var(--fs-base); }
 .note-card p { color: var(--text); font-size: var(--fs-md); }
 .cite { margin-top: 8px; color: var(--muted2); font-size: var(--fs-xs); }

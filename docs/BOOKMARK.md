@@ -81,6 +81,11 @@ changed).
 
 Everything is merged and published to GitHub Pages (cache `ds-v22`); no pull requests are open.
 
+**Phrase builder removed (cache `ds-v23`):** David asked to do away with it for now; the Metronome's
+beat levels are enough for phrasing. It can come back from git history (last in `b81e7d8`). Its stroke
+table in `dart/lib/kits.dart` stays, unused by the page. Save MIDI stays on the Polyrhythm lab and the
+Harmonic stack.
+
 **Done in the evening (#53 to #56):**
 - **Stack count-in (#54):** off, 2 or 4 beats (default 4), or one full cycle.
 - **Stack sound (#55, #56):** every layer folded into one calm octave (A2 to A3, 110 to 220 Hz),
