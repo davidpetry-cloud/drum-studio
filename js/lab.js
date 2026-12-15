@@ -174,15 +174,17 @@ const NS='http://www.w3.org/2000/svg';
 function svgEl(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e}
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 function frac(p,q){const d=gcd(p,q);p/=d;q/=d;if(q===1)return String(p);const w=Math.floor(p/q),r=p%q;return(w?w+' and ':'')+r+'/'+q}
-const BLOCKS=['2:3','3:4','4:3','3:2'];
-const NOTEVAL={'3:4':'dotted eighths','2:3':'quarter-note triplets'};
+/* Blocks: q steady quarters against c counter notes; fc = the first number counts the counter-rhythm */
+const BI={'2:3':{q:2,c:3,fc:0,d:'2 quarters against 3 quarter-note triplets'},'3:2':{q:2,c:3,fc:1,d:'3 quarter-note triplets against 2 quarters'},
+ '3:4':{q:3,c:4,fc:0,d:'3 quarters against 4 dotted eighths'},'4:3':{q:3,c:4,fc:1,d:'4 dotted eighths against 3 quarters'},
+ '4:3h':{q:4,c:3,fc:0,d:'4 quarters against 3 half-note triplets'},'3h:4':{q:4,c:3,fc:1,d:'3 half-note triplets against 4 quarters'}};
 function pMode(){return document.querySelector('input[name=pmode]:checked').value}
 function parseGroups(s){const parts=s.split('+').map(x=>x.trim()).filter(Boolean);
  if(!parts.length)return{err:'Add at least one block, like 3:4.'};
  if(parts.length>8)return{err:'Use up to 8 blocks.'};
- const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})\s*[:\/]\s*(\d{1,2})$/.exec(parts[k]);
-  if(!m)return{err:`Block ${k+1} needs two numbers, like 2:3.`};const n=+m[1],b=+m[2];
-  if(!BLOCKS.includes(n+':'+b))return{err:`Block ${k+1} isn't one of 2:3, 3:4, 4:3 or 3:2.`};g.push([n,b])}
+ const g=[];for(let k=0;k<parts.length;k++){const m=/^(\d{1,2})(h?)\s*[:\/]\s*(\d{1,2})(h?)$/i.exec(parts[k]);
+  if(!m)return{err:`Block ${k+1} needs two numbers, like 2:3.`};const n=+m[1],b=+m[3],tok=`${n}${m[2].toLowerCase()}:${b}${m[4].toLowerCase()}`;
+  if(!BI[tok])return{err:`Block ${k+1} isn't one of 2:3, 3:2, 3:4, 4:3, 4:3h or 3h:4.`};g.push([n,b,tok])}
  return{g}}
 function intIn(id,lo,hi,d){const v=Math.round(+$(id).value);return Number.isFinite(v)&&v>=lo&&v<=hi?v:d}
 function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-desc');desc.replaceChildren();
@@ -190,20 +192,20 @@ function pBuild(){const viz=$('p-viz');viz.replaceChildren();const desc=$('p-des
  if(pMode()==='linear'){const r=parseGroups($('p-groups').value),inp=$('p-groups');
   $('p-err').hidden=!r.err;$('p-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
   if(r.err){$('p-sum').textContent='Fix the chain to see the pattern.';return false}
-  const KQ=([n,m])=>[Math.min(n,m),Math.max(n,m)];const beats=r.g.reduce((a,b)=>a+KQ(b)[0],0),counts=r.g.reduce((a,b)=>a+KQ(b)[1],0),sumN=r.g.reduce((a,[n])=>a+n,0),sumM=r.g.reduce((a,[,m])=>a+m,0),quarters=$('p-pulse').checked;cyc=beats;
+  const KQ=blk=>[BI[blk[2]].q,BI[blk[2]].c];const beats=r.g.reduce((a,b)=>a+KQ(b)[0],0),counts=r.g.reduce((a,b)=>a+KQ(b)[1],0),sumN=r.g.reduce((a,[n])=>a+n,0),sumM=r.g.reduce((a,[,m])=>a+m,0),quarters=$('p-pulse').checked;cyc=beats;
   let off=0;const spans=[];
   r.g.forEach((blk,k)=>{const[n,m]=KQ(blk);for(let w=0;w<n*m;w++){const isB=w%m===0,isC=w%n===0;if(!isB&&!isC)continue;const both=isB&&isC;
     if(!both&&isB&&!quarters)continue;const u=off+w/m;
-    const first=blk[0]>blk[1]?isC:isB; /* first number: top amber lane, E. second number: bottom green lane, low A */
+    const first=BI[blk[2]].fc?isC:isB; /* first number: top amber lane, E. second number: bottom green lane, low A */
     ev.push({u,b:u,v:both?'a':first?'n':'p',lane:both?'both':first?'top':'beat',start:w===0,g:k,n,m,i:isB?w/m:-1,j:isC?w/n:-1})}
    const li=document.createElement('li');
-   li.textContent=`Block ${k+1} (${blk[0]}:${blk[1]}): ${n} quarter notes against ${m} ${NOTEVAL[n+':'+m]}, starting on beat ${off+1}.`;desc.append(li);
+   li.textContent=`Block ${k+1} (${blk[2]}): ${BI[blk[2]].d}, starting on beat ${off+1}.`;desc.append(li);
    spans.push([off,n]);off+=n});
   info={text:r.g.map(([n,m])=>n+' against '+m).join(', then ')+`: ${sumN} against ${sumM}, on ${beats} steady quarter notes`,groups:r.g.length};
   $('p-sum').textContent=`${sumN} against ${sumM}: tempo held by the ${beats} quarter notes, every block’s 1 on a beat`;
   const x=u=>X0+W*u/beats;
-  r.g.forEach(([n,m],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o),y:18,width:W*w/beats,height:62,rx:6}));
-   const t=svgEl('text',{class:'vt',x:x(o)+4,y:13});t.textContent=n+':'+m;viz.append(t)});
+  r.g.forEach(([n,m,tok],k)=>{const[o,w]=spans[k];viz.append(svgEl('rect',{class:'gbg'+(k%2?' alt':''),x:x(o),y:18,width:W*w/beats,height:62,rx:6}));
+   const t=svgEl('text',{class:'vt',x:x(o)+4,y:13});t.textContent=tok;viz.append(t)});
   [['Counter',36],['Quarters',68]].forEach(([l,y])=>{viz.append(svgEl('line',{class:'ln',x1:X0,x2:X0+W,y1:y,y2:y}))});
   const starts=new Set(spans.map(([o])=>o));
   for(let q=0;q<=beats;q++){const one=starts.has(q)||q===beats;viz.append(svgEl('line',{class:'tk'+(one?' one':''),x1:x(q),x2:x(q),y1:one?16:76,y2:82}));
@@ -262,9 +264,9 @@ for(const b of document.querySelectorAll('.presets .chip'))b.addEventListener('c
 
 const pCur=()=>pNext?pNext.info:pInfo;
 function pSet(v,msg){$('p-groups').value=v;pBuild();say(msg())}
-for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);const list=cur.g?cur.g.map(([n,m])=>n+':'+m):[];
- if(list.length>=8)return say('The chain is full at 8 blocks.');list.push(b.dataset.add);pSet(list.join(' + '),()=>`Added ${b.dataset.add.replace(':',' in ')}. ${pCur().text}.`)});
-$('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(([n,m])=>n+':'+m).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
+for(const b of document.querySelectorAll('.blocks .chip'))b.addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);const list=cur.g?cur.g.map(b=>b[2]):[];
+ if(list.length>=8)return say('The chain is full at 8 blocks.');list.push(b.dataset.add);pSet(list.join(' + '),()=>`Added ${b.dataset.add}: ${BI[b.dataset.add].d}. ${pCur().text}.`)});
+$('p-undo').addEventListener('click',()=>{const cur=parseGroups($('p-groups').value);if(!cur.g||cur.g.length<2)return say('One block is the minimum.');cur.g.pop();pSet(cur.g.map(b=>b[2]).join(' + '),()=>'Removed the last block. '+pCur().text+'.')});
 $('p-clear').addEventListener('click',()=>pSet('3:4',()=>'Chain cleared to one 3:4 block.'));
 pBuild();
 

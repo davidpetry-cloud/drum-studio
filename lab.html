@@ -175,13 +175,16 @@
     <div id="p-linear">
      <label for="p-groups" class="lab">Chain of blocks, joined with +</label>
      <input id="p-groups" class="txt mono" type="text" value="3:4 + 2:3" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="80" aria-describedby="p-help p-err">
-     <p id="p-help" class="small">The smaller number in each block is the steady quarter notes that hold the tempo, so 3:4 and 4:3 are both 3 quarters against 4 dotted eighths, read from opposite sides. Up to 8 blocks, each starting on its own 1.</p>
+     <p id="p-help" class="small">Each block lays a counter-rhythm over steady quarter notes, which hold the tempo. The first number is the voice you count from, so each pair is one rhythm heard from either side: 2:3 is 2 quarters against 3 quarter-note triplets, and 3:2 is 3 quarter-note triplets against 2 quarters. 3:4 is 3 quarters against 4 dotted eighths (4:3 counts the dotted eighths), and 4:3h is 4 quarters against 3 half-note triplets (3h:4 counts the triplets). Up to 8 blocks, each starting on its own 1.</p>
+     <p class="small">Why they fit: three quarter-note triplets last as long as two quarters, and three half-note triplets fill a bar of four quarters (<a href="https://en.wikipedia.org/wiki/Tuplet">Tuplet, Wikipedia</a>). A dot adds half the note’s value, so a dotted eighth is three quarters of a beat and four of them fill three beats (<a href="https://en.wikipedia.org/wiki/Dotted_note">Dotted note, Wikipedia</a>).</p>
      <p id="p-err" class="err" hidden></p>
      <div class="chips blocks" role="group" aria-label="Add a block to the chain">
-      <button class="chip mono" data-add="2:3" aria-label="Add 2 against 3">+ 2:3</button>
-      <button class="chip mono" data-add="3:4" aria-label="Add 3 against 4">+ 3:4</button>
-      <button class="chip mono" data-add="4:3" aria-label="Add 4 against 3">+ 4:3</button>
-      <button class="chip mono" data-add="3:2" aria-label="Add 3 against 2">+ 3:2</button>
+      <button class="chip blk" data-add="2:3" aria-label="Add 2:3, 2 quarters : 3 quarter-note triplets"><span class="mono">+ 2:3</span><span class="bk"><span>2 quarters :</span> <span>3 quarter-note triplets</span></span></button>
+      <button class="chip blk" data-add="3:2" aria-label="Add 3:2, 3 quarter-note triplets : 2 quarters"><span class="mono">+ 3:2</span><span class="bk"><span>3 quarter-note triplets :</span> <span>2 quarters</span></span></button>
+      <button class="chip blk" data-add="3:4" aria-label="Add 3:4, 3 quarters : 4 dotted eighths"><span class="mono">+ 3:4</span><span class="bk"><span>3 quarters :</span> <span>4 dotted eighths</span></span></button>
+      <button class="chip blk" data-add="4:3" aria-label="Add 4:3, 4 dotted eighths : 3 quarters"><span class="mono">+ 4:3</span><span class="bk"><span>4 dotted eighths :</span> <span>3 quarters</span></span></button>
+      <button class="chip blk" data-add="4:3h" aria-label="Add 4:3h, 4 quarters : 3 half-note triplets"><span class="mono">+ 4:3h</span><span class="bk"><span>4 quarters :</span> <span>3 half-note triplets</span></span></button>
+      <button class="chip blk" data-add="3h:4" aria-label="Add 3h:4, 3 half-note triplets : 4 quarters"><span class="mono">+ 3h:4</span><span class="bk"><span>3 half-note triplets :</span> <span>4 quarters</span></span></button>
      </div>
      <div class="two">
       <button class="b" id="p-undo">Remove last block</button>
@@ -318,7 +321,7 @@
     </tbody>
    </table></div>
    <div class="cards">
-    <div class="card"><h3>Polyrhythms without flams</h3><p>In the lab, quarter notes stay steady while each block lays a counter-rhythm over them: 3:4 is 4 dotted eighths over 3 quarters, 2:3 is quarter-note triplets over 2. Where the voices meet on a block’s 1 you hear one note, never a flam.</p></div>
+    <div class="card"><h3>Polyrhythms without flams</h3><p>In the lab, quarter notes stay steady while each block lays a counter-rhythm over them: 3:4 is 4 dotted eighths over 3 quarters, 2:3 is quarter-note triplets over 2, and 4:3h is half-note triplets over 4. Where the voices meet on a block’s 1 you hear one note, never a flam.</p></div>
     <div class="card"><h3>Easy on the ears</h3><p>Every sound is made in the browser, with a gentle start and a filter that keeps it out of the 2 to 5 kHz range, where the ear is most sensitive and beeps hurt. Bright kits are tuned down or softened: claves and cowbell play lower and quieter, the hi-hat plays as a soft hiss and the triangle as a lower bell, so they’re gentler than the real thing. The same kits are on the Metronome, where you can switch the filter off.</p></div>
     <div class="card"><h3>One clock</h3><p>Clicks are booked ahead on the audio clock. The light and the buzz fire when that same click comes due, so the three can't wander apart.</p></div>
     <div class="card"><h3>Line up the buzz by feel</h3><p>Some phones vibrate a little late. A next step: a small Haptic offset next to Vibrate, set with eyes closed.</p></div>
