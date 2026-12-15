@@ -50,15 +50,15 @@ const KITHELP=$('kitnote').textContent;
 function showKitNote(){$('kitnote').textContent=KITHELP+(KITNOTE[kit]?' '+KITNOTE[kit]:'')}
 function setBpm(b,announce){st.bpm=clamp(b);showTempo();if(announce)sayLater(st.bpm+' BPM')}
 let sayT=0;function sayLater(m){clearTimeout(sayT);sayT=setTimeout(()=>say(m),600)}
-function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;if(document.activeElement!==$('p-bpm'))$('p-bpm').value=b;
+function showTempo(){const b=st.bpm;if(document.activeElement!==$('bpm'))$('bpm').value=b;$('rng').value=b;$('qbpm').textContent=b;if(document.activeElement!==$('p-bpm'))$('p-bpm').value=b;if(document.activeElement!==$('s-bpm'))$('s-bpm').value=b;
  const w=WORDS.find(x=>b>=x[0]&&b<=x[1]);$('tword').textContent=w[2]+' · '+w[0]+'–'+w[1];
  const p=[...MARKS].reverse().find(m=>m<b)??20,n=MARKS.find(m=>m>b)??300;
  $('prev').textContent='‹ '+p;$('prev').setAttribute('aria-label','Previous classic mark: '+p+' BPM');$('prev').dataset.v=p;
  $('nxt').textContent=n+' ›';$('nxt').setAttribute('aria-label','Next classic mark: '+n+' BPM');$('nxt').dataset.v=n;
  flashNote();trainerText()}
-for(const id of['bpm','p-bpm'])$(id).addEventListener('change',e=>setBpm(+e.target.value));
+for(const id of['bpm','p-bpm','s-bpm'])$(id).addEventListener('change',e=>setBpm(+e.target.value));
 $('rng').addEventListener('input',e=>setBpm(+e.target.value));
-for(const[id,d]of[['dn',-1],['up',1],['qdn',-1],['qup',1],['p-dn',-1],['p-up',1]])$(id).addEventListener('click',()=>setBpm(st.bpm+d,true));
+for(const[id,d]of[['dn',-1],['up',1],['qdn',-1],['qup',1],['p-dn',-1],['p-up',1],['s-dn',-1],['s-up',1]])$(id).addEventListener('click',()=>setBpm(st.bpm+d,true));
 $('prev').addEventListener('click',e=>setBpm(+e.currentTarget.dataset.v,true));
 $('nxt').addEventListener('click',e=>setBpm(+e.currentTarget.dataset.v,true));
 function tap(){const t=performance.now();taps=taps.filter(x=>t-x<2000);taps.push(t);if(taps.length>1){const iv=(taps.at(-1)-taps[0])/(taps.length-1);setBpm(60000/iv);sayLater('Tapped '+st.bpm+' BPM')}}
@@ -147,7 +147,7 @@ function show(c){const L=$('light');lit=c.count?-1:c.beat;
  let pat=null;if(c.count)pat=[20,40,20];else pat={a:50,n:25,g:10,m:null}[c.v];if(pendingStep&&c.beat===0&&!c.count){pat=80;pendingStep=false}
  if(st.vib&&canVib&&pat){navigator.vibrate(pat);$('i-feel').textContent=Array.isArray(pat)?'Double pulse':pat+' ms buzz'}else $('i-feel').textContent=!canVib?'No vibration in this browser':!st.vib?'Vibrate off':'Nothing (rest)';
  if(c.beat===0&&!c.count)trainerText()}
-async function start(){if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
+async function start(){if(pRun)pStop(true);if(sRun)sStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');}
  if(!ctx)return;running=true;queue=[];beat=0;subi=0;bar=0;counting=st.cin?st.beats:0;next=ctx.currentTime+.08;
  timer=setInterval(schedule,25);schedule();frame=requestAnimationFrame(draw);
  for(const b of[$('start')]){b.textContent='Stop';b.setAttribute('aria-pressed','true')}
@@ -277,7 +277,7 @@ function pDraw(){if(!pRun)return;let last=null;
  pFrame=requestAnimationFrame(pDraw)}
 async function pStart(){if(!pBuild())return say('Fix the chain first.');
  if(pMinGap(pEv,pCyc)<.04)return say('Too many notes for this tempo. Slow the tempo, use fewer notes or a lighter subdivision.');
- if(running)stop();if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ if(running)stop();if(fRun)fStop(true);if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  pRun=true;pI=0;pQ=[];pNext=null;pT=ctx.currentTime+.08;pTimer=setInterval(pSched,25);pSched();pFrame=requestAnimationFrame(pDraw);
  const b=$('p-play');b.textContent='Stop pattern';b.setAttribute('aria-pressed','true');
  say(`Playing ${pInfo.text}, at ${st.bpm} BPM${st.psub>1?', with '+SUBN[st.psub]:''}, looping.`)}
@@ -443,7 +443,7 @@ function fDrawLoop(){if(!fRun)return;let last=null;while(fQ.length&&fQ[0].t<=ctx
   const k=last.i%f.sub,t=Math.floor(last.i/f.sub)%f.beats,b=Math.floor(last.i/f.sub/f.beats),sy=SYL[f.sub][k];
   $('f-pos-now').textContent=`BAR ${b+1} · BEAT ${t+1}${sy?' · '+sy:''}`}
  fFrame=requestAnimationFrame(fDrawLoop)}
-async function fStart(){if(running)stop();if(pRun)pStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+async function fStart(){if(running)stop();if(pRun)pStop(true);if(sRun)sStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
  fRun=true;fI=0;fQ=[];fT=ctx.currentTime+.08;fTimer=setInterval(fSched,25);fSched();fFrame=requestAnimationFrame(fDrawLoop);
  const b=$('f-play');b.textContent='Stop phrase';b.setAttribute('aria-pressed','true');
  say(`Playing the phrase: ${f.bars} bar${f.bars>1?'s':''} of ${f.beats}, ${f.sub} cell${f.sub>1?'s':''} a beat, at ${st.bpm} BPM, looping.`)}
@@ -466,4 +466,135 @@ const badgeResizeObserver=new ResizeObserver(()=>{if(annOn)placeBadges()});badge
 $('rm').addEventListener('click',()=>{const on=document.documentElement.dataset.motion!=='reduce';if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;$('rm').setAttribute('aria-pressed',on)});
 
 drawGrid();drawRing(-1);drawTicks(-1);showTempo();listOrder();
+
+/* ---------- Harmonic stack: 2 to 6 layers that all start together. A layer of n notes sounds harmonic n of a
+   low A (55 Hz); the beat layer sets how many beats a cycle lasts. Sources on the page: Wikipedia's Harmonic
+   series (music), Major second, Major chord and Tuplet articles. ---------- */
+const S_MAX=6,S_MIN=2;
+function parseStack(s){const t=s.trim();if(!/^\d{1,2}[mb]{0,2}(\s*:\s*\d{1,2}[mb]{0,2}){1,5}$/i.test(t))return{err:'Write 2 to 6 layers joined with :, like 9:6:4:8.'};
+ const L=[];for(const part of t.split(':')){const m=/^(\d{1,2})([mb]{0,2})$/i.exec(part.trim());const f=m[2].toLowerCase();
+  if(f==='mm'||f==='bb')return{err:'Use m and b at most once on each layer.'};L.push({n:+m[1],m:f.includes('m'),b:f.includes('b')})}
+ if(L.some(l=>l.n<2||l.n>16))return{err:'Each layer needs 2 to 16 notes.'};
+ const nb=L.filter(l=>l.b).length;if(nb>1)return{err:'Mark only one layer with b, the beat.'};if(!nb)L[L.length-1].b=true;
+ if(L.reduce((a,l)=>a*l.n/gcd(a,l.n),1)>5040)return{err:'Those layers take too long to line up. Try smaller or more related numbers.'};
+ return{L}}
+function sCode(L){const last=L.length-1;return L.map((l,k)=>l.n+(l.m?'m':'')+(l.b&&k!==last?'b':'')).join(':')}
+function HNAME(m){let o=m;while(o%2===0)o/=2;return{1:'A',3:'E',5:'C♯',9:'B',15:'G♯'}[o]||''}
+function IVL(a,b){const g=gcd(a,b),p=Math.max(a,b)/g,q=Math.min(a,b)/g;
+ const nm={'1:1':'unison','2:1':'an octave','3:2':'a perfect fifth','4:3':'a perfect fourth','5:4':'a major third','9:8':'a major tone'}[p+':'+q];
+ return (g>1?` = ${a/g}:${b/g}`:'')+(nm?`, ${nm}.`:'.')}
+/* How a layer of n notes in B beats is written: a plain or dotted note, or a tuplet n:m of a power-of-two
+   note value (the first number is the notes in the bracket, the second the normal notes they last as long as). */
+const VAL={4:'whole notes',2:'half notes',1:'quarter notes',.5:'eighth notes',.25:'16th notes',.125:'32nd notes'};
+function sWrite(n,B){const d=B/n;for(const v of[4,2,1,.5,.25,.125]){if(Math.abs(d-v)<1e-9)return{v,dot:false,t:null};if(Math.abs(d-1.5*v)<1e-9)return{v,dot:true,t:null}}
+ let v=.125;while(v<d-1e-9&&v<4)v*=2;if(Number.isInteger(B/v))return{v,dot:false,t:[n,B/v]};
+ const lo=v/2;if(lo>=d/2&&Number.isInteger(B/lo))return{v:lo,dot:false,t:[n,B/lo]};return{v,dot:false,t:[n,null]}}
+function sWords(n,B){const w=sWrite(n,B);if(!w.t)return(w.dot?'dotted ':'')+VAL[w.v];
+ if(w.t[1]===null)return`${n} ${VAL[w.v]} spread evenly over ${B} beats`;
+ const g=gcd(w.t[0],w.t[1]);return`${VAL[w.v]}, ${n} in the time of ${w.t[1]}${w.t[0]===3&&w.t[1]===2?' (triplets)':` (${/^(8|11|18)$/.test(String(w.t[0]))?'an':'a'} ${w.t[0]}:${w.t[1]} tuplet${g>1&&w.t[0]/g===3&&w.t[1]/g===2?', which are triplets':''})`}`}
+let sL=[],hBus=null;
+function harm(hs,acc,t){if(!hBus){hBus=ctx.createGain();const f1=ctx.createBiquadFilter(),f2=ctx.createBiquadFilter();f1.type='lowpass';f2.type='lowpass';f1.frequency.value=1200;f2.frequency.value=1200;hBus.connect(f1);f1.connect(f2);f2.connect(ctx.destination)}
+ const peak=(acc?.34:.24)/Math.sqrt(hs.length);
+ for(const m of hs){const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=55*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+.34);o.connect(g);g.connect(hBus);o.start(t);o.stop(t+.38)}}
+let sRun=false,sEv=[],sCyc=0,sI=0,sT=0,sTimer=0,sFrame=0,sQ=[],sNext=null,sOn=null,sInfo={},sBuzz=0;
+function sLane(l){return l.n+(HNAME(l.n)?' · '+HNAME(l.n):'')+(l.b?' · beat':'')+(l.m?' · muted':'')}
+function sRows(){const ol=$('s-list'),act=document.activeElement,keep=act&&act.closest('#s-list')?[act.closest('li')?.dataset.k,act.dataset.act]:null;ol.replaceChildren();
+ sL.forEach((l,k)=>{const li=document.createElement('li');li.className='srow'+(l.m?' mu':'');li.dataset.k=k;
+  const mk=(act,txt,lab,extra={})=>{const b=document.createElement('button');b.type='button';b.className='b sb';b.dataset.act=act;b.textContent=txt;b.setAttribute('aria-label',lab);for(const[a,v]of Object.entries(extra))b.setAttribute(a,v);return b};
+  const name=`layer ${k+1}, ${l.n} notes${HNAME(l.n)?', '+HNAME(l.n):''}`;
+  const grip=mk('grip','⠿',`Move ${name}. Drag, or use the up and down arrow keys`);grip.classList.add('grip');
+  const lab=document.createElement('span');lab.className='slab mono';lab.textContent=sLane(l);
+  const tools=document.createElement('span');tools.className='stools';
+  tools.append(mk('beat','Beat',`Count the beat on ${name}`,{'aria-pressed':String(l.b)}),mk('mute',l.m?'Muted':'Mute',`Mute ${name}`,{'aria-pressed':String(l.m)}),
+   mk('up','↑',`Move ${name} up`,k===0?{'aria-disabled':'true'}:{}),mk('down','↓',`Move ${name} down`,k===sL.length-1?{'aria-disabled':'true'}:{}),
+   mk('del','×',`Remove ${name}`,sL.length<=S_MIN?{'aria-disabled':'true'}:{}));
+  li.append(grip,lab,tools);ol.append(li)});
+ if(keep){const li=ol.querySelector(`li[data-k="${keep[0]}"]`);li?.querySelector(`[data-act="${keep[1]}"]`)?.focus()}
+ for(const c of $('s-add').querySelectorAll('.chip'))c.setAttribute('aria-disabled',String(sL.length>=S_MAX))}
+function sSet(L,msg,focusK,focusAct){sL=L;$('s-code').value=sCode(L);sBuild();sRows();if(focusK!==undefined)$('s-list').querySelector(`li[data-k="${focusK}"] [data-act="${focusAct}"]`)?.focus();if(msg)say(msg)}
+function sBuild(){const viz=$('s-viz'),desc=$('s-desc');viz.replaceChildren();desc.replaceChildren();
+ const r=parseStack($('s-code').value),inp=$('s-code');$('s-err').hidden=!r.err;$('s-err').textContent=r.err?'Check: '+r.err:'';inp.setAttribute('aria-invalid',!!r.err);
+ if(r.err){$('s-sum').textContent='Fix the stack code to see the pattern.';viz.setAttribute('viewBox','0 0 360 60');return false}
+ sL=r.L;const L=sL,n=L.length,bk=L.findIndex(l=>l.b),B=L[bk].n,N=L.reduce((a,l)=>a*l.n/gcd(a,l.n),1);
+ const W=320,X0=30,LH=66,TOP=46,LY=k=>TOP+k*LH,H=LY(n-1)+46,x=u=>X0+W*u/N;viz.setAttribute('viewBox',`0 0 360 ${H}`);
+ const ev=[];for(let u=0;u<N;u++){const on=[];L.forEach((l,k)=>{if(u%(N/l.n)===0)on.push(k)});if(!on.length)continue;
+  ev.push({u,b:u*B/N,on,hs:on.filter(k=>!L[k].m).map(k=>L[k].n),start:u===0,id:ev.length})}
+ const idAt=new Map(ev.map(e=>[e.u,e.id]));
+ const add=(p,t,a)=>{const e=svgEl(t,a);p.append(e);return e};
+ L.forEach((l,k)=>{const y=LY(k),g=add(viz,'g',{class:'lane'+(l.m?' mu':'')+(l.b?' bt':'')});
+  add(g,'line',{class:'sl',x1:X0-6,x2:X0+W,y1:y,y2:y});const lt=add(g,'text',{class:'vt',x:4,y:y-38});lt.textContent=sLane(l);
+  const w=sWrite(l.n,B),open=w.v>=2,stem=w.v<=2,flags=w.v<=.5?Math.round(Math.log2(1/w.v)):0;
+  for(let j=0;j<l.n;j++){const u=j*N/l.n,cx=x(u),ng=add(g,'g',{class:'nn','data-e':idAt.get(u)});
+   add(ng,'ellipse',{class:'nh'+(open?' o':''),cx,cy:y,rx:4.4,ry:3.2,transform:`rotate(-20 ${cx} ${y})`});
+   if(stem)add(ng,'line',{class:'ns',x1:cx+4,x2:cx+4,y1:y-1,y2:y-20});
+   for(let f=0;f<flags;f++)add(ng,'path',{class:'nf',d:`M${cx+4} ${y-20+f*5} q6 4 4 11`});
+   if(w.dot)add(ng,'circle',{class:'nd',cx:cx+8,cy:y+1,r:1.4})}
+  if(w.t){const x1=x(0)-4,x2=x((l.n-1)*N/l.n)+7,yy=y-28,m=(x1+x2)/2,lab=w.t[0]===3&&w.t[1]===2?'3':w.t[1]===null?`${l.n} in ${B}`:`${w.t[0]}:${w.t[1]}`,hw=lab.length*3.6+5;
+   add(g,'path',{class:'nb',d:`M${x1} ${yy+4} V${yy} H${m-hw} M${m+hw} ${yy} H${x2} V${yy+4}`});const t=add(g,'text',{class:'nt',x:m,y:yy+4,'text-anchor':'middle'});t.textContent=lab}});
+ const yb=H-30;for(let q=0;q<=B;q++){add(viz,'line',{class:'tk'+(q===0||q===B?' one':''),x1:X0+W*q/B,x2:X0+W*q/B,y1:yb,y2:yb+6});if(q<B){const t=add(viz,'text',{class:'vt',x:X0+W*q/B+2,y:yb+18});t.textContent=q+1}}
+ const live=L.filter(l=>!l.m).length,gg=L.reduce((a,l)=>gcd(a,l.n),0);
+ sInfo={text:L.map(l=>l.n).join(':')};
+ $('s-sum').textContent=`${sInfo.text}: ${B} beats a cycle, counted on layer ${bk+1}`+(live<n?`, ${n-live} muted`:'')+(live===0?' (all silent)':'');
+ const li=t=>{const e=document.createElement('li');e.textContent=t;desc.append(e)};
+ L.forEach((l,k)=>li(`Layer ${k+1}: ${l.n} notes, one every ${frac(B,l.n)} ${frac(B,l.n)==='1'?'beat':'beats'}, written as ${sWords(l.n,B)}, sounding harmonic ${l.n}${HNAME(l.n)?' ('+HNAME(l.n)+')':''}${l.b?'. This is the beat':''}${l.m?'. Muted':''}.`));
+ for(let k=0;k+1<n;k++)li(`Layers ${k+1} and ${k+2}: ${L[k].n}:${L[k+1].n}${IVL(L[k].n,L[k+1].n)}`);
+ li(gg>1?`Every layer lands together ${gg} times a cycle.`:'Every layer lands together once a cycle, on beat 1.');
+ if(sRun)sNext={ev,cyc:B,info:sInfo};else{sEv=ev;sCyc=B}
+ return true}
+const sLit=id=>document.querySelectorAll(`#s-viz [data-e="${id}"]`);
+function sLight(id){if(sOn!==null)for(const c of sLit(sOn))c.classList.remove('on');sOn=null;if(id===null||!st.light)return;for(const c of sLit(id))c.classList.add('on');sOn=id}
+function sMinGap(ev,cyc){let m=Infinity;for(let k=0;k<ev.length;k++){const nb=k+1<ev.length?ev[k+1].b:cyc+ev[0].b;m=Math.min(m,nb-ev[k].b)}return m*60/st.bpm}
+function sSched(){while(sT<ctx.currentTime+.12){const e=sEv[sI];if(st.sound&&e.hs.length)harm(e.hs,e.start,sT);sQ.push({t:sT,e});
+  const nb=sI+1<sEv.length?sEv[sI+1].b:sCyc+sEv[0].b,gap=(nb-e.b)*60/st.bpm;
+  if(gap<.04){sStop(true);say('Too many notes for this tempo, so the stack stopped. Slow the tempo or use fewer notes.');return}
+  sT+=gap;sI++;if(sI>=sEv.length){sI=0;if(sNext){sEv=sNext.ev;sCyc=sNext.cyc;sNext=null}}}}
+function sDraw(){if(!sRun)return;let last=null;
+ while(sQ.length&&sQ[0].t<=ctx.currentTime){const e=sQ.shift().e;if(e.start&&st.vib&&canVib&&ctx.currentTime-sBuzz>.25){navigator.vibrate(30);sBuzz=ctx.currentTime}last=e}
+ if(last){sLight(last.id);$('s-pos').textContent=last.start?'ALL TOGETHER':'LAYERS '+last.on.map(k=>k+1).join(' + ')}
+ sFrame=requestAnimationFrame(sDraw)}
+async function sStart(){if(!sBuild())return say('Fix the stack code first.');
+ if(sMinGap(sEv,sCyc)<.04)return say('Too many notes for this tempo. Slow the tempo or use fewer notes.');
+ if(running)stop();if(pRun)pStop(true);if(fRun)fStop(true);try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(e){say('Sound couldn’t start in this browser');return}
+ sRun=true;sI=0;sQ=[];sNext=null;sT=ctx.currentTime+.08;sTimer=setInterval(sSched,25);sSched();sFrame=requestAnimationFrame(sDraw);
+ const b=$('s-play');b.textContent='Stop stack';b.setAttribute('aria-pressed','true');
+ say(`Playing the stack ${sInfo.text} at ${st.bpm} BPM, looping.`+(sL.every(l=>l.m)?' Every layer is muted, so it is silent.':''))}
+function sStop(quiet){sRun=false;clearInterval(sTimer);cancelAnimationFrame(sFrame);sQ=[];sLight(null);if(sNext){sEv=sNext.ev;sCyc=sNext.cyc;sNext=null}
+ $('s-pos').textContent='Not playing';const b=$('s-play');b.textContent='Play stack';b.setAttribute('aria-pressed','false');if(!quiet)say('Stack stopped.')}
+$('s-play').addEventListener('click',()=>sRun?sStop():sStart());
+$('s-code').addEventListener('input',()=>{if(sBuild())sRows()});
+$('s-tpl').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$('s-code').value=c.dataset.l;sBuild();sRows();say('Stack set to '+c.dataset.l+'. '+$('s-sum').textContent+'.')});
+function sMove(k,to,how){if(to<0||to>=sL.length||to===k)return;const L=sL.map(l=>({...l})),[l]=L.splice(k,1);L.splice(to,0,l);
+ sSet(L,`Moved the ${l.n} layer to position ${to+1} of ${L.length}.`,to,how)}
+function sAdd(n,at){if(sL.length>=S_MAX)return say(`The stack is full: up to ${S_MAX} layers.`);const L=sL.map(l=>({...l}));L.splice(at,0,{n,m:false,b:false});
+ const c=sCode(L);if(parseStack(c).err)return say(parseStack(c).err);sSet(L,`Added a ${n} layer at position ${at+1} of ${L.length}.`)}
+$('s-list').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b||b.getAttribute('aria-disabled')==='true')return;
+ const k=+b.closest('li').dataset.k,a=b.dataset.act,L=sL.map(l=>({...l}));
+ if(a==='up')sMove(k,k-1,'up');else if(a==='down')sMove(k,k+1,'down');
+ else if(a==='mute'){L[k].m=!L[k].m;sSet(L,`Layer ${k+1}, ${L[k].n}, ${L[k].m?'muted':'unmuted'}.`,k,'mute')}
+ else if(a==='beat'){if(L[k].b)return say(`Layer ${k+1} is already the beat.`);L.forEach((l,j)=>l.b=j===k);sSet(L,`Beat now counted on layer ${k+1}, ${L[k].n} beats a cycle.`,k,'beat')}
+ else if(a==='del'){const[l]=L.splice(k,1);if(l.b)L[L.length-1].b=true;sSet(L,`Removed the ${l.n} layer.`+(l.b?' The beat moved to the last layer.':''));$('s-list').querySelector('.grip')?.focus()}});
+$('s-list').addEventListener('keydown',e=>{const g=e.target.closest('.grip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const k=+g.closest('li').dataset.k;sMove(k,k+(e.key==='ArrowUp'?-1:1),'grip')});
+for(const[id,dir]of[['s-hi',-1],['s-lo',1]])$(id).addEventListener('click',()=>{const L=sL.map(l=>({...l})).sort((a,c)=>dir*(a.n-c.n));
+ sSet(L,dir<0?'Highest harmonic on top: the stack slopes down from the top.':'Lowest harmonic on top: the stack slopes up toward the bottom.')});
+/* Dragging, with a pointer (mouse, pen or touch): grips reorder rows; number chips drop in a new layer.
+   A gap in the list shows where it will land. Every drag has a button alternative (WCAG 2.5.7). */
+let sDrag=null,sSkipClick=false;
+function sDropIndex(y){const ol=$('s-list'),gap=ol.querySelector('.sgap'),gh=gap?gap.getBoundingClientRect().height+6:0;let i=0;
+ for(const r of ol.querySelectorAll('li.srow:not(.lift)')){const b=r.getBoundingClientRect(),top=gap&&(gap.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING)?b.top-gh:b.top;if(y>top+b.height/2)i++}return i}
+function sGap(i){$('s-list').querySelector('.sgap')?.remove();if(i===null)return;const gap=document.createElement('li');gap.className='sgap';gap.setAttribute('aria-hidden','true');
+ gap.textContent=sDrag.kind==='add'?`Drop ${sDrag.n} here`:'Move here';const rows=[...$('s-list').querySelectorAll('li.srow:not(.lift)')];$('s-list').insertBefore(gap,rows[i]||null)}
+function sOverList(x,y){const b=$('s-list').getBoundingClientRect();return x>=b.left-24&&x<=b.right+24&&y>=b.top-40&&y<=b.bottom+40}
+$('s-list').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||e.button>0)return;const li=g.closest('li');
+ sDrag={kind:'move',k:+li.dataset.k,li,id:e.pointerId,y0:e.clientY,moved:false};g.setPointerCapture(e.pointerId)});
+$('s-add').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c||e.button>0||sL.length>=S_MAX)return;
+ sDrag={kind:'add',n:+c.dataset.n,el:c,id:e.pointerId,x0:e.clientX,y0:e.clientY,moved:false};c.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!sDrag||e.pointerId!==sDrag.id)return;
+ if(!sDrag.moved){if(Math.abs(e.clientY-sDrag.y0)+Math.abs(e.clientX-(sDrag.x0??e.clientX))<6)return;sDrag.moved=true;(sDrag.li||sDrag.el).classList.add('lift')}
+ e.preventDefault();if(e.clientY<70)scrollBy(0,-14);else if(e.clientY>innerHeight-70)scrollBy(0,14);sGap(sDrag.kind==='move'||sOverList(e.clientX,e.clientY)?sDropIndex(e.clientY):null)});
+function sEnd(e,cancel){if(!sDrag||e.pointerId!==sDrag.id)return;const d=sDrag;sDrag=null;(d.li||d.el).classList.remove('lift');const gap=$('s-list').querySelector('.sgap');
+ let i=null;if(gap){i=[...$('s-list').children].indexOf(gap)}gap?.remove();if(!d.moved)return;sSkipClick=true;setTimeout(()=>sSkipClick=false,0);if(cancel||i===null)return;
+ if(d.kind==='move'){const to=i>d.k?i-1:i;if(to!==d.k)sMove(d.k,to,'grip');else say('Layer left where it was.')}else sAdd(d.n,i)}
+document.addEventListener('pointerup',e=>sEnd(e,false));document.addEventListener('pointercancel',e=>sEnd(e,true));
+$('s-add').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||sSkipClick||c.getAttribute('aria-disabled')==='true')return;sAdd(+c.dataset.n,0)});
+sBuild();sRows();
 }

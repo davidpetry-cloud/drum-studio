@@ -52,6 +52,7 @@ credit David Petry; commercial use needs permission. Details in
   Music notation under the dots shows the same chain in notes (triplet brackets,
   dotted notes, a bar line at each block's 1), lit in time while it plays.
   The first number plays on the amber top line, the second on the green line
+- Harmonic stack: 2 to 6 rhythms that start together, each sounding its harmonic of a low A (55 Hz), so 9:6:4:8 is heard as B, E, A, A. Drag layers to reorder them (or use their arrow buttons or keys), add layers by tapping or dragging a number, mute any layer, pick the beat layer, and sort high or low on top. Each layer is drawn in notes, with tuplet brackets. Sources: Wikipedia's Harmonic series (music), Major second, Major chord and Tuplet.
 - Phrase builder: compose 1 to 4 bars cell by cell (accent, normal, ghost or
   rest), mute a part of every beat, and paint an instrument on any cell:
   conga open, slap, bass, heel and tip; tabla Na, Ge, Dha and Ka; kick, rim
