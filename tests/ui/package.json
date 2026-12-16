@@ -1,0 +1,8 @@
+{
+  "name": "drum-studio-ui-checks",
+  "private": true,
+  "description": "Browser checks for folds and the Lab layout. Dev-only: never published (the Pages build copies a fixed list of files).",
+  "type": "module",
+  "scripts": { "test": "node ui.mjs" },
+  "devDependencies": { "playwright-core": "1.63.0" }
+}

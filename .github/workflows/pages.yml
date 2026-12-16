@@ -2,7 +2,8 @@
 # same checks on every pull request (the pull request run never publishes).
 # Settings → Pages → Source must be "GitHub Actions".
 #
-# 1. check:   the Dart analyzer and checks must pass (nothing ships if not).
+# 1. check:   the Dart analyzer and checks, then the browser checks in
+#             tests/ui, must pass (nothing ships if not).
 #             Runs on pushes and on pull requests.
 # 2. build:   copies only the files the app serves into _site and uploads
 #             them. The compiled js/ is committed, so nothing is compiled here.
@@ -45,6 +46,14 @@ jobs:
           dart pub get
           dart analyze --fatal-infos
           dart run test/checks.dart
+      # Browser checks: remembered folds, the Lab's top bars, the Space bar,
+      # control sizes and sideways scrolling. Uses the Chrome already on the
+      # runner; tests/ui is dev-only and never published.
+      - name: Browser checks
+        working-directory: tests/ui
+        run: |
+          npm ci --ignore-scripts
+          npm test
 
   build:
     needs: check

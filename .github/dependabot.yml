@@ -16,3 +16,8 @@ updates:
     directory: "/dart"
     schedule:
       interval: "weekly"
+  # The browser checks' one dev-only dependency (tests/ui, never published).
+  - package-ecosystem: "npm"
+    directory: "/tests/ui"
+    schedule:
+      interval: "weekly"
