@@ -307,6 +307,20 @@ footer{border-top:1px solid var(--line1)}
 @media (min-width:1100px){
  .wrap.met-main,.top .wrap{max-width:1440px}
 }
+@media (min-width:1200px){ .met-main .device{border-radius:var(--r);background:var(--surface)} }
+@media (min-width:1600px){
+ .wrap.met-main,.top .wrap{max-width:1840px}
+ .met-main{grid-template-columns:minmax(0,1fr) 320px;gap:48px}
+ .met-main .inner{column-gap:64px;padding:36px 44px}
+ .met-main .now h3,.met-main .now dd{font-size:17px}
+ .met-main .now dt{font-size:13px}
+ .met-main .now dd.sr,.met-main .now>.small{font-size:14px}
+ .met-main .keys dd{font-size:15px}
+}
+@media (min-width:2200px){
+ .wrap.met-main,.top .wrap{max-width:2200px}
+ .met-main{grid-template-columns:minmax(0,1fr) 380px}
+}
 @media (min-width:1200px){
  .met-main .inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;row-gap:22px;padding:28px 32px}
  .met-main .inner>.head{grid-column:1/-1}
