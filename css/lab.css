@@ -302,20 +302,15 @@ footer{border-top:1px solid var(--line1)}
    chrome. Same DOM and tab order at every width. */
 .pane{display:grid;gap:22px;align-content:start}
 @media (min-width:901px){
- .met-main{grid-template-columns:minmax(0,1fr) 236px;gap:32px}
+ .met-main{grid-template-columns:minmax(0,1fr) 270px;gap:32px}
 }
 @media (min-width:1100px){
  .wrap.met-main,.top .wrap{max-width:1440px}
 }
-@media (min-width:1200px){ .met-main .device{border-radius:var(--r);background:var(--surface)} }
 @media (min-width:1600px){
  .wrap.met-main,.top .wrap{max-width:1840px}
  .met-main{grid-template-columns:minmax(0,1fr) 320px;gap:48px}
  .met-main .inner{column-gap:64px;padding:36px 44px}
- .met-main .now h3,.met-main .now dd{font-size:17px}
- .met-main .now dt{font-size:13px}
- .met-main .now dd.sr,.met-main .now>.small{font-size:14px}
- .met-main .keys dd{font-size:15px}
 }
 @media (min-width:2200px){
  .wrap.met-main,.top .wrap{max-width:2200px}
@@ -328,18 +323,13 @@ footer{border-top:1px solid var(--line1)}
 @media (max-width:900px){
  .met-main .device{max-width:720px}
 }
-.met-main .inspect{gap:4px;padding-inline-start:16px;border-inline-start:1px solid var(--line1)}
-.met-main .now{background:none;border:0;border-radius:0;padding:0 0 18px}
-.met-main .now h3{font-size:15px}
-.met-main .now>.small{font-size:13px}
-.met-main .now dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:10px}
-.met-main .now dt{font-size:12px;margin-top:8px}
-.met-main .now dd{font-size:15px}
-.met-main .now dd.sr{font-size:13px}
+.met-main .inspect{gap:14px}
+.met-main .now{padding:16px}
+.met-main .now dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:8px}
+.met-main .now dt{margin-top:8px}
 .met-main .now dl.keys{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
 .met-main .keys dt{margin:10px 0 2px}
 .met-main .keys dd{margin:0}
-.met-main .keys dd{font-size:14px;color:var(--text)}
-@media (max-width:900px){
- .met-main .inspect{padding-inline-start:0;border-inline-start:0;border-block-start:1px solid var(--line1);padding-block-start:16px}
+@media (pointer:coarse){
+ .device button,.device select,.device input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
 }
