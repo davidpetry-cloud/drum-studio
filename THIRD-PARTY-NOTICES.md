@@ -53,6 +53,14 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+## Development tools (not distributed)
+
+The browser checks in `tests/ui` use `playwright-core` (Apache License 2.0,
+copyright Microsoft Corporation), pinned to an exact version with a lockfile.
+It runs only on a developer's machine and in CI; the Pages build copies a fixed
+list of files, so nothing from it is published. Its licence and notice ship
+with the package.
+
 ## Research sources
 
 The tuning guide links to the published articles it draws on (listed on the
