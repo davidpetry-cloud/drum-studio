@@ -147,7 +147,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 .transport .primary{flex:1}
 #qbpm{font-size:18px;color:var(--ink);min-width:36px;text-align:center}
 /* inspector */
-.inspect{position:sticky;top:20px;display:grid;gap:18px}
+.inspect{position:sticky;top:calc(var(--nav-h) + 16px);display:grid;gap:18px}
 .now{background:var(--surface);border:1px solid var(--line1);border-radius:var(--r);padding:20px;display:grid;gap:4px}
 .now dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;align-items:baseline}
 .now dt{font:500 13px var(--mono);color:var(--muted)}
@@ -294,3 +294,38 @@ footer{border-top:1px solid var(--line1)}
 @media (min-width:1100px){#stack .presets{grid-template-columns:repeat(3,minmax(0,1fr))}#stack .ptempo{grid-template-columns:auto;justify-content:start}#stack .sum{font-size:20px}#stack .desc{font-size:15px}.sadd{grid-template-columns:repeat(11,minmax(0,1fr))}}
 @media (max-width:380px){.sadd{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (forced-colors:active){.srow{border:1px solid ButtonText}.sgap{border-color:Highlight}#s-viz .nn.on .nh{fill:Highlight;stroke:Highlight}#s-viz .lane.bt .sl{stroke:Highlight}}
+
+/* Metronome layout: the controls use the width of a desktop window, the readouts
+   stay quiet beside them. Control sizes are unchanged; only the arrangement
+   changes. The left panel takes the width and, on a wide window, lays its
+   controls out in two columns. The right one is a slim column with no card
+   chrome. Same DOM and tab order at every width. */
+.pane{display:grid;gap:22px;align-content:start}
+@media (min-width:901px){
+ .met-main{grid-template-columns:minmax(0,1fr) 236px;gap:32px}
+}
+@media (min-width:1100px){
+ .wrap.met-main,.top .wrap{max-width:1440px}
+}
+@media (min-width:1200px){
+ .met-main .inner{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;row-gap:22px;padding:28px 32px}
+ .met-main .inner>.head{grid-column:1/-1}
+}
+@media (max-width:900px){
+ .met-main .device{max-width:720px}
+}
+.met-main .inspect{gap:4px;padding-inline-start:16px;border-inline-start:1px solid var(--line1)}
+.met-main .now{background:none;border:0;border-radius:0;padding:0 0 18px}
+.met-main .now h3{font-size:15px}
+.met-main .now>.small{font-size:13px}
+.met-main .now dl{grid-template-columns:minmax(0,1fr);gap:0;margin-top:10px}
+.met-main .now dt{font-size:12px;margin-top:8px}
+.met-main .now dd{font-size:15px}
+.met-main .now dd.sr{font-size:13px}
+.met-main .now dl.keys{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
+.met-main .keys dt{margin:10px 0 2px}
+.met-main .keys dd{margin:0}
+.met-main .keys dd{font-size:14px;color:var(--text)}
+@media (max-width:900px){
+ .met-main .inspect{padding-inline-start:0;border-inline-start:0;border-block-start:1px solid var(--line1);padding-block-start:16px}
+}
