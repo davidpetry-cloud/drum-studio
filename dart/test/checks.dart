@@ -112,6 +112,7 @@ void rhythm() {
   keep.setMeter(Meter(7, 8));
   check('same meter keeps accents', keep.levels[3], Level.mute);
 
+  check('default tempo is 80 BPM', Groove().bpm, 80);
   final v = Groove()
     ..levels[1] = Level.ghost
     ..levels[2] = Level.mute;

@@ -57,13 +57,13 @@
     <div>
      <label for="bpm" class="lab">Tempo, in BPM</label>
      <div class="tempo-row">
-      <input id="bpm" class="mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric" aria-describedby="tword">
+      <input id="bpm" class="mono" type="number" min="20" max="300" step="1" value="80" inputmode="numeric" aria-describedby="tword">
       <div><div class="mono small">BPM</div><div id="tword">Andante · 76–107</div></div>
      </div>
      <div class="ctl">
       <button class="b mono" id="prev" aria-label="Previous classic mark: 92 BPM">‹ 92</button>
       <button class="b mono" id="dn" aria-label="Slower by 1 BPM">−</button>
-      <input id="rng" type="range" min="20" max="300" value="96" aria-label="Tempo slider, 20 to 300 BPM">
+      <input id="rng" type="range" min="20" max="300" value="80" aria-label="Tempo slider, 20 to 300 BPM">
       <button class="b mono" id="up" aria-label="Faster by 1 BPM">+</button>
       <button class="b mono" id="nxt" aria-label="Next classic mark: 100 BPM">100 ›</button>
      </div>
@@ -126,7 +126,7 @@
    </div>
    <div class="transport">
     <button class="b mono" id="qdn" aria-label="Slower by 1 BPM">−</button>
-    <span id="qbpm" class="mono" aria-hidden="true">96</span>
+    <span id="qbpm" class="mono" aria-hidden="true">80</span>
     <button class="b mono" id="qup" aria-label="Faster by 1 BPM">+</button>
     <button class="b" id="tap">Tap</button>
     <button class="primary" id="start" aria-pressed="false">Start</button>
@@ -170,7 +170,7 @@
     <div class="ptempo">
      <div class="ctl" role="group" aria-label="Pattern tempo">
       <button class="b mono" id="p-dn" aria-label="Slower by 1 BPM">−</button>
-      <label class="plab">Tempo, BPM<input id="p-bpm" class="num mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric"></label>
+      <label class="plab">Tempo, BPM<input id="p-bpm" class="num mono" type="number" min="20" max="300" step="1" value="80" inputmode="numeric"></label>
       <button class="b mono" id="p-up" aria-label="Faster by 1 BPM">+</button>
       <button class="b" id="p-tap">Tap</button>
      </div>
@@ -249,7 +249,7 @@
     <div class="ptempo">
      <div class="ctl" role="group" aria-label="Stack tempo">
       <button class="b mono" id="s-dn" aria-label="Slower by 1 BPM">−</button>
-      <label class="plab">Tempo, BPM<input id="s-bpm" class="num mono" type="number" min="20" max="300" step="1" value="96" inputmode="numeric"></label>
+      <label class="plab">Tempo, BPM<input id="s-bpm" class="num mono" type="number" min="20" max="300" step="1" value="80" inputmode="numeric"></label>
       <button class="b mono" id="s-up" aria-label="Faster by 1 BPM">+</button>
      </div>
      <label class="plab">Count-in<select id="s-cin" aria-describedby="s-cinhelp"><option value="0">Off</option><option value="2">2 beats</option><option value="4" selected>4 beats</option><option value="-1" id="s-cincyc">One cycle</option></select></label>
@@ -326,7 +326,7 @@
      <tr><td>Subdivision</td><td>Soft low note (A, 440 Hz)</td><td>Tick dots under the position</td><td>Nothing: too fast to feel apart</td><td>Nothing</td></tr>
      <tr><td>Count-in</td><td>Middle note on each count (C♯, 554 Hz)</td><td>Teal light, “Count-in 2 of 4”</td><td>Double pulse</td><td>“Counting in 1 bar” once, at Start</td></tr>
      <tr><td>Trainer step</td><td>No extra sound</td><td>Tempo number and progress bar step</td><td>One long 80 ms buzz on beat 1</td><td>“Tempo up to 100”</td></tr>
-     <tr><td>Start and stop</td><td>First click</td><td>Button turns to Stop</td><td>Nothing extra</td><td>“Playing at 96 BPM” / “Stopped”</td></tr>
+     <tr><td>Start and stop</td><td>First click</td><td>Button turns to Stop</td><td>Nothing extra</td><td>“Playing at 80 BPM” / “Stopped”</td></tr>
     </tbody>
    </table></div>
    <div class="cards">
