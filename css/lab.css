@@ -220,9 +220,10 @@ footer{border-top:1px solid var(--line1)}
 .err{margin:0;font-size:14px;color:var(--ink)}
 .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
 .blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
-.blocks .chip{font-size:15px;padding:6px 10px}
-.blocks .blk{flex-direction:column;gap:2px;border-radius:14px;line-height:1.2}
-.blk .bk{font-size:12px;font-weight:500;color:var(--muted);text-align:center}
+.blocks .chip{font-size:20px;font-weight:600;padding:8px 12px}
+.blocks .blk{flex-direction:column;gap:3px;border-radius:14px;line-height:1.25}
+.blk .bk{font:500 14px var(--sans);color:var(--text);text-align:center}
+@media (max-width:520px){.blocks{grid-template-columns:minmax(0,1fr)}}
 .blk .bk>span{white-space:nowrap}
 .presets .chip{padding:0 10px;font-size:14px}
 .sum{margin:0;font-size:15px;color:var(--ink)}
