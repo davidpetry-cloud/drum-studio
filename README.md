@@ -22,7 +22,8 @@ credit David Petry; commercial use needs permission. Details in
 - 20–300 BPM: type it, slide it, nudge it ±1, jump between the classic metronome
   marks (by 2, 3, 4, 6 or 8 as the tempo rises), tap it, or use the arrow keys
 - Any time signature from 1 to 32 beats over 2, 4, 8 or 16, with quick picks
-  and groupings for odd meters (7/8 as 2+2+3, 3+2+2 …)
+  (including 5/8 and 10/8) and groupings for odd meters (7/8 as 2+2+3,
+  3+2+2 …; 5/4 and 7/4 too, so 5/4 can be felt as 3+2)
 - Compound meters (6/8, 9/8, 12/8) can count the tempo in dotted quarters
 - Subdivisions from eighths to 32nds, including quintuplets and septuplets,
   with swing from straight (50%) to a dotted feel (75%)
@@ -47,7 +48,9 @@ credit David Petry; commercial use needs permission. Details in
 **Lab** (`lab.html`)
 - A metronome you can hear, see and feel: sound, light and vibration fire from
   one audio clock, every control works by keyboard and screen reader, and a
-  safe flash limit keeps full-screen flashes under 3 a second
+  safe flash limit keeps full-screen flashes under 3 a second. It has the
+  same odd-meter choices as the Metronome (2 to 12 beats over quarters or
+  eighths, grouped in twos and threes) and subdivisions up to 32nds
 - Polyrhythm lab: chain 2:3, 3:2, 3:4, 4:3, 4:3h, 3h:4, 3:2d and 2d:3 blocks over steady quarter
   notes, with templates for 5 vs 7, 8 vs 11 and 9 vs 13 and their mirrors.
   Music notation under the dots shows the same chain in notes (triplet brackets,

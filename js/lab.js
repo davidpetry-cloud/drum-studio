@@ -24,7 +24,7 @@ const MARKS=[];for(let b=20;b<40;b+=2)MARKS.push(b);MARKS.push(40,42,44,46,48,50
 const WORDS=[[20,39,'Grave'],[40,59,'Largo'],[60,65,'Larghetto'],[66,75,'Adagio'],[76,107,'Andante'],[108,119,'Moderato'],[120,167,'Allegro'],[168,175,'Vivace'],[176,199,'Presto'],[200,300,'Prestissimo']];
 const LV={a:'Accent',n:'Normal',g:'Ghost',m:'Mute'},ORDER=['a','n','g','m'];
 const canVib=typeof navigator.vibrate==='function';
-const st={bpm:80,beats:4,sub:1,psub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
+const st={bpm:80,beats:4,unit:4,groups:[1,1,1,1],sub:1,psub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
  tr:{on:false,step:4,every:4,stop:140,hold:false,hist:[]},focusBeat:0};
 let ctx=null,running=false,timer=0,frame=0,next=0,beat=0,subi=0,bar=0,counting=0,queue=[],pendingStep=false,taps=[],lit=-1;
 
@@ -65,9 +65,27 @@ function tap(){const t=performance.now();taps=taps.filter(x=>t-x<2000);taps.push
 for(const id of['tap','p-tap'])$(id).addEventListener('click',tap);
 
 /* rhythm */
-for(let i=2;i<=9;i++)$('beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
-$('beats').addEventListener('change',e=>{const n=+e.target.value;st.levels=Array.from({length:n},(_,i)=>st.levels[i]??(i?'n':'a'));st.beats=n;st.focusBeat=Math.min(st.focusBeat,n-1);if(beat>=n)beat=0;drawGrid();drawRing(-1);flashNote()});
-$('sub').addEventListener('change',e=>{st.sub=+e.target.value;subi=0;drawTicks(-1)});
+for(let i=2;i<=12;i++)$('beats').insertAdjacentHTML('beforeend',`<option value="${i}"${i===4?' selected':''}>${i}</option>`);
+/* meter: the same beats, note value and grouping choices as the Metronome page (dart/lib/rhythm.dart) */
+function defGroups(b,u){if(u<8||b<5)return Array(b).fill(1);if(b%3===0)return Array(b/3).fill(3);if(b%2)return[...Array((b-3)/2).fill(2),3];return Array(b/2).fill(2)}
+function grpOpts(b,u){const eighths=u>=8&&b>=4,quarters=u<8&&b>=5;if(!eighths&&!quarters)return[defGroups(b,u)];
+ const plain=Array(b).fill(1),out=new Set(),build=(left,acc)=>{if(out.size>=12)return;if(!left){out.add(acc.join('+'));return}for(const g of[2,3])if(g<=left&&left-g!==1)build(left-g,[...acc,g])};
+ build(b,[]);const first=defGroups(b,u),f=first.join('+'),splits=[...out].filter(x=>x!==f).map(x=>x.split('+').map(Number));
+ return eighths?[first,...splits,...(f===plain.join('+')?[]:[plain])]:[plain,...splits]}
+const even=()=>st.groups.every(g=>g===1);
+function gStarts(){const s=new Set();let i=0;for(const g of st.groups){s.add(i);i+=g}return s}
+function defLevels(){const s=gStarts(),ev=even();return Array.from({length:st.beats},(_,i)=>i===0?'a':s.has(i)||ev?'n':'g')}
+function meterName(){return st.beats+'/'+st.unit+(even()?'':' ('+st.groups.join('+')+')')}
+function showMeter(){const o=grpOpts(st.beats,st.unit),cur=st.groups.join('+');$('grp-row').hidden=o.length<2;$('unit-note').hidden=st.unit<8;
+ $('grp').innerHTML=o.map(g=>{const v=g.join('+');return`<option value="${v}"${v===cur?' selected':''}>${g.every(x=>x===1)?'Every beat':g.join(' + ')}</option>`}).join('')}
+function setMeter(b,u,groups){const same=b===st.beats&&groups.join('+')===st.groups.join('+'),wasEven=even(),old=st.levels;
+ st.beats=b;st.unit=u;st.groups=groups;
+ if(!same)st.levels=even()&&wasEven?Array.from({length:b},(_,i)=>old[i]??(i?'n':'a')):defLevels();
+ st.focusBeat=Math.min(st.focusBeat,b-1);if(beat>=b)beat=0;showMeter();drawGrid();drawRing(-1);flashNote();say('Time signature '+meterName().replace('(','grouped ').replace(')','').replace(/\+/g,' + ')+'.')}
+$('beats').addEventListener('change',e=>{const b=+e.target.value;setMeter(b,st.unit,defGroups(b,st.unit))});
+$('unit').addEventListener('change',e=>{const u=+e.target.value===8?8:4;setMeter(st.beats,u,defGroups(st.beats,u))});
+$('grp').addEventListener('change',e=>{const g=grpOpts(st.beats,st.unit).find(x=>x.join('+')===e.target.value);if(g)setMeter(st.beats,st.unit,g)});
+$('sub').addEventListener('change',e=>{st.sub=Math.min(8,Math.max(1,+e.target.value||1));subi=0;drawTicks(-1)});
 $('cin').addEventListener('change',e=>{st.cin=+e.target.value});
 $('kit').addEventListener('change',async e=>{kit=KITS[e.target.value]?e.target.value:'soft';showKitNote();say('Sound kit: '+KITS[kit]+'.');
  if(running||pRun||sRun||!st.sound)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume()}catch(err){return}
@@ -81,7 +99,7 @@ function drawRing(on){const n=st.beats,R=77,c=84;let h=`<circle cx="84" cy="84" 
 function drawTicks(on){const n=st.sub>1?st.sub:0;$('ticks').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===on?'on':''}"></i>`).join('')}
 
 /* grid */
-function drawGrid(){const g=$('grid');g.innerHTML=st.levels.map((l,i)=>`<button class="cell ${l}${i===lit?' lit':''}" data-i="${i}" tabindex="${i===st.focusBeat?0:-1}" aria-label="Beat ${i+1} of ${st.beats}, ${LV[l]}"><span class="n">${i+1}</span><span class="mk"></span><span class="k">${LV[l].toUpperCase()}</span></button>`).join('');if(annOn)placeBadges()}
+function drawGrid(){const g=$('grid'),s=gStarts(),gi=[...s],grouped=!even();g.innerHTML=st.levels.map((l,i)=>`<button class="cell ${l}${i===lit?' lit':''}${grouped&&i&&s.has(i)?' gs':''}" data-i="${i}" tabindex="${i===st.focusBeat?0:-1}" aria-label="Beat ${i+1} of ${st.beats}${grouped&&s.has(i)?', starts group '+(gi.indexOf(i)+1):''}, ${LV[l]}"><span class="n">${i+1}</span><span class="mk"></span><span class="k">${LV[l].toUpperCase()}</span></button>`).join('');if(annOn)placeBadges()}
 function setLevel(i,l){st.levels[i]=l;drawGrid();drawRing(-1);g$(i).focus();say('Beat '+(i+1)+': '+LV[l])}
 const g$=i=>$('grid').querySelector(`[data-i="${i}"]`);
 $('grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;st.focusBeat=i;setLevel(i,ORDER[(ORDER.indexOf(st.levels[i])+1)%4])});
@@ -90,7 +108,7 @@ $('grid').addEventListener('keydown',e=>{const c=e.target.closest('.cell');if(!c
  const k=e.key.toLowerCase();
  if(j!==null){e.preventDefault();st.focusBeat=j;drawGrid();g$(j).focus();return}
  if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&ORDER.includes(k)){e.preventDefault();e.stopPropagation();st.focusBeat=i;setLevel(i,k)}});
-$('reset').addEventListener('click',()=>{st.levels=st.levels.map((_,i)=>i?'n':'a');drawGrid();drawRing(-1);say('Accents reset')});
+$('reset').addEventListener('click',()=>{st.levels=defLevels();drawGrid();drawRing(-1);say('Accents reset')});
 
 /* feel */
 function toggle(id,key,label){$(id).addEventListener('click',()=>{if($(id).getAttribute('aria-disabled')==='true'){say('Vibration isn’t available in this browser');return}
@@ -147,7 +165,7 @@ async function start(){if(pRun)pStop(true);if(sRun)sStop(true);try{ctx??=new(win
  if(!ctx)return;running=true;queue=[];beat=0;subi=0;bar=0;counting=st.cin?st.beats:0;next=ctx.currentTime+.08;
  timer=setInterval(schedule,25);schedule();frame=requestAnimationFrame(draw);
  for(const b of[$('start')]){b.textContent='Stop';b.setAttribute('aria-pressed','true')}
- say((st.cin?'Counting in 1 bar, then ':'Playing at ')+st.bpm+' BPM, '+st.beats+' beats.')}
+ say((st.cin?'Counting in 1 bar, then ':'Playing at ')+st.bpm+' BPM, '+st.beats+'/'+st.unit+(even()?'':' grouped '+st.groups.join(' + '))+'.')}
 function stop(){running=false;clearInterval(timer);cancelAnimationFrame(frame);queue=[];lit=-1;drawGrid();drawRing(-1);drawTicks(-1);
  $('light').className='light';$('pos').textContent='Not playing';$('lvtag').hidden=true;$('start').textContent='Start';$('start').setAttribute('aria-pressed','false');
  $('i-hear').textContent='Silence';$('i-see').textContent='Light at rest';$('i-feel').textContent='Nothing';say('Stopped at '+st.bpm+' BPM.')}
@@ -309,7 +327,7 @@ $('ann').addEventListener('click',()=>{annOn=!annOn;$('ann').setAttribute('aria-
 const badgeResizeObserver=new ResizeObserver(()=>{if(annOn)placeBadges()});badgeResizeObserver.observe($('app'));
 $('rm').addEventListener('click',()=>{const on=document.documentElement.dataset.motion!=='reduce';if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;$('rm').setAttribute('aria-pressed',on)});
 
-drawGrid();drawRing(-1);drawTicks(-1);showTempo();listOrder();
+showMeter();drawGrid();drawRing(-1);drawTicks(-1);showTempo();listOrder();
 
 /* ---------- Harmonic stack: 2 to 6 layers that all start together. A layer of n notes sounds harmonic n of a
    low A (55 Hz); the beat layer sets how many beats a cycle lasts. Sources on the page: Wikipedia's Harmonic

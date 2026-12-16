@@ -71,7 +71,12 @@
 
     <div class="row3">
      <label>Beats per bar<select id="beats"></select></label>
-     <label>Subdivision<select id="sub"><option value="1">None</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">16ths</option></select></label>
+     <label>Note value<select id="unit"><option value="4" selected>Quarter (4)</option><option value="8">Eighth (8)</option></select></label>
+     <label id="grp-row" hidden>Grouping<select id="grp" aria-describedby="grp-help"></select></label>
+    </div>
+    <p class="small" id="grp-help">Odd meters such as 5/8, 7/8 and 10/8 (or 5/4 and 7/4) can be grouped in twos and threes: beat 1 is accented, each group starts on a normal click, and the rest are ghosts.<span id="unit-note" hidden> In eighth-note meters the tempo counts eighth notes.</span></p>
+    <div class="row3">
+     <label>Subdivision<select id="sub"><option value="1">None (beats only)</option><option value="2">Eighth notes (2)</option><option value="3">Triplets (3)</option><option value="4">Sixteenth notes (4)</option><option value="5">Quintuplets (5)</option><option value="6">Sextuplets (6)</option><option value="7">Septuplets (7)</option><option value="8">32nd notes (8)</option></select></label>
      <label>Count-in<select id="cin"><option value="0">Off</option><option value="1" selected>1 bar</option></select></label>
     </div>
 

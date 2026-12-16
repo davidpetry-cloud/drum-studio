@@ -176,6 +176,42 @@ class Meter {
   int get hashCode => code.hashCode;
 }
 
+/// The ways a meter can be grouped, offered in the Grouping menu.
+///
+/// Eighth-note meters (5/8, 7/8, 10/8 ...) start with their usual feel, then
+/// other splits into twos and threes, then one group per beat. Quarter-note
+/// meters of five or more beats (5/4, 6/4, 7/4 ...) start with every beat
+/// even, then offer twos and threes, so 5/4 can be felt as 3+2 or 2+3.
+/// Anything shorter has one way only. At most a dozen splits are listed.
+List<Meter> groupings(int beats, int unit) {
+  final eighths = unit >= 8 && beats >= 4;
+  final quarters = unit < 8 && beats >= 5;
+  if (!eighths && !quarters) return [Meter(beats, unit)];
+  final plain = Meter(beats, unit, List.filled(beats, 1));
+  final out = <String>{};
+  void build(int left, List<int> acc) {
+    if (out.length >= 12) return;
+    if (left == 0) {
+      out.add(acc.join('+'));
+      return;
+    }
+    for (final g in [2, 3]) {
+      if (g <= left && left - g != 1) build(left - g, [...acc, g]);
+    }
+  }
+
+  build(beats, []);
+  final first = Meter(beats, unit);
+  final splits = [
+    for (final code in out)
+      if (code != first.groups.join('+'))
+        Meter(beats, unit, [for (final s in code.split('+')) int.parse(s)]),
+  ];
+  return eighths
+      ? [first, ...splits, if (first != plain) plain]
+      : [plain, ...splits];
+}
+
 /// Everything the metronome needs to know to play.
 class Groove {
   Groove({

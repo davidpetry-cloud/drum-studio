@@ -122,6 +122,9 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
 .beats-head{display:flex;justify-content:space-between;align-items:center}
 .grid{display:flex;flex-wrap:wrap;gap:8px}
 .cell{width:72px;min-height:100px;display:grid;justify-items:center;align-content:center;gap:6px;border:1px solid var(--muted);border-radius:10px;background:var(--bg2);color:var(--text);cursor:pointer;padding:8px 4px}
+.cell.gs{margin-left:12px}
+.row3 label[hidden],#unit-note[hidden]{display:none}
+#grp-help{margin:-4px 0 0}
 .cell .n{font:14px var(--mono);color:var(--muted)}
 .cell .k{font:500 11px var(--mono);color:var(--muted)}
 .cell .mk{width:28px;height:28px;display:grid;place-items:center}
