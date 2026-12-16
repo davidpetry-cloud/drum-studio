@@ -499,8 +499,10 @@ h1 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.feel-fold { margin-bottom: 18px; }
-.feel-fold > summary + .field { margin-top: 6px; }
+.feel-fold,
+.sens-fold { margin-bottom: 18px; }
+.feel-fold > summary + .field,
+.sens-fold > summary + .field { margin-top: 6px; }
 .notice { color: var(--text); }
 
 /* ============================================================

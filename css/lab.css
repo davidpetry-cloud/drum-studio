@@ -333,3 +333,18 @@ footer{border-top:1px solid var(--line1)}
 @media (pointer:coarse){
  .device button,.device select,.device input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
 }
+
+/* Foldable sections: a card or group whose heading opens and closes it. Native
+   <details>, so Enter and Space work and screen readers say expanded or
+   collapsed; the chevron turns over as the visible cue. A <details> is not a
+   grid, so the spacing under the open heading is set here. */
+details.fold{display:block}
+.fold>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:var(--ink)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2,.fold>summary h3{margin:0}
+.fold>summary::after{content:'';flex:none;width:9px;height:9px;margin-inline-start:auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.fold[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.fold[open]>summary~*{margin-top:12px}
+@media (prefers-reduced-motion:no-preference){:root:not([data-motion=reduce]) .fold>summary::after{transition:transform .2s ease-out}}
+/* A closed Speed trainer still says when it is running */
+.trainer.fold:not([open]):has(#tr-on:checked)>summary h3::after{content:' · on';color:var(--amber);font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase}
