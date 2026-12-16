@@ -31,6 +31,7 @@ credit David Petry; commercial use needs permission. Details in
   has its own shape as well as its own colour
 - Saved tempos (kept on the device), plus tempo sweet spots: each style's sourced range and a starting tempo
 - Speed trainer (raise the tempo every few bars) and gap trainer (muted bars)
+- Less-used sections (trainers, saved tempos, keyboard keys, fine-tuning) fold away, and the page remembers which ones you left open, on this device only
 - 21 synthesised sounds in five families (classic clicks, hand percussion, drum kit, bells and pitched, electronic), a separate subdivision sound and volume, feel controls (accent strength, tone, pitch, length) and an ear-comfort filter that can be switched off; the Lab shares the same kits, a large beat light, optional
   vibration (Android), keeps the screen awake while playing
 

@@ -399,3 +399,17 @@ List<SweetSpot> sweetSpots() {
     SweetSpot(sc, 'Presto', '168–200', 184, wikiTempo),
   ];
 }
+
+// ---- Remembering which sections are open ------------------------------------
+
+/// The main page's sections that fold away, in page order. Which ones were
+/// left open is remembered on this device, so a returning player finds the
+/// page laid out the way they left it.
+const foldIds = ['feel-fold', 'trainers-fold', 'presets-fold', 'keys-fold'];
+
+/// The known fold ids found in [stored], in page order. Anything else in the
+/// stored data (unknown names, numbers, a lone string) is ignored, so stored
+/// data can only ever open these sections.
+List<String> openFolds(Object? stored) => stored is List
+    ? [for (final id in foldIds) if (stored.contains(id)) id]
+    : const [];

@@ -174,7 +174,7 @@ function where(){say(running?$('pos').textContent.replace('COUNT-IN','Counting i
 $('where').addEventListener('click',where);
 
 /* keys */
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.matches('input[type=number],input[type=text],select'),onCtl=t.matches('button,input,select,a,summary');
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.matches('input[type=number],input[type=text],select'),onCtl=t.matches('input:not([type=range]),select,textarea,summary');
  if(e.key===' '&&!onCtl){e.preventDefault();running?stop():start()}
  else if(e.key==='ArrowUp'&&!typing&&!t.matches('input[type=range]')){e.preventDefault();setBpm(st.bpm+1,true)}
  else if(e.key==='ArrowDown'&&!typing&&!t.matches('input[type=range]')){e.preventDefault();setBpm(st.bpm-1,true)}
@@ -315,7 +315,8 @@ pBuild();
 
 /* annotations: Tab order drawn from the real page */
 let annOn=false;
-function focusables(){return[...$('app').querySelectorAll('button,input,select,a[href]')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.offsetParent!==null)}
+function folded(el){return(el.tagName==='SUMMARY'?el.parentElement.parentElement:el).closest('details:not([open])')!==null}
+function focusables(){return[...$('app').querySelectorAll('button,input,select,a[href],summary')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.offsetParent!==null&&!folded(el))}
 function nameOf(el){if(el.getAttribute('aria-label'))return el.getAttribute('aria-label');if(el.labels&&el.labels[0]){const l=el.labels[0].cloneNode(true);for(const x of l.querySelectorAll('select,input,textarea'))x.remove();return l.textContent.trim().replace(/\s+/g,' ')}return el.textContent.trim().replace(/\s+/g,' ')}
 function roleOf(el){if(el.closest('#grid'))return'button in a group, arrows move';if(el.tagName==='SELECT')return'pop-up menu';if(el.type==='range')return'slider';if(el.type==='number')return'spin button';if(el.type==='checkbox')return'checkbox';if(el.hasAttribute('aria-pressed'))return'toggle button';return'button'}
 function placeBadges(){$('app').querySelectorAll('.badge').forEach(b=>b.remove());if(!annOn)return;const box=$('app').getBoundingClientRect();
@@ -514,3 +515,7 @@ $('s-midi').addEventListener('click',()=>{if(!sBuild())return say('Fix the stack
   return{name:`Layer ${k+1}: ${l.n} notes, ${HNAME(l.n)||'harmonic '+l.n}${l.b?', beat':''}${l.m?', muted':''}`,evs}});
  mSave(mFile('Drum Studio harmonic stack '+sInfo.text,B,tracks),'stack '+sInfo.text)});
 }
+function openFold(id){const d=id&&document.getElementById(id);if(d&&d.tagName==='DETAILS')d.open=true}
+document.querySelectorAll('.jump a').forEach(a=>a.addEventListener('click',()=>openFold(a.hash.slice(1))));
+addEventListener('hashchange',()=>openFold(decodeURIComponent(location.hash.slice(1))));
+openFold(decodeURIComponent(location.hash.slice(1)));
