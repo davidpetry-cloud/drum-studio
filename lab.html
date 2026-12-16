@@ -48,11 +48,12 @@
 </header>
 
 <main class="band pt0" id="main">
- <div class="wrap main">
+ <div class="wrap main met-main">
   <section id="app" class="device" aria-labelledby="app-h">
    <div class="inner">
     <div class="head"><h2 id="app-h">Metronome</h2><p class="small">Prototype settings reset when you leave.</p></div>
 
+    <div class="pane">
     <div>
      <label for="bpm" class="lab">Tempo, in BPM</label>
      <div class="tempo-row">
@@ -84,6 +85,9 @@
      </div>
     </div>
 
+    </div>
+
+    <div class="pane">
     <fieldset>
      <legend class="lab">Feel each beat</legend>
      <div class="chips">
@@ -118,6 +122,7 @@
      </div>
      <p class="small">Steps only between bars, and never past your Stop at tempo.</p>
     </section>
+    </div>
    </div>
    <div class="transport">
     <button class="b mono" id="qdn" aria-label="Slower by 1 BPM">−</button>
