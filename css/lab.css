@@ -27,7 +27,7 @@
 html{scroll-padding-top:100px;scroll-padding-bottom:96px}
 /* Top bar: the same as Metronome and Tuning (css/studio.css "NAVIGATION"),
    written with this page's token names. */
-:root{--nav-h:76px;--nav-bg:light-dark(rgba(245,243,238,.88),rgba(18,19,22,.66));
+:root{--nav-h:76px;--nav-bg:light-dark(rgba(250,249,245,.88),rgba(18,19,22,.66));
  --hi:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.05));--edge:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.07))}
 .topnav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:12px;
  min-height:calc(var(--nav-h) + env(safe-area-inset-top,0px));
@@ -336,6 +336,13 @@ footer{border-top:1px solid var(--line1)}
 .met-main .now dl.keys{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
 .met-main .keys dt{margin:10px 0 2px}
 .met-main .keys dd{margin:0}
+/* Wide windows: the Start bar sits at the top of the work panel, pinned under the
+   nav, next to the tempo it controls (lab.js moves it first in the DOM at this width,
+   so the Tab order matches). Phones and tablets keep it at the bottom. */
+@media (min-width:1200px){
+ #app>.transport{position:sticky;top:var(--nav-h);bottom:auto;z-index:2;justify-content:flex-start;padding:12px 32px;border-top:0;border-bottom:1px solid var(--line1)}
+ #app>.transport .primary{flex:0 1 280px}
+}
 @media (pointer:coarse){
  .device button,.device select,.device input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
 }
