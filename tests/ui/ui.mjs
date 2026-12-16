@@ -126,6 +126,49 @@ const playing = async pg => /Playing|Counting/.test(await status(pg));
   await pg.context().close();
 }
 
+/* ---- Borders of things you operate: 3:1 or better, in both themes -------- */
+{
+  const measure = (pg, selectors) => pg.evaluate(selectors => {
+    const parse = s => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+    const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const lum = c => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    // the ground a control sits on: the nearest ancestor with a solid background
+    const groundOf = el => { for (let p = el.parentElement; p; p = p.parentElement) { const c = parse(getComputedStyle(p).backgroundColor); if (c && c.a === 1) return c; } return { r: 255, g: 255, b: 255, a: 1 }; };
+    const out = [];
+    for (const el of document.querySelectorAll(selectors)) {
+      if (el.offsetParent === null) continue;
+      // inside a closed fold the page does not paint (or restyle) the control, so there is nothing to measure
+      let hidden = false;
+      for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) { if (!d.open && !el.closest("summary")) hidden = true; }
+      if (hidden) continue;
+      const cs = getComputedStyle(el), raw = parse(cs.borderTopColor);
+      if (!raw || raw.a === 0 || parseFloat(cs.borderTopWidth) < 1) continue;   // no visible 1px+ border: nothing to measure
+      const ground = groundOf(el), own = parse(cs.backgroundColor), under = own && own.a === 1 ? own : ground;
+      // a see-through border is blended onto what it is painted over, so we measure the colour a person actually sees
+      const edge = raw.a < 1 ? { r: raw.r * raw.a + under.r * (1 - raw.a), g: raw.g * raw.a + under.g * (1 - raw.a), b: raw.b * raw.a + under.b * (1 - raw.a), a: 1 } : raw;
+      // the edge of a control is readable if its border, or its solid fill, stands 3:1 off the ground around it
+      const seen = Math.max(ratio(edge, ground), own && own.a === 1 ? ratio(own, ground) : 0);
+      out.push({ what: (el.id ? "#" + el.id : el.tagName.toLowerCase() + "." + String(el.className).split(" ")[0]), ratio: seen });
+    }
+    return out;
+  }, selectors);
+  const LAB = ".b, #bpm, select, .num, .chip, .seg label, .txt, .theme-toggle, .navlinks .dest";
+  const MAIN = ".navlinks .dest, .theme-toggle, .preset-load, .preset-del, .undo, select, input[type=text], input[type=number], .btn-ghost, .chip, .step, .cell, .tab";
+  for (const [path, sel, label] of [["/lab.html", LAB, "Lab"], ["/index.html", MAIN, "Metronome"]]) {
+    for (const theme of ["light", "dark"]) {
+      const pg = await page(path, 1440);
+      await pg.evaluate(t => document.documentElement.setAttribute("data-theme", t), theme);
+      await pg.waitForTimeout(900);   // let the colour transitions finish before measuring
+      const rows = await measure(pg, sel);
+      const weak = rows.filter(r => r.ratio < 3);
+      check(`${label} ${theme}: borders of controls reach 3:1 against their surroundings`, rows.length >= 8 && weak.length === 0,
+        weak.length ? weak.slice(0, 4).map(r => `${r.what} ${r.ratio.toFixed(2)}`).join(", ") : `${rows.length} measured, lowest ${Math.min(...rows.map(r => r.ratio)).toFixed(2)}:1`);
+      await pg.context().close();
+    }
+  }
+}
+
 /* ---- All three pages: no sideways scrolling on a phone ----------------- */
 for (const path of ["/index.html", "/tuning.html"]) {
   const pg = await page(path, 390, 844);
