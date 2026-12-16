@@ -169,7 +169,8 @@ kbd{font:500 12px var(--mono);border:1px solid var(--line);border-bottom-width:2
 }
 @media (forced-colors:active){.light.a,.light.n,.cell.lit,.ticks i.on{forced-color-adjust:none;background:CanvasText;border-color:CanvasText}.badge{forced-color-adjust:none}}
 /* notes */
-.notes .wrap{display:grid;gap:44px}
+.notes .wrap{display:grid;gap:0}
+.notes .wrap>.note:first-child{padding-bottom:22px}
 .jump{display:flex;flex-wrap:wrap;gap:4px 16px}
 .jump a{min-height:44px;display:inline-flex;align-items:center}
 .note{display:grid;gap:14px;max-width:1000px}
@@ -348,3 +349,10 @@ details.fold{display:block}
 @media (prefers-reduced-motion:no-preference){:root:not([data-motion=reduce]) .fold>summary::after{transition:transform .2s ease-out}}
 /* A closed Speed trainer still says when it is running */
 .trainer.fold:not([open]):has(#tr-on:checked)>summary h3::after{content:' · on';color:var(--amber);font:500 13px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+/* Slim fold bars: closed cards and groups take a single line */
+.now.fold{padding:4px 16px}
+.now.fold[open]{padding:16px 20px}
+.trainer.fold{padding:4px 16px}
+.trainer.fold[open]{padding:16px}
+.note.fold{border-top:1px solid var(--line1)}
+.note.fold[open]{padding-bottom:20px}

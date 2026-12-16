@@ -418,6 +418,11 @@ void presets() {
   near('apply dotted', g2.cellSeconds, 60 / 72 / 3);
 
   check('junk json', decodePresets('{not json'), <Preset>[]);
+  check('open folds keep page order',
+      openFolds(['keys-fold', 'trainers-fold']), ['trainers-fold', 'keys-fold']);
+  check('open folds ignore unknown names', openFolds(['main', 3, null]), <String>[]);
+  check('open folds need a list', openFolds('keys-fold'), <String>[]);
+  check('open folds start closed', openFolds(null), <String>[]);
   check('wrong shape', decodePresets('{"a":1}'), <Preset>[]);
   final mixed = decodePresets(
     '[{"name":"ok","bpm":999,"meter":"4/4"},{"name":"","bpm":1},5,'
