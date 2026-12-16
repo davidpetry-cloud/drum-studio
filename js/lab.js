@@ -327,6 +327,8 @@ $('ann').addEventListener('click',()=>{annOn=!annOn;$('ann').setAttribute('aria-
 const badgeResizeObserver=new ResizeObserver(()=>{if(annOn)placeBadges()});badgeResizeObserver.observe($('app'));
 $('rm').addEventListener('click',()=>{const on=document.documentElement.dataset.motion!=='reduce';if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;$('rm').setAttribute('aria-pressed',on)});
 
+/* Start bar: first in the panel on wide windows, last on narrow ones (matches the CSS at 1200px) */
+{const bar=document.querySelector('#app>.transport'),app=$('app'),wide=matchMedia('(min-width:1200px)'),place=()=>wide.matches?app.prepend(bar):app.append(bar);place();wide.addEventListener('change',place)}
 showMeter();drawGrid();drawRing(-1);drawTicks(-1);showTempo();listOrder();
 
 /* ---------- Harmonic stack: 2 to 6 layers that all start together. A layer of n notes sounds harmonic n of a
