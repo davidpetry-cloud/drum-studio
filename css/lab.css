@@ -336,12 +336,19 @@ footer{border-top:1px solid var(--line1)}
 .met-main .now dl.keys{grid-template-columns:minmax(0,1fr);gap:0;margin-top:6px}
 .met-main .keys dt{margin:10px 0 2px}
 .met-main .keys dd{margin:0}
+/* The Polyrhythm Play bar is slimmer at every width: smaller padding and buttons, still 44px to tap */
+#poly>.transport{gap:8px;padding:8px 16px 10px}
+#poly>.transport .primary{font-size:15px}
+#poly>.transport .b{padding-inline:14px;font-size:14px}
+@media (pointer:fine){#poly>.transport .primary{min-height:44px}}
 /* Wide windows: the Start bar sits at the top of the work panel, pinned under the
    nav, next to the tempo it controls (lab.js moves it first in the DOM at this width,
    so the Tab order matches). Phones and tablets keep it at the bottom. */
 @media (min-width:1200px){
- #app>.transport{position:sticky;top:var(--nav-h);bottom:auto;z-index:2;justify-content:flex-start;padding:12px 32px;border-top:0;border-bottom:1px solid var(--line1)}
+ #app>.transport,#poly>.transport{position:sticky;top:var(--nav-h);bottom:auto;z-index:2;justify-content:flex-start;padding:12px 32px;border-top:0;border-bottom:1px solid var(--line1)}
  #app>.transport .primary{flex:0 1 280px}
+ #poly>.transport{padding:8px 32px}
+ #poly>.transport .primary{flex:0 1 200px}
 }
 @media (pointer:coarse){
  .device button,.device select,.device input:not([type=checkbox]):not([type=radio]):not([type=range]){min-height:48px}
