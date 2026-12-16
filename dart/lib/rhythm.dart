@@ -179,7 +179,7 @@ class Meter {
 /// Everything the metronome needs to know to play.
 class Groove {
   Groove({
-    this.bpm = 96,
+    this.bpm = 80,
     Meter? meter,
     List<Level>? levels,
     this.sub = Subdivision.none,

@@ -54,7 +54,7 @@
       <div class="tempo">
         <label for="bpm" class="label">Tempo</label>
         <div class="tempo-readout">
-          <input type="number" id="bpm" class="bpm" min="20" max="300" step="1" value="96" inputmode="numeric" aria-describedby="tempo-word tempo-meaning tempo-range tempo-unit">
+          <input type="number" id="bpm" class="bpm" min="20" max="300" step="1" value="80" inputmode="numeric" aria-describedby="tempo-word tempo-meaning tempo-range tempo-unit">
           <div class="tempo-meta">
             <span class="tempo-word" id="tempo-word" lang="it">Andante</span>
             <span class="tempo-meaning" id="tempo-meaning">at a walking pace (literally “walking”)</span>
@@ -65,7 +65,7 @@
         <div class="slide">
           <button type="button" class="step mark-step" id="bpm-prev" aria-label="Previous classic metronome mark: 92 BPM">‹ 92</button>
           <button type="button" class="step" id="bpm-down" aria-label="Slower by 1 BPM">−</button>
-          <input type="range" id="bpm-range" min="20" max="300" step="1" value="96" aria-label="Tempo slider, 20 to 300 BPM">
+          <input type="range" id="bpm-range" min="20" max="300" step="1" value="80" aria-label="Tempo slider, 20 to 300 BPM">
           <button type="button" class="step" id="bpm-up" aria-label="Faster by 1 BPM">+</button>
           <button type="button" class="step mark-step" id="bpm-next" aria-label="Next classic metronome mark: 100 BPM">100 ›</button>
         </div>
@@ -265,7 +265,7 @@
      Start button is scrolled out of view (see metronome.dart). -->
 <div class="transport" id="transport" role="region" aria-label="Quick controls" hidden>
   <button type="button" class="transport-step" id="q-down" aria-label="Slower by 1 BPM">−</button>
-  <span class="transport-bpm"><span id="q-bpm">96</span> <span class="transport-unit">BPM</span></span>
+  <span class="transport-bpm"><span id="q-bpm">80</span> <span class="transport-unit">BPM</span></span>
   <button type="button" class="transport-step" id="q-up" aria-label="Faster by 1 BPM">+</button>
   <button type="button" class="btn-ghost transport-tap" id="q-tap">Tap</button>
   <button type="button" class="btn-primary transport-start" id="q-start" aria-pressed="false">Start</button>

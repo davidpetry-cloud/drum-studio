@@ -24,7 +24,7 @@ const MARKS=[];for(let b=20;b<40;b+=2)MARKS.push(b);MARKS.push(40,42,44,46,48,50
 const WORDS=[[20,39,'Grave'],[40,59,'Largo'],[60,65,'Larghetto'],[66,75,'Adagio'],[76,107,'Andante'],[108,119,'Moderato'],[120,167,'Allegro'],[168,175,'Vivace'],[176,199,'Presto'],[200,300,'Prestissimo']];
 const LV={a:'Accent',n:'Normal',g:'Ghost',m:'Mute'},ORDER=['a','n','g','m'];
 const canVib=typeof navigator.vibrate==='function';
-const st={bpm:96,beats:4,sub:1,psub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
+const st={bpm:80,beats:4,sub:1,psub:1,cin:1,levels:['a','n','n','n'],sound:true,light:true,vib:false,big:false,
  tr:{on:false,step:4,every:4,stop:140,hold:false,hist:[]},focusBeat:0};
 let ctx=null,running=false,timer=0,frame=0,next=0,beat=0,subi=0,bar=0,counting=0,queue=[],pendingStep=false,taps=[],lit=-1;
 
