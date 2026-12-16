@@ -156,7 +156,7 @@ function where(){say(running?$('pos').textContent.replace('COUNT-IN','Counting i
 $('where').addEventListener('click',where);
 
 /* keys */
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.matches('input[type=number],input[type=text],select'),onCtl=t.matches('button,input,select,a,summary');
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,typing=t.matches('input[type=number],input[type=text],select'),onCtl=t.matches('input:not([type=range]),select,textarea,summary');
  if(e.key===' '&&!onCtl){e.preventDefault();running?stop():start()}
  else if(e.key==='ArrowUp'&&!typing&&!t.matches('input[type=range]')){e.preventDefault();setBpm(st.bpm+1,true)}
  else if(e.key==='ArrowDown'&&!typing&&!t.matches('input[type=range]')){e.preventDefault();setBpm(st.bpm-1,true)}
