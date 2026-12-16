@@ -48,6 +48,21 @@ void main() {
 }
 
 void rhythm() {
+  List<String> codes(int b, int u) => [for (final m in groupings(b, u)) m.code];
+  check('5/8 groupings', codes(5, 8), ['5/8:2+3', '5/8:3+2', '5/8']);
+  check('5/4 groupings, even first', codes(5, 4), ['5/4', '5/4:2+3', '5/4:3+2']);
+  check('7/4 groupings', codes(7, 4), ['7/4', '7/4:2+2+3', '7/4:2+3+2', '7/4:3+2+2']);
+  check('10/8 default first', codes(10, 8).first, '10/8:2+2+2+2+2');
+  check('10/8 offers 3+3+2+2', codes(10, 8).contains('10/8:3+3+2+2'), true);
+  check('10/8 ends with every beat', codes(10, 8).last, '10/8');
+  check('4/4 has one way', codes(4, 4), ['4/4']);
+  check('4/8 lists every beat once', codes(4, 8), ['4/8', '4/8:2+2']);
+  check('3/8 has one way', codes(3, 8), ['3/8']);
+  check('groupings capped', groupings(12, 4).length <= 13, true);
+  check('5/4 3+2 label', Meter.tryParse('5/4:3+2')!.label, '5/4 (3+2)');
+  check('5/4 3+2 accents', Meter.tryParse('5/4:3+2')!.defaultLevels(),
+      [Level.accent, Level.ghost, Level.ghost, Level.normal, Level.ghost]);
+  check('5/4 3+2 not compound', Meter.tryParse('5/4:3+2')!.isCompound, false);
   check('clamp low', clampBpm(5), 20);
   check('clamp high', clampBpm(999), 300);
   check('round', clampBpm(96.6), 97);
@@ -418,6 +433,11 @@ void presets() {
   near('apply dotted', g2.cellSeconds, 60 / 72 / 3);
 
   check('junk json', decodePresets('{not json'), <Preset>[]);
+  check('open folds keep page order',
+      openFolds(['keys-fold', 'trainers-fold']), ['trainers-fold', 'keys-fold']);
+  check('open folds ignore unknown names', openFolds(['main', 3, null]), <String>[]);
+  check('open folds need a list', openFolds('keys-fold'), <String>[]);
+  check('open folds start closed', openFolds(null), <String>[]);
   check('wrong shape', decodePresets('{"a":1}'), <Preset>[]);
   final mixed = decodePresets(
     '[{"name":"ok","bpm":999,"meter":"4/4"},{"name":"","bpm":1},5,'

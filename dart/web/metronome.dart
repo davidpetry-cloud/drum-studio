@@ -105,6 +105,7 @@ class Metronome {
   double subVolume = 0.6;
   bool haptics = false;
   bool bigFlash = false;
+  List<String> openIds = const [];
   int countIn = 0; // bars of count-in before the groove
 
   // Audio state
@@ -167,7 +168,13 @@ class Metronome {
     on(unitSelect, 'change', _meterFromSelects);
     on(groupsSelect, 'change', () {
       final m = Meter.tryParse(groupsSelect.value);
-      if (m != null) _setMeter(m);
+      if (m == null) return;
+      _setMeter(m);
+      _say(
+        m.groups.every((g) => g == 1)
+            ? 'Time signature ${m.name}, every beat even.'
+            : 'Time signature ${m.name}, grouped ${m.groups.join(' + ')}.',
+      );
     });
     on(dottedBox, 'change', () {
       groove.dottedBeat = dottedBox.checked;
@@ -273,6 +280,11 @@ class Metronome {
       _savePrefs();
     });
 
+    // Remember which sections are open, so the page returns as it was left.
+    for (final id in foldIds) {
+      onId(id, 'toggle', _savePrefs);
+    }
+
     _wireTrainers();
     _wirePresets();
     _wireKeys();
@@ -310,9 +322,11 @@ class Metronome {
       '3/4',
       '2/4',
       '5/4',
+      '5/8',
       '6/8',
       '7/8',
       '9/8',
+      '10/8',
       '12/8',
     ]) {
       final b = make('button', cls: 'chip', text: code)
@@ -764,6 +778,7 @@ class Metronome {
         haptics = prefs['haptics'] == true;
         bigFlash = prefs['bigFlash'] == true;
         if (prefs['countIn'] case final int n) countIn = n.clamp(0, 2);
+        openIds = openFolds(prefs['open']);
       }
     } on FormatException {
       // Ignore unreadable preferences.
@@ -782,6 +797,10 @@ class Metronome {
       'haptics': haptics,
       'bigFlash': bigFlash,
       'countIn': countIn,
+      'open': [
+        for (final id in foldIds)
+          if (el<Element>(id).getAttribute('open') != null) id,
+      ],
     }),
   );
 
@@ -796,6 +815,9 @@ class Metronome {
     vibrateBox.checked = haptics;
     bigFlashBox.checked = bigFlash;
     countInSelect.value = '$countIn';
+    for (final id in openIds) {
+      el<Element>(id).setAttribute('open', '');
+    }
   }
 
   // ---- Keyboard -----------------------------------------------------------------
@@ -1141,30 +1163,3 @@ List<Element> _children(Element e) {
   ];
 }
 
-/// The groupings offered for a meter: the default first, then other ways to
-/// split it into twos and threes, then one per beat.
-List<Meter> groupings(int beats, int unit) {
-  final plain = Meter(beats, unit, List.filled(beats, 1));
-  if (unit < 8 || beats < 4) return [Meter(beats, unit)];
-  final out = <String>{};
-  void build(int left, List<int> acc) {
-    if (out.length >= 12) return;
-    if (left == 0) {
-      out.add(acc.join('+'));
-      return;
-    }
-    for (final g in [2, 3]) {
-      if (g <= left && left - g != 1) build(left - g, [...acc, g]);
-    }
-  }
-
-  build(beats, []);
-  final first = Meter(beats, unit);
-  return [
-    first,
-    for (final code in out)
-      if (code != first.groups.join('+'))
-        Meter(beats, unit, [for (final s in code.split('+')) int.parse(s)]),
-    plain,
-  ];
-}

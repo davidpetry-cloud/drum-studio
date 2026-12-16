@@ -71,7 +71,12 @@
 
     <div class="row3">
      <label>Beats per bar<select id="beats"></select></label>
-     <label>Subdivision<select id="sub"><option value="1">None</option><option value="2">Eighths</option><option value="3">Triplets</option><option value="4">16ths</option></select></label>
+     <label>Note value<select id="unit"><option value="4" selected>Quarter (4)</option><option value="8">Eighth (8)</option></select></label>
+     <label id="grp-row" hidden>Grouping<select id="grp" aria-describedby="grp-help"></select></label>
+    </div>
+    <p class="small" id="grp-help">Odd meters such as 5/8, 7/8 and 10/8 (or 5/4 and 7/4) can be grouped in twos and threes: beat 1 is accented, each group starts on a normal click, and the rest are ghosts.<span id="unit-note" hidden> In eighth-note meters the tempo counts eighth notes.</span></p>
+    <div class="row3">
+     <label>Subdivision<select id="sub"><option value="1">None (beats only)</option><option value="2">Eighth notes (2)</option><option value="3">Triplets (3)</option><option value="4">Sixteenth notes (4)</option><option value="5">Quintuplets (5)</option><option value="6">Sextuplets (6)</option><option value="7">Septuplets (7)</option><option value="8">32nd notes (8)</option></select></label>
      <label>Count-in<select id="cin"><option value="0">Off</option><option value="1" selected>1 bar</option></select></label>
     </div>
 
@@ -107,8 +112,9 @@
      <p id="ghint" class="small mt8">Arrows move between beats. A, N, G or M sets the level; Enter cycles it.</p>
     </div>
 
-    <section class="trainer" aria-labelledby="th">
-     <div class="tr-head"><h3 id="th">Speed trainer</h3><span class="tag teal">Auto</span><label><input type="checkbox" id="tr-on"> On</label></div>
+    <details class="trainer fold" id="trainer-fold">
+     <summary><h3 id="th">Speed trainer</h3><span class="tag teal">Auto</span></summary>
+     <div class="tr-head"><label><input type="checkbox" id="tr-on"> On</label></div>
      <div class="row3">
       <label class="lab">Add BPM<input class="num" id="tr-step" type="number" value="4" min="1" max="20" inputmode="numeric"></label>
       <label class="lab">Every bars<input class="num" id="tr-every" type="number" value="4" min="1" max="32" inputmode="numeric"></label>
@@ -121,7 +127,7 @@
       <button class="b" id="undo" disabled>Undo last step</button>
      </div>
      <p class="small">Steps only between bars, and never past your Stop at tempo.</p>
-    </section>
+    </details>
     </div>
    </div>
    <div class="transport">
@@ -144,16 +150,16 @@
      <dt>Spoken</dt><dd id="i-sr" class="sr">Nothing yet. Speech comes on change, never every beat.</dd>
     </dl>
    </div>
-   <div class="now">
-    <h3>Keys</h3>
+   <details class="now fold" id="keys-fold">
+    <summary><h3>Keys</h3></summary>
     <dl class="keys">
-     <dt><kbd>Space</kbd></dt><dd>Start or stop (when not on a button)</dd>
+     <dt><kbd>Space</kbd></dt><dd>Start or stop, from anywhere except while typing or on a tick box (press buttons with <kbd>Enter</kbd>)</dd>
      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo up or down by 1</dd>
      <dt><kbd>T</kbd></dt><dd>Tap tempo</dd>
      <dt><kbd>W</kbd></dt><dd>Where am I? Says bar, beat and tempo</dd>
      <dt><kbd>A</kbd> <kbd>N</kbd> <kbd>G</kbd> <kbd>M</kbd></dt><dd>On a beat: Accent, Normal, Ghost, Mute</dd>
     </dl>
-   </div>
+   </details>
   </aside>
  </div>
 </main>
@@ -228,15 +234,15 @@
    <div class="transport"><button class="primary" id="p-play" aria-pressed="false">Play pattern</button><button class="b" id="p-midi" aria-describedby="p-midihelp">Save MIDI</button></div>
   </section>
   <aside class="inspect" aria-labelledby="ph-h">
-   <div class="now">
-    <h3 id="ph-h">How to read it</h3>
+   <details class="now fold" id="read-fold">
+    <summary><h3 id="ph-h">How to read it</h3></summary>
     <dl>
      <dt>Hear</dt><dd>With Soft tones: a high A on each block’s 1, where both voices meet. The first number, like the 5 in 5 vs 7, plays E on the amber top line. The second number plays a low A on the green bottom line. Other sound kits keep the same roles with their own high, middle and low sounds.</dd>
      <dt>See</dt><dd>Amber dots on top are the first number, green dots below are the second. Each block’s 1 is a filled dot on a tall amber line.</dd>
      <dt>Feel</dt><dd>With Vibrate on, one short buzz at each block start only, so it stays readable.</dd>
      <dt>Spoken</dt><dd>The pattern is read out once when it starts, never note by note.</dd>
     </dl>
-   </div>
+   </details>
   </aside>
  </div>
 </section>
@@ -292,8 +298,8 @@
    <div class="transport"><button class="primary" id="s-play" aria-pressed="false">Play stack</button><button class="b" id="s-midi" aria-describedby="s-midihelp">Save MIDI</button></div>
   </section>
   <aside class="inspect" aria-labelledby="sh-h">
-   <div class="now">
-    <h3 id="sh-h">How it works</h3>
+   <details class="now fold" id="works-fold">
+    <summary><h3 id="sh-h">How it works</h3></summary>
     <dl>
      <dt>Hear</dt><dd>Each layer of n notes plays the note of harmonic n of A (harmonic n is n times the lowest frequency), moved up or down by octaves into one calm range, A2 to A3 (110 to 220 Hz), so octaves sound the same and nothing is shrill. 1, 2, 4, 8 and 16 are A, 3, 6 and 12 are E, 5 and 10 are C♯, 9 and 18 are B, 15 is G♯, 17 is A♯ (5 cents sharp) and 19 is C (2 cents flat). 7 and 14, 11, 13 and 21 fall between the piano’s keys: 7 is a G about 31 cents flat, 11 a D♯ about 49 cents flat, 13 an F about 41 cents sharp and 21 a D about 29 cents flat, and the labels say so. So 9:6:4:8 is heard as B, E and A, and 4:5:6 is a just major triad. Choose the sound under Tempo: hand drum, tuned tom, tabla-style, woodblock, soft hi-hat or marimba, all short and struck.</dd>
      <dt>Why 9:6:4:8</dt><dd>9:8 is a major tone. Spelled out, 9:6 and 6:4 are both 3:2, perfect fifths, and 4:8 is an octave down: two fifths up, one octave down.</dd>
@@ -301,7 +307,7 @@
      <dt>Feel</dt><dd>With Vibrate on, one short buzz when every layer starts together.</dd>
      <dt>Sources</dt><dd><a href="https://en.wikipedia.org/wiki/Harmonic_series_(music)">Harmonic series (music)</a>, <a href="https://en.wikipedia.org/wiki/Major_second">Major second</a>, <a href="https://en.wikipedia.org/wiki/Major_chord">Major chord</a> and <a href="https://en.wikipedia.org/wiki/Tuplet">Tuplet</a> (ratio brackets), Wikipedia.</dd>
     </dl>
-   </div>
+   </details>
   </aside>
  </div>
 </section>
@@ -314,8 +320,8 @@
    <nav class="jump" aria-label="Spec sections"><a href="#senses">Senses</a><a href="#focus">Focus and speech</a><a href="#flash">Flash and motion</a><a href="#contrast">Contrast</a><a href="#people">People in charge</a><a href="#trust">Safe by design</a><a href="#method">Figma methods in code</a></nav>
   </div>
 
-  <div class="note" id="senses">
-   <h3>Each moment, every sense</h3>
+  <details class="note fold" id="senses">
+   <summary><h3>Each moment, every sense</h3></summary>
    <div class="scroll"><table class="stack">
     <thead><tr><th>Moment</th><th>Hear</th><th>See</th><th>Feel (Android)</th><th>Spoken</th></tr></thead>
     <tbody>
@@ -336,10 +342,10 @@
     <div class="card"><h3>Line up the buzz by feel</h3><p>Some phones vibrate a little late. A next step: a small Haptic offset next to Vibrate, set with eyes closed.</p></div>
     <div class="card"><h3>iPhone</h3><p>Safari can't vibrate, which is a platform limit. Vibrate stays visible but dimmed with that reason, so nobody hunts for it, and Light stays on.</p></div>
    </div>
-  </div>
+  </details>
 
-  <div class="note" id="focus">
-   <h3>Tab order and what a screen reader says</h3>
+  <details class="note fold" id="focus">
+   <summary><h3>Tab order and what a screen reader says</h3></summary>
    <p>Built from the live page, so it can't drift from the code. Badge numbers match “Show Tab order” above. The beat grid is one Tab stop: arrows move inside it.</p>
    <ol id="taborder"></ol>
    <div class="cards">
@@ -347,19 +353,19 @@
     <div class="card"><h3>Focus you can see</h3><p>A 2px amber outline with a 3px gap, 8.0:1 on the dark surface and 6.2:1 on the light one.</p></div>
     <div class="card"><h3>Never hidden (WCAG 2.4.11)</h3><p>The sticky bottom bar reserves its height with scroll padding, so a focused control is never tucked behind it.</p></div>
    </div>
-  </div>
+  </details>
 
-  <div class="note" id="flash">
-   <h3>Safe flash and reduced motion</h3>
+  <details class="note fold" id="flash">
+   <summary><h3>Safe flash and reduced motion</h3></summary>
    <p>Today, “Flash the whole beat light” lights the full screen on every beat. Above 180 BPM that is more than 3 flashes a second, the WCAG 2.3.1 limit. Here, past 3 a second only beat 1 fills the screen and the beat light carries the rest. Try 220 BPM with the flash on.</p>
    <div class="cards">
     <div class="card"><h3>Reduce motion on</h3><p>No glow, no scale pop on accents, no fades. The light swaps state at once and the ring dot steps rather than slides. Use the preview button above to compare.</p></div>
     <div class="card"><h3>High contrast mode</h3><p>The light, ring and marks switch to system colours; shape still tells accent from ghost.</p></div>
    </div>
-  </div>
+  </details>
 
-  <div class="note" id="contrast">
-   <h3>Contrast, both themes</h3>
+  <details class="note fold" id="contrast">
+   <summary><h3>Contrast, both themes</h3></summary>
    <p>Worked out with the WCAG formula from Drum Studio's colour tokens.</p>
    <div class="scroll"><table class="stack">
     <thead><tr><th>Pair</th><th>Dark</th><th>Light</th><th>Needs</th></tr></thead>
@@ -374,20 +380,20 @@
     </tbody>
    </table></div>
    <p>Every control is at least 44 by 44 px (WCAG 2.5.8 asks 24), and the tempo slider has typed and button alternatives, so nobody has to drag (2.5.7).</p>
-  </div>
+  </details>
 
-  <div class="note" id="people">
-   <h3>People in charge</h3>
+  <details class="note fold" id="people">
+   <summary><h3>People in charge</h3></summary>
    <p>No AI runs inside Drum Studio, so the human-centred questions here are about automation and honesty.</p>
    <div class="cards">
     <div class="card"><h3>Automation you can overrule</h3><p>The speed trainer changes your tempo for you. It is labelled Auto, says its next step before it happens, moves only between bars, never passes your Stop at, and Hold tempo and Undo put you back in charge.</p></div>
     <div class="card"><h3>Honest credit</h3><p>Keep the “Built with the help of AI tools” credit and the named sources on the tuning data, so people know what a person checked.</p></div>
     <div class="card"><h3>If AI joins later</h3><p>Say a groove suggester: label it as AI, preview before it applies, undo in one tap, and never change tempo or accents without a press.</p></div>
    </div>
-  </div>
+  </details>
 
-  <div class="note" id="trust">
-   <h3>Safe by design, for the player and against misuse</h3>
+  <details class="note fold" id="trust">
+   <summary><h3>Safe by design, for the player and against misuse</h3></summary>
    <p class="small">Most people who open this mean well. These limits are for the few who don't, such as someone who would share a strobe setting to hurt a person with epilepsy, or a page that tries to spy or nag.</p>
    <div class="cards">
     <div class="card"><h3>The flash limit can't be switched off</h3><p>Above 3 beats a second only beat 1 flashes, whatever the settings. Nothing in a link or file can change that, because the page reads no settings from its address.</p></div>
@@ -397,17 +403,17 @@
     <div class="card"><h3>No injected text</h3><p>Everything the page writes to the screen comes from its own fixed lists or plain numbers, never from typed text or a link, so there's nothing to inject.</p></div>
     <div class="card"><h3>Credit stays with the maker</h3><p>The code and design are David Petry's, shared for noncommercial use with credit under the licence below. The page carries the same strict security policy as the rest of Drum Studio.</p></div>
    </div>
-  </div>
+  </details>
 
-  <div class="note" id="method">
-   <h3>Figma methods, carried into code</h3>
+  <details class="note fold" id="method">
+   <summary><h3>Figma methods, carried into code</h3></summary>
    <div class="cards">
     <div class="card"><h3>Variables become tokens</h3><p>Colour and type are CSS custom properties with light and dark values, the same names as David Petry's site design system.</p></div>
     <div class="card"><h3>Auto layout becomes flex and grid</h3><p>Every group uses gap and padding rather than fixed positions, so it reflows from a phone to a desktop.</p></div>
     <div class="card"><h3>Components and redlines</h3><p>The beat cell is one component in four levels. “Show Tab order” is the redline layer, drawn from the real page.</p></div>
     <div class="card"><h3>Fonts</h3><p>Outfit and DM Mono, the same families Figma offers, self-hosted like the rest of Drum Studio so no request leaves the site.</p></div>
    </div>
-  </div>
+  </details>
  </div>
 </section>
 <footer class="band"><div class="wrap"><p class="small">Drum Studio by <a href="https://david-petry.netlify.app/">David Petry</a>. Built with the help of AI tools (Claude); every claim above is from the Drum Studio code and audit or the WCAG 2.2 text.</p><p class="small">© 2026 David Petry. Free to share and build on for noncommercial use, with credit: <a href="https://github.com/davidpetry-cloud/drum-studio/blob/main/LICENSE">licence</a>.</p></div></footer>
