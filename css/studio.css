@@ -457,6 +457,50 @@ h1 {
   margin-bottom: 18px;
 }
 .panel h3 { font-size: var(--fs-lg); font-weight: 600; margin-bottom: 6px; }
+
+/* Collapsible sections: a panel or a group whose heading opens and closes it.
+   They are native <details>, so Enter and Space work and screen readers say
+   "expanded" or "collapsed"; the chevron turns over as the visible cue. */
+.fold > summary,
+.spot-group > summary { list-style: none; }
+.fold > summary::-webkit-details-marker,
+.spot-group > summary::-webkit-details-marker { display: none; }
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--white);
+}
+.fold > summary h2 { margin-bottom: 0; }
+.fold[open] > summary { margin-bottom: 12px; }
+.fold > summary::after,
+.spot-group > summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline-start: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s var(--ease);
+}
+.fold[open] > summary::after,
+.spot-group[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+/* A closed Trainers panel still says when a trainer is running */
+.fold:not([open]):has(#speed-on:checked, #gap-on:checked) > summary h2::after {
+  content: ' · on';
+  color: var(--amber);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.feel-fold { margin-bottom: 18px; }
+.feel-fold > summary + .field { margin-top: 6px; }
 .notice { color: var(--text); }
 
 /* ============================================================

@@ -815,10 +815,14 @@ class Metronome {
             tag == 'TEXTAREA' ||
             (tag == 'INPUT' && type != 'range');
         // Space starts and stops from anywhere, like a transport, except while
-        // typing or on a tick box (Space ticks it). Buttons still press with
+        // typing, on a tick box (Space ticks it) or on a section heading (Space
+        // opens it). Buttons still press with
         // Enter. Holding Space doesn't flutter it on and off.
         final spaceIsTheControl =
-            typing || type == 'checkbox' || type == 'radio';
+            typing ||
+            type == 'checkbox' ||
+            type == 'radio' ||
+            tag == 'SUMMARY';
         switch (e.key) {
           case ' ' when !spaceIsTheControl:
             e.preventDefault();

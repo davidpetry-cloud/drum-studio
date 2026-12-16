@@ -5135,7 +5135,7 @@ o=r.toLowerCase()}else o=""
 n=!0
 if(q!=="SELECT")if(q!=="TEXTAREA"){r=p&&o!=="range"
 n=r}r=!n
-m=!r||o==="checkbox"||o==="radio"
+m=!r||o==="checkbox"||o==="radio"||q==="SUMMARY"
 A:{l=A.r(a.key)
 if(" "===l&&!m){a.preventDefault()
 if(!A.F(a.repeat)){r=k.a
