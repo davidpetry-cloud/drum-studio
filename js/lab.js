@@ -328,7 +328,7 @@ const badgeResizeObserver=new ResizeObserver(()=>{if(annOn)placeBadges()});badge
 $('rm').addEventListener('click',()=>{const on=document.documentElement.dataset.motion!=='reduce';if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;$('rm').setAttribute('aria-pressed',on)});
 
 /* Start and Play bars: first in the panel on wide windows, last on narrow ones (matches the CSS at 1200px) */
-{const wide=matchMedia('(min-width:1200px)'),panels=['app','poly'].map(id=>[$(id),$(id).querySelector(':scope>.transport')]),
+{const wide=matchMedia('(min-width:1200px)'),panels=['app','poly','stack'].map(id=>[$(id),$(id).querySelector(':scope>.transport')]),
  place=()=>panels.forEach(([p,bar])=>wide.matches?p.prepend(bar):p.append(bar));place();wide.addEventListener('change',place)}
 showMeter();drawGrid();drawRing(-1);drawTicks(-1);showTempo();listOrder();
 
