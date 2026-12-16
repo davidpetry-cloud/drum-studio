@@ -95,7 +95,7 @@
       </ul>
     </section>
 
-    <div class="columns">
+    <div class="columns work">
       <!-- Rhythm: time signature, subdivision, swing -->
       <section class="panel" aria-labelledby="rhythm-title">
         <h2 id="rhythm-title">Rhythm</h2>
@@ -163,7 +163,7 @@
           <label class="label" for="sub-volume">Subdivision volume</label>
           <input type="range" id="sub-volume" min="0" max="100" step="1" value="60">
         </div>
-        <details class="spot-group feel-fold">
+        <details class="spot-group feel-fold" id="feel-fold">
           <summary>Fine-tune the feel</summary>
           <div class="field">
             <label class="label" for="accent-strength">Accent strength</label>
@@ -195,71 +195,74 @@
         <label class="check"><input type="checkbox" id="big-flash"> Flash the whole beat light on every beat</label>
         <label class="check" id="vibrate-row" hidden><input type="checkbox" id="vibrate"> Vibrate on every beat</label>
       </section>
+
+      <!-- Trainers, Saved Tempos, Keyboard: sit under Rhythm on wide windows -->
+      <div class="folds">
+      <details class="panel fold" id="trainers-fold">
+        <summary><h2 id="trainers-title">Trainers</h2></summary>
+        <div class="columns">
+          <fieldset class="trainer">
+            <legend><label class="check"><input type="checkbox" id="speed-on"> Speed Trainer</label></legend>
+            <p class="hint">Builds tempo a little at a time. Stopping returns to your starting tempo.</p>
+            <p class="trainer-progress" id="speed-progress" hidden></p>
+            <div class="trio">
+              <label class="field"><span class="label">Change by (BPM)</span><input type="number" id="speed-step" value="4" min="-50" max="50" inputmode="numeric"></label>
+              <label class="field"><span class="label">Every (bars)</span><input type="number" id="speed-every" value="4" min="1" max="64" inputmode="numeric"></label>
+              <label class="field"><span class="label">Stop at (BPM)</span><input type="number" id="speed-target" value="140" min="20" max="300" inputmode="numeric"></label>
+            </div>
+          </fieldset>
+          <fieldset class="trainer">
+            <legend><label class="check"><input type="checkbox" id="gap-on"> Gap Trainer</label></legend>
+            <p class="hint">Mutes some bars so you can check your inner clock. The beat light keeps going.</p>
+            <div class="trio">
+              <label class="field"><span class="label">Play (bars)</span><input type="number" id="gap-play" value="2" min="1" max="64" inputmode="numeric"></label>
+              <label class="field"><span class="label">Then mute (bars)</span><input type="number" id="gap-mute" value="2" min="1" max="64" inputmode="numeric"></label>
+            </div>
+          </fieldset>
+        </div>
+      </details>
+
+      <!-- Saved tempos -->
+      <details class="panel fold" id="presets-fold">
+        <summary><h2 id="presets-title">Saved Tempos</h2></summary>
+        <form id="preset-form" class="preset-form">
+          <label class="label" for="preset-name">Name for the current settings</label>
+          <div class="inline">
+            <input type="text" id="preset-name" maxlength="40" placeholder="e.g. Songo warm-up" autocomplete="off">
+            <button type="submit" class="btn-ghost">Save</button>
+          </div>
+          <p class="hint">Saves tempo, time signature, accents, subdivision, swing, sound and feel on this device. The same name updates it.</p>
+        </form>
+        <div class="columns">
+          <div>
+            <h3 class="label">Yours</h3>
+            <p class="hint" id="presets-empty">Nothing saved yet.</p>
+            <ul class="presets" id="my-presets"></ul>
+            <div class="undo" id="preset-undo" hidden>
+              <span id="preset-undo-text"></span>
+              <button type="button" class="btn-ghost" id="preset-undo-btn">Undo</button>
+            </div>
+          </div>
+          <div>
+            <h3 class="label">Tempo sweet spots</h3>
+            <p class="hint">Each style’s usual range, from the source listed below, and a starting tempo inside it. Tap one to load it, then save your own sweet spot above.</p>
+            <div id="starter-presets" class="spots"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel keys fold" id="keys-fold">
+        <summary><h2 id="keys-title">Keyboard</h2></summary>
+        <dl class="keylist">
+          <div><dt><kbd>Space</kbd></dt><dd>Start or stop, from anywhere on the page except while typing or on a tick box (press buttons with <kbd>Enter</kbd>)</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Stop</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo up or down 1 (hold <kbd>Shift</kbd> to jump to the next classic metronome mark)</dd></div>
+          <div><dt><kbd>T</kbd></dt><dd>Tap tempo</dd></div>
+        </dl>
+      </details>
+      </div>
     </div>
 
-    <!-- Trainers -->
-    <details class="panel fold" id="trainers-fold">
-      <summary><h2 id="trainers-title">Trainers</h2></summary>
-      <div class="columns">
-        <fieldset class="trainer">
-          <legend><label class="check"><input type="checkbox" id="speed-on"> Speed Trainer</label></legend>
-          <p class="hint">Builds tempo a little at a time. Stopping returns to your starting tempo.</p>
-          <p class="trainer-progress" id="speed-progress" hidden></p>
-          <div class="trio">
-            <label class="field"><span class="label">Change by (BPM)</span><input type="number" id="speed-step" value="4" min="-50" max="50" inputmode="numeric"></label>
-            <label class="field"><span class="label">Every (bars)</span><input type="number" id="speed-every" value="4" min="1" max="64" inputmode="numeric"></label>
-            <label class="field"><span class="label">Stop at (BPM)</span><input type="number" id="speed-target" value="140" min="20" max="300" inputmode="numeric"></label>
-          </div>
-        </fieldset>
-        <fieldset class="trainer">
-          <legend><label class="check"><input type="checkbox" id="gap-on"> Gap Trainer</label></legend>
-          <p class="hint">Mutes some bars so you can check your inner clock. The beat light keeps going.</p>
-          <div class="trio">
-            <label class="field"><span class="label">Play (bars)</span><input type="number" id="gap-play" value="2" min="1" max="64" inputmode="numeric"></label>
-            <label class="field"><span class="label">Then mute (bars)</span><input type="number" id="gap-mute" value="2" min="1" max="64" inputmode="numeric"></label>
-          </div>
-        </fieldset>
-      </div>
-    </details>
-
-    <!-- Saved tempos -->
-    <details class="panel fold" id="presets-fold">
-      <summary><h2 id="presets-title">Saved Tempos</h2></summary>
-      <form id="preset-form" class="preset-form">
-        <label class="label" for="preset-name">Name for the current settings</label>
-        <div class="inline">
-          <input type="text" id="preset-name" maxlength="40" placeholder="e.g. Songo warm-up" autocomplete="off">
-          <button type="submit" class="btn-ghost">Save</button>
-        </div>
-        <p class="hint">Saves tempo, time signature, accents, subdivision, swing, sound and feel on this device. The same name updates it.</p>
-      </form>
-      <div class="columns">
-        <div>
-          <h3 class="label">Yours</h3>
-          <p class="hint" id="presets-empty">Nothing saved yet.</p>
-          <ul class="presets" id="my-presets"></ul>
-          <div class="undo" id="preset-undo" hidden>
-            <span id="preset-undo-text"></span>
-            <button type="button" class="btn-ghost" id="preset-undo-btn">Undo</button>
-          </div>
-        </div>
-        <div>
-          <h3 class="label">Tempo sweet spots</h3>
-          <p class="hint">Each style’s usual range, from the source listed below, and a starting tempo inside it. Tap one to load it, then save your own sweet spot above.</p>
-          <div id="starter-presets" class="spots"></div>
-        </div>
-      </div>
-    </details>
-
-    <details class="panel keys fold" id="keys-fold">
-      <summary><h2 id="keys-title">Keyboard</h2></summary>
-      <dl class="keylist">
-        <div><dt><kbd>Space</kbd></dt><dd>Start or stop, from anywhere on the page except while typing or on a tick box (press buttons with <kbd>Enter</kbd>)</dd></div>
-        <div><dt><kbd>Esc</kbd></dt><dd>Stop</dd></div>
-        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Tempo up or down 1 (hold <kbd>Shift</kbd> to jump to the next classic metronome mark)</dd></div>
-        <div><dt><kbd>T</kbd></dt><dd>Tap tempo</dd></div>
-      </dl>
-    </details>
   </div>
 </main>
 

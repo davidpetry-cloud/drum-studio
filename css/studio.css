@@ -449,7 +449,6 @@ h1 {
   border-radius: calc(var(--r-lg) - 6px);
   pointer-events: none;
 }
-.columns > .panel { height: 100%; }
 .panel h2 {
   font-size: var(--fs-2xl);
   font-weight: 600;
@@ -499,8 +498,27 @@ h1 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.feel-fold { margin-bottom: 18px; }
-.feel-fold > summary + .field { margin-top: 6px; }
+/* Closed fold bars stay slim; on a wide window the three on the Metronome page share one row */
+.panel.fold { padding: 12px 20px; }
+.panel.fold[open] { padding: 28px; }
+.fold > summary h2 { font-size: var(--fs-xl); }
+.folds { display: grid; gap: 12px; align-items: start; }
+/* Main page: on a wide window Rhythm and the three folds share the left
+   column and Sound & Feel takes the right, so both columns end near the same
+   line. Opening a fold only pushes the folds below it down; nothing moves
+   sideways, so each section keeps its place from visit to visit. */
+@media (min-width: 720px) {
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .work > .folds { grid-column: 1; grid-row: 2; }
+  .work > section + section { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 719.98px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+}
+.feel-fold,
+.sens-fold { margin-bottom: 18px; }
+.feel-fold > summary + .field,
+.sens-fold > summary + .field { margin-top: 6px; }
 .notice { color: var(--text); }
 
 /* ============================================================
@@ -1108,6 +1126,8 @@ body.has-transport { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px
   .byline { margin: 0 0 10px; }
   .sources { gap: 14px; }
   .panel { padding: 20px 16px; }
+  .panel.fold { padding: 10px 16px; }
+  .panel.fold[open] { padding: 20px 16px; }
   .panel::before { inset: 4px; }
   .brand { font-size: var(--fs-base); }
   .bpm { font-size: 60px !important; min-height: 76px !important; }

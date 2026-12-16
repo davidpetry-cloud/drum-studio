@@ -85,11 +85,14 @@
         </div>
       </div>
 
-      <div class="field">
+      <details class="spot-group sens-fold">
+        <summary>Microphone sensitivity</summary>
+        <div class="field">
         <label class="label" for="sensitivity">Sensitivity</label>
         <input type="range" id="sensitivity" min="1" max="10" step="1" value="6" aria-describedby="sens-hint">
         <p class="hint" id="sens-hint">Turn it down in a noisy room, up if light taps don’t register.</p>
-      </div>
+        </div>
+      </details>
 
       <div class="lugs-head">
         <h3 class="label">Lug Readings</h3>
@@ -174,11 +177,11 @@
       </ol>
     </section>
 
-    <section class="panel" aria-labelledby="sources-title">
-      <h2 id="sources-title">Sources</h2>
+    <details class="panel fold" id="sources-fold">
+      <summary><h2 id="sources-title">Sources</h2></summary>
       <p class="hint">Researched November 2026. The sources don’t always agree, and where they don’t, the guide says so. Pitch ranges are starting points, not rules.</p>
       <ol class="sources" id="sources"></ol>
-    </section>
+    </details>
   </div>
 </main>
 

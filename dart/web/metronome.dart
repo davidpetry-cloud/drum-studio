@@ -105,6 +105,7 @@ class Metronome {
   double subVolume = 0.6;
   bool haptics = false;
   bool bigFlash = false;
+  List<String> openIds = const [];
   int countIn = 0; // bars of count-in before the groove
 
   // Audio state
@@ -272,6 +273,11 @@ class Metronome {
       bigFlash = bigFlashBox.checked;
       _savePrefs();
     });
+
+    // Remember which sections are open, so the page returns as it was left.
+    for (final id in foldIds) {
+      onId(id, 'toggle', _savePrefs);
+    }
 
     _wireTrainers();
     _wirePresets();
@@ -764,6 +770,7 @@ class Metronome {
         haptics = prefs['haptics'] == true;
         bigFlash = prefs['bigFlash'] == true;
         if (prefs['countIn'] case final int n) countIn = n.clamp(0, 2);
+        openIds = openFolds(prefs['open']);
       }
     } on FormatException {
       // Ignore unreadable preferences.
@@ -782,6 +789,10 @@ class Metronome {
       'haptics': haptics,
       'bigFlash': bigFlash,
       'countIn': countIn,
+      'open': [
+        for (final id in foldIds)
+          if (el<Element>(id).getAttribute('open') != null) id,
+      ],
     }),
   );
 
@@ -796,6 +807,9 @@ class Metronome {
     vibrateBox.checked = haptics;
     bigFlashBox.checked = bigFlash;
     countInSelect.value = '$countIn';
+    for (final id in openIds) {
+      el<Element>(id).setAttribute('open', '');
+    }
   }
 
   // ---- Keyboard -----------------------------------------------------------------
