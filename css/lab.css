@@ -11,12 +11,13 @@
    PICTURE: the working metronome itself, with a live "right now" panel naming each sense.
    COLOUR and TYPE: the Signal Path colour tokens (graphite, amber, cyan) with Dave's type: Outfit + DM Mono.
    LAYOUT: device left, live inspector right; spec sections below; stacks under 900px. */
-/* Tokens: the same values as css/studio.css (Signal Path colours, David Petry type),
+/* Tokens: the same values as css/studio.css (Signal Path colours in the dark theme,
+   Lydian Chromatic ivory and clay in the light theme; David Petry type),
    with light-dark() pairs so this page follows the app theme. */
 :root{color-scheme:light dark;
- --bg:light-dark(#f5f3ee,#121316);--bg2:light-dark(#f1efe9,#16171b);--bg3:light-dark(#eeebe4,#191b1f);--surface:light-dark(#ffffff,#1d1f24);
- --ink:light-dark(#14161a,#eeece6);--text:light-dark(#2a2d33,#d6d5d1);--muted:light-dark(#484c57,#a9acb4);
- --amber:light-dark(#9e5800,#f5a83a);--teal:light-dark(#00687a,#4cc6cf);--on:light-dark(#ffffff,#121316);--violet:light-dark(#5b3fb0,#c4b5fd);
+ --bg:light-dark(#faf9f5,#121316);--bg2:light-dark(#f3f1ea,#16171b);--bg3:light-dark(#e8e6dc,#191b1f);--surface:light-dark(#ffffff,#1d1f24);
+ --ink:light-dark(#141413,#eeece6);--text:light-dark(#2a2926,#d6d5d1);--muted:light-dark(#55534d,#a9acb4);
+ --amber:light-dark(#9e4a30,#f5a83a);--teal:light-dark(#006049,#4cc6cf);--on:light-dark(#faf9f5,#121316);--violet:light-dark(#5b3fb0,#c4b5fd);
  --line:light-dark(rgba(20,20,19,.24),rgba(255,255,255,.16));--line1:light-dark(rgba(20,20,19,.12),rgba(255,255,255,.08));
  --pedge:light-dark(rgba(20,20,19,.30),rgba(255,255,255,.16));--pedge1:light-dark(rgba(20,20,19,.26),rgba(255,255,255,.08));
  --tint:color-mix(in oklab,var(--amber) 14%,transparent);--ttint:color-mix(in oklab,var(--teal) 14%,transparent);
