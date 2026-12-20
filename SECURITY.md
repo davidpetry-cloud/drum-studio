@@ -74,6 +74,6 @@ Other people's sites, and the services this project runs on (GitHub, Netlify, Cl
 
 Reports are welcome, and I'll credit you in the fix if you'd like (or keep you anonymous if you'd rather). Mistakes in the content itself, such as a wrong fact or a typo, aren't security problems: an ordinary issue is the right place for those.
 
-If private reporting isn't available to you for any reason, you can reach me through https://david-petry.netlify.app/ instead.
+If private reporting isn't available to you for any reason, you can reach me through my GitHub profile, https://github.com/davidpetry-cloud, instead.
 
 Thank you for helping keep drummers' microphones safe.
