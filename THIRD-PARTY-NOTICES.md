@@ -2,27 +2,27 @@
 
 Drum Studio's own code and content are licensed as described in `LICENSE`
 (PolyForm Noncommercial 1.0.0 for code, CC BY-NC 4.0 for content). It also
-includes the third-party components below, which keep their own licences.
-Those licences apply only to these components.
+includes the third-party components below, which keep their own licenses.
+Those licenses apply only to these components.
 
 ## Fonts: SIL Open Font License 1.1
 
-Served from `fonts/`. The full licence text for each family is in that folder.
+Served from `fonts/`. The full license text for each family is in that folder.
 
-| Font | Copyright | Licence file |
+| Font | Copyright | License file |
 |---|---|---|
 | Outfit | The Outfit Project Authors | `fonts/OFL-outfit.txt` |
 | DM Mono | The DM Mono Project Authors | `fonts/OFL-dm-mono.txt` |
 | Cormorant Garamond | The Cormorant Project Authors | `fonts/OFL-cormorant-garamond.txt` |
 
-The OFL lets the fonts be bundled with software as long as the licence comes
+The OFL lets the fonts be bundled with software as long as the license comes
 with them and the fonts are not sold on their own.
 
 ## Dart SDK runtime: BSD 3-Clause
 
-`js/metronome.js` and `js/tuning.js` are compiled from this repository's Dart
-code with the Dart SDK's `dart compile js`. The output includes parts of the
-Dart runtime and core libraries, under this licence:
+`js/metronome.js`, `js/tuning.js` and `js/kits.js` are compiled from this
+repository's Dart code with the Dart SDK's `dart compile js`. The output
+includes parts of the Dart runtime and core libraries, under this license:
 
 ```
 Copyright 2012, the Dart project authors.
@@ -58,11 +58,11 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 The browser checks in `tests/ui` use `playwright-core` (Apache License 2.0,
 copyright Microsoft Corporation), pinned to an exact version with a lockfile.
 It runs only on a developer's machine and in CI; the Pages build copies a fixed
-list of files, so nothing from it is published. Its licence and notice ship
+list of files, so nothing from it is published. Its license and notice ship
 with the package.
 
 ## Research sources
 
 The tuning guide links to the published articles it draws on (listed on the
 Tuning page and in `dart/lib/tuning_data.dart`). Their text is not copied;
-the guide summarises them in its own words and links to them.
+the guide summarizes them in its own words and links to them.
